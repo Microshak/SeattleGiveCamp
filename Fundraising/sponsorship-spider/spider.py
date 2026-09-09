@@ -4,6 +4,11 @@ import csv
 import json
 import os
 import sys
+from pathlib import Path
+
+# Allow importing from sibling llm-server package
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from llm_server import ensure_llm_server
 
 from analyzer import Analyzer
 from crawler import Crawler
@@ -28,6 +33,7 @@ def save_completed(output_dir: str, completed: set[str]):
 def run_single(start_url, args, writer):
     llm_analyzer = None
     if args.keep_llm:
+        ensure_llm_server(args.lmstudio_url.rstrip("/v1"))
         from llm import LLMAnalyzer
         llm_analyzer = LLMAnalyzer(base_url=args.lmstudio_url, model=args.model)
 
@@ -65,8 +71,8 @@ def main():
     parser.add_argument("--keep-llm", action="store_true", help="Use LLM (LM Studio) as fallback for form detection")
     parser.add_argument("--model", default="phi-4", help="LM Studio model name (default: phi-4)")
     parser.add_argument(
-        "--lmstudio-url", default="http://localhost:1234/v1",
-        help="LM Studio API base URL (default: http://localhost:1234/v1)",
+        "--lmstudio-url", default="http://localhost:8080/v1",
+        help="LM Studio API base URL (default: http://localhost:8080/v1)",
     )
     parser.add_argument(
         "--force", action="store_true",

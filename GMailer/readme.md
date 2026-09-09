@@ -79,7 +79,7 @@ Create a `.env` file based on your profile:
 GOOGLE_SHEET_URL=https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit
 GOOGLE_SHEET_NAME=Charities
 OUTREACH_TRACKING_TAB=Outreach Tracking
-EMAIL_SUBJECT=Join Seattle GiveCamp 2025!
+EMAIL_SUBJECT=Join Seattle GiveCamp 2026!
 EMAIL_HTML_FILE=volunteer.html
 ATTACHMENT_FILE=Seattle_GiveCamp_Flyer.pdf
 SENDER_EMAIL=your.email@gmail.com

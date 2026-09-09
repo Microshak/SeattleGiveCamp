@@ -1,0 +1,28 @@
+# Seattle Tech Startups (STS) list — outreach post draft
+
+List: organize@seattletechstartups.com
+Send from: michael@seattlegivecamp.org (must be the subscribed address)
+Rules: on-topic tech/business posts OK; one relevant event post is fine.
+
+---
+
+Subject: Seattle GiveCamp 2026 — volunteer weekend building software for local nonprofits, Oct 16–18
+
+Hi STS,
+
+Seattle GiveCamp is our annual weekend where 100+ local developers, designers, and project managers volunteer to build websites and software for Seattle-area nonprofits — completely free for the organizations.
+
+This year's event: October 16–18 at Microsoft Building 122 in Redmond.
+- Fri Oct 16: 6–10pm kickoff & work sessions
+- Sat Oct 17: 8am–10pm work sessions (+ WordPress for nonprofits class)
+- Sun Oct 18: 8am–5pm finish projects, 4pm wrap-up
+
+We're recruiting volunteers of all experience levels: developers, UI/UX designers, project managers, DBAs, DevOps, and IT support. Bring a laptop — meals and event t-shirts are provided.
+
+Sign up here: https://seattlegivecamp.org/event-register/
+
+Happy to answer questions: michael@seattlegivecamp.org
+
+Thanks,
+Mike Roshak
+Seattle GiveCamp

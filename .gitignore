@@ -199,3 +199,21 @@ Fundraising/opencode.json
 Fundraising/Assets/.~lock.seattle_givecamp_onepager.docx#
 logs/submissions.db
 *.db
+
+# Persistent browser sessions (cookies) for the volunteer campaign tool
+volunteer_campaign/.profiles/
+.playwright-mcp/
+
+# PII / secrets — never commit
+SECRET.md
+FormFillerouter/givecamp_profile.yaml
+volunteer_campaign/outreach/referral-ambassadors-roster.md
+volunteer_campaign/outreach/linkedin-reshare-ask.md
+volunteer_campaign/referral_ambassador_send.py
+
+# Local model symlink (points to external drive)
+models
+
+# SQLite sidecar files
+*.db-shm
+*.db-wal

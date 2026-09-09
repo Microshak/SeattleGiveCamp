@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Seattle GiveCamp 2026 — Print Flyer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --navy: #10294f;
+      --ink: #10294f;
+      --muted: #5b6b80;
+      --blue: #1d4ed8;
+      --sky: #0369a1;
+      --teal: #0d9488;
+      --amber: #ea580c;
+      --line: #cbd7e6;
+      --mono: "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
+      --sans: "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @page { size: 8.5in 11in; margin: 0; }
+
+    html, body {
+      width: 8.5in;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .poster {
+      position: relative;
+      min-height: 11in;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 34px 0;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .frame {
+      position: absolute; inset: 14px;
+      border: 2px solid #0d9488;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 2;
+    }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img { height: 62px; width: auto; }
+    .brand .wordmark { font-size: 20px; font-weight: 800; letter-spacing: 0.24em; color: var(--navy); }
+    .brand .tag {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      letter-spacing: 0.18em; margin-top: 4px;
+    }
+    .year {
+      font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: -0.02em;
+      color: var(--amber);
+    }
+
+    /* ---------- Headline (readable from across the room) ---------- */
+    .hero { position: relative; z-index: 2; margin-top: 34px; }
+    .display {
+      font-size: 106px; font-weight: 900; line-height: 0.94; letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .display .l1 { display: block; color: var(--navy); }
+    .display .l2 {
+      display: block;
+      background: linear-gradient(92deg, #1d4ed8 0%, #0369a1 45%, #0d9488 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .sub {
+      margin-top: 20px; font-size: 22px; font-weight: 700; line-height: 1.35; color: #33455f;
+      max-width: 660px;
+    }
+    .sub .hl { color: var(--amber); }
+
+    /* ---------- Date / location blocks ---------- */
+    .info { position: relative; z-index: 2; margin-top: 26px; }
+    .info-row {
+      display: flex; align-items: baseline; gap: 16px;
+      padding: 13px 0; border-top: 2px solid var(--line);
+      font-size: 20px; font-weight: 700;
+    }
+    .info-row:last-child { border-bottom: 2px solid var(--line); }
+    .info-row .k {
+      font-family: var(--mono); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.22em; color: var(--teal); text-transform: uppercase;
+      min-width: 90px;
+    }
+    .info-row .v { color: var(--navy); }
+    .info-row .v .d { color: var(--amber); }
+    .info-row .v .m { color: #5b6b80; font-size: 17px; font-weight: 500; }
+
+    /* ---------- Perks chips ---------- */
+    .perks { position: relative; z-index: 2; display: flex; gap: 12px; margin-top: 26px; }
+    .chip {
+      flex: 1; text-align: center; padding: 13px 8px;
+      background: #eef4fb;
+      border: 1.5px solid #cbd7e6; border-radius: 10px;
+      font-size: 15.5px; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--navy); text-transform: uppercase;
+    }
+    .chip span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--muted); margin-top: 4px; }
+
+    /* ---------- Website ---------- */
+    .site {
+      position: relative; z-index: 2; margin-top: auto; text-align: center;
+      padding-bottom: 30px;
+    }
+    .site .label {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.3em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .site .url {
+      display: inline-block;
+      font-size: 40px; font-weight: 900; letter-spacing: 0.02em;
+      color: var(--teal);
+      border-bottom: 4px solid var(--amber);
+      padding-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster">
+
+    <div class="frame"></div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <img src="sgc.png" alt="Seattle GiveCamp logo">
+        <div>
+          <div class="wordmark">SEATTLE GIVECAMP</div>
+          <div class="tag">FREE TECH FOR LOCAL NONPROFITS</div>
+        </div>
+      </div>
+      <div class="year">2026</div>
+    </div>
+
+    <!-- Headline -->
+    <div class="hero">
+      <h1 class="display">
+        <span class="l1">Build Tech.</span>
+        <span class="l2">For Good.</span>
+      </h1>
+      <p class="sub">
+        One weekend. <span class="hl">Build free websites &amp; software</span>
+        for local nonprofits.
+      </p>
+    </div>
+
+    <!-- Key info -->
+    <div class="info">
+      <div class="info-row">
+        <div class="k">When</div>
+        <div class="v">
+          <span class="d">OCT 16–18</span>
+          <span class="m">&nbsp;· Fri 6–10 PM · Sat All Day · Sun 8 AM–5 PM</span>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="k">Where</div>
+        <div class="v">MICROSOFT BUILDING 122 · REDMOND, WA</div>
+      </div>
+      <div class="info-row">
+        <div class="k">Who</div>
+        <div class="v">DEVELOPERS · DESIGNERS · PROJECT MANAGERS · ALL SKILL LEVELS</div>
+      </div>
+    </div>
+
+    <!-- Perks -->
+    <div class="perks">
+      <div class="chip">Free Meals<span>All weekend</span></div>
+      <div class="chip">Help Nonprofits<span>Real local charities</span></div>
+      <div class="chip">No Experience Needed<span>Everyone welcome</span></div>
+      <div class="chip">Real Projects<span>For your portfolio</span></div>
+    </div>
+
+    <!-- Website -->
+    <div class="site">
+      <div class="label">Sign up or learn more</div>
+      <div class="url">seattlegivecamp.org</div>
+    </div>
+
+  </div>
+</body>
+</html>

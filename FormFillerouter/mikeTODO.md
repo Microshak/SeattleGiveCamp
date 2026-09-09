@@ -42,8 +42,8 @@ mailing_address:
 
 ```yaml
 event_name: "Seattle GiveCamp"
-event_location: "Redmond WA"              # e.g. "Seattle, WA" or specific venue
-event_date_2026: "October 17th, 2026"             # Approximate date or month of next event
+event_location: "Microsoft Building 122, 15120 NE 40th St, Redmond, WA 98052"              # e.g. "Seattle, WA" or specific venue
+event_date_2026: "October 16th, 2026"             # Approximate date or month of next event
 nonprofits_served_per_year: "8"  # e.g. 15
 volunteers_per_year: "100"         # e.g. 200
 years_running: "15"               # How many annual events have been held

@@ -4,7 +4,7 @@ from openai import OpenAI
 
 
 class LLMAnalyzer:
-    def __init__(self, base_url: str = "http://localhost:1234/v1", model: str = "phi-4"):
+    def __init__(self, base_url: str = "http://localhost:8080/v1", model: str = "phi-4"):
         self.client = OpenAI(base_url=base_url, api_key="lm-studio")
         self.model = model
 

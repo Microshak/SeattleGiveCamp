@@ -1,0 +1,34 @@
+# Phoenix Observability Stack for Email Monitor
+#
+# Start with:
+#   docker compose -f email_monitor/docker-compose.yml up -d
+#
+# Phoenix UI:       http://localhost:6006
+# gRPC Collector:   http://localhost:4317
+# HTTP Collector:   http://localhost:4318
+#
+# The email_monitor app sends traces to localhost:4317 (gRPC)
+
+services:
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: phoenix
+    ports:
+      - "6006:6006"   # Phoenix UI
+      - "4317:4317"   # OTLP gRPC collector
+      - "4318:4318"   # OTLP HTTP collector
+    environment:
+      - PHOENIX_WORKING_DIR=/phoenix-data
+    volumes:
+      - phoenix_data:/phoenix-data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  phoenix_data:
+    driver: local

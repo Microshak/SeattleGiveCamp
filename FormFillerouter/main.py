@@ -26,6 +26,10 @@ from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
+# Allow importing from sibling llm-server package
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from llm_server import ensure_llm_server
+
 from config import Settings, load_settings
 from form_filler import FormFiller, FormResult
 from google_sheets import GoogleSheetsClient
@@ -168,6 +172,7 @@ def main():
         sys.exit(1)
 
     # ── Init components ─────────────────────────────────────────────────
+    ensure_llm_server(settings.llm_base_url.rstrip("/v1"))
     llm = LLMClient(settings)
     filler = FormFiller(settings, llm)
     db = init_db(settings.log_db_path)

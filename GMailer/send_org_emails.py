@@ -6,7 +6,11 @@ from email.utils import make_msgid
 import gspread
 import os
 import argparse
+import re
 from dotenv import load_dotenv
+
+# Basic RFC 5322-ish check: local@domain.tld
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 # --- NEW: Parse command-line argument for config selection ---
 parser = argparse.ArgumentParser(description="Send emails using a selected config.")
@@ -31,7 +35,9 @@ ATTACHMENT_FILE = f'./assets/{_attachment_file_env}' if _attachment_file_env els
 SENDER_EMAIL = os.getenv("SENDER_EMAIL")
 SENDER_PASSWORD = os.getenv("SENDER_PASSWORD")
 FILTER = os.getenv("FILTER", "TRUE")
-DELAY_BETWEEN_EMAILS = int(os.getenv("DELAY_BETWEEN_EMAILS", "3000"))
+# Minimum 10-minute (600s) gap between sends — enforced regardless of profile config.
+_raw_delay = int(os.getenv("DELAY_BETWEEN_EMAILS", "600"))
+DELAY_BETWEEN_EMAILS = max(_raw_delay, 600)
 
 SERVICE_ACCOUNT_FILE = os.getenv("SERVICE_ACCOUNT_FILE")
 
@@ -55,12 +61,38 @@ def get_email_list():
 
     email_list = []
     charity_names = []
+    invalid_emails = []
     for row in charities_data[1:]:  # Skip header
         email = row[email_idx].strip() if len(row) > email_idx else ""
         name = row[name_idx].strip() if len(row) > name_idx else ""
-        if email:
-            email_list.append(email)
-            charity_names.append(name)
+        if not email:
+            continue
+        if not EMAIL_RE.fullmatch(email):
+            invalid_emails.append((name, email))
+            continue
+        email_list.append(email)
+        charity_names.append(name)
+
+    if invalid_emails:
+        print(f"Skipped {len(invalid_emails)} row(s) with invalid email addresses:")
+        for bad_name, bad_email in invalid_emails[:10]:
+            print(f"  - '{bad_name}' -> '{bad_email}'")
+
+    # Dedupe by email (case-insensitive), keeping first occurrence
+    seen = set()
+    deduped_names, deduped_emails = [], []
+    dup_count = 0
+    for name, email in zip(charity_names, email_list):
+        key = email.lower()
+        if key in seen:
+            dup_count += 1
+            continue
+        seen.add(key)
+        deduped_names.append(name)
+        deduped_emails.append(email)
+    if dup_count:
+        print(f"Removed {dup_count} duplicate email(s) from the list.")
+    charity_names, email_list = deduped_names, deduped_emails
 
     # Get all previously contacted emails from Outreach Tracking, column C (index 3)
     outreach_data = outreach_ws.get_all_values()

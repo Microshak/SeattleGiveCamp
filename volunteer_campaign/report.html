@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seattle GiveCamp 2026 — Volunteer Recruitment Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f33;--ink:#eef0ff;--muted:#9aa3c7;--accent:#00D084;--blue:#4f8cff;--amber:#ffb020;--red:#ff5f6d;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;overflow:hidden}
+  .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:48px 6vw;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .6s ease,transform .6s ease,visibility .6s}
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .inner{max-width:880px;width:100%}
+  h1{font-size:3rem;line-height:1.05}
+  h2{font-size:2.1rem;color:var(--accent);margin-bottom:10px}
+  .tag{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}
+  .lead{color:var(--muted);font-size:1.05rem;max-width:640px;margin-top:10px}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:28px}
+  .stat{background:var(--card);border-radius:14px;padding:22px 28px;min-width:160px}
+  .stat .n{font-size:2.6rem;font-weight:700;color:var(--accent)}
+  .stat .l{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .bar{height:12px;background:#252b47;border-radius:8px;margin-top:26px;overflow:hidden;max-width:560px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));width:0;transition:width 1.2s ease}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+  .card{background:var(--card);border-radius:12px;padding:14px}
+  .card .nm{font-weight:600;font-size:.95rem}
+  .card .pf{color:var(--muted);font-size:.8rem;margin:2px 0 8px}
+  .badge{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+  .posted,.sent{background:rgba(0,208,132,.16);color:var(--accent)}
+  .drafted{background:rgba(79,140,255,.16);color:var(--blue)}
+  .rejected{background:rgba(255,95,109,.16);color:var(--red)}
+  .skipped{background:rgba(255,176,32,.16);color:var(--amber)}
+  .chart-box{background:var(--card);border-radius:14px;padding:18px;margin-top:20px}
+  canvas{width:100%!important}
+  .status{margin-top:16px;font-size:.9rem}
+  .status span{margin-right:10px}
+
+  /* email reveal — accumulating bullet list with animated count-up */
+  .emaillist{position:relative;margin-top:10px;max-width:540px;width:100%;min-height:290px;display:flex;flex-direction:column;justify-content:flex-start}
+  .erow{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:15px 4px;border-bottom:1px solid #2a3052;opacity:0;transform:translateY(36px);transition:opacity .55s ease,transform .55s ease}
+  .erow.on{opacity:1;transform:none}
+  .erow .lbl{font-size:1.4rem;font-weight:700;letter-spacing:.01em}
+  .erow .num{font-size:2.7rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+  .erow .num.future{font-size:1.3rem;font-weight:700;color:var(--muted)}
+
+  /* bottom nav */
+  .nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:16px 6vw;background:linear-gradient(transparent,rgba(15,18,32,.9));z-index:10}
+  .nav button{background:var(--card);color:var(--ink);border:1px solid #2a3052;border-radius:10px;padding:10px 18px;font-size:.95rem;cursor:pointer}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .dots{display:flex;gap:8px}
+  .nav .dot{width:9px;height:9px;border-radius:50%;background:#2a3052;cursor:pointer;transition:background .3s}
+  .nav .dot.on{background:var(--accent)}
+  .nav .count{color:var(--muted);font-size:.85rem}
+  .hint{position:fixed;top:14px;right:18px;color:var(--muted);font-size:.8rem;opacity:.7}
+  a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="hint">← → click or arrow keys</div>
+
+<div class="nav">
+  <button id="prev">‹ prev</button>
+  <div class="dots" id="dots"></div>
+  <div class="count" id="count">1 / 4</div>
+  <button id="next">next ›</button>
+</div>
+
+<!-- 1. HERO -->
+<section class="slide active" data-t="Hero">
+  <div class="inner">
+    <div class="tag">Volunteer recruitment · live report</div>
+    <h1 style="margin-top:10px">Seattle GiveCamp 2026</h1>
+    <p class="lead">A weekend where volunteers build software for local nonprofits — every recruitment campaign on one page.</p>
+    <div class="stats" id="heroStats"></div>
+    <div class="bar"><i id="progress"></i></div>
+    <p class="lead" style="font-size:.9rem;margin-top:8px" id="targetLabel"></p>
+  </div>
+</section>
+
+<!-- 2. WEBSITES & LISTINGS -->
+<section class="slide" data-t="Websites & listings">
+  <div class="inner">
+    <h2>Websites & listings</h2>
+    <p class="lead">Public directories &amp; sites where we posted a listing that people can find us on.</p>
+    <div class="status" id="webStatus"></div>
+    <div class="grid" id="webGrid"></div>
+  </div>
+</section>
+
+<!-- 3. COMMUNITIES -->
+<section class="slide" data-t="Communities">
+  <div class="inner">
+    <h2>Communities</h2>
+    <p class="lead">Forums &amp; local groups where we posted or reached out (Reddit, Discord, Meetup).</p>
+    <div class="status" id="commStatus"></div>
+    <div class="grid" id="commGrid"></div>
+  </div>
+</section>
+
+<!-- 4. EMAIL -->
+<section class="slide" data-t="Email campaigns">
+  <div class="inner">
+    <h2>Email campaigns</h2>
+    <p class="lead" id="emailNote"></p>
+    <p class="lead" style="font-size:.9rem;margin-top:4px"><strong>Ambassador / team-captain</strong> — run by email, not as a public channel.</p>
+    <div class="emaillist" id="emaillist"></div>
+  </div>
+</section>
+
+<!-- 5. SIGNUPS -->
+<section class="slide" data-t="Volunteer signups">
+  <div class="inner">
+    <h2>Volunteer signups</h2>
+    <p class="lead">Cumulative GiveButter registrations over time, against the <strong id="signupTarget"></strong>.</p>
+    <div class="chart-box"><canvas id="signupChart"></canvas></div>
+    <p class="lead" style="font-size:.9rem" id="signupNote"></p>
+  </div>
+</section>
+
+<script src="report_data.js"></script>
+<script>
+const D = window.REPORT_DATA || {};
+const $ = s => document.querySelector(s);
+const rank={posted:0,sent:1,drafted:2,rejected:3,skipped:4};
+function badge(s){return `<span class="badge ${(s||'new')}">${s||'new'}</span>`;}
+
+/* HERO */
+(function(){
+  const c=D.campaign||{};
+  const signups=c.signups||0, target=c.target||0, total=(D.channels&&D.channels.total)||0;
+  $('#heroStats').innerHTML=`
+    <div class="stat"><div class="n">${signups}</div><div class="l">signed up</div></div>
+    <div class="stat"><div class="n">${target}</div><div class="l">target</div></div>
+    <div class="stat"><div class="n">${total}</div><div class="l">channels</div></div>`;
+  $('#targetLabel').textContent=`${Math.round(signups/target*100)}% of the ${target} volunteer target reached.`;
+  requestAnimationFrame(()=>{$('#progress').style.width=Math.min(100,signups/target*100)+'%';});
+})();
+
+/* CHANNELS — split into Websites/listing and Communities slides */
+(function(){
+  const ch=(D.channels&&D.channels.channels)||[];
+  const order=[['posted','Posted'],['sent','Sent'],['drafted','Drafted'],['rejected','Rejected'],['skipped','Skipped']];
+  const statusHtml=(list)=>order.filter(([k])=>list.some(c=>c.status===k)).map(([k,l])=>`<span class="badge ${k}">${l}: ${list.filter(c=>c.status===k).length}</span>`).join('');
+  const card=x=>`<div class="card"><div class="nm">${x.name||''}</div><div class="pf">${x.platform||''}</div>${badge(x.status)}</div>`;
+
+  // Websites & listing sites (everything except community forums + the email-only ambassador)
+  const commPlats=new Set(['reddit','discord','meetup']);
+  const web=ch.filter(x=>!commPlats.has(x.platform) && x.platform!=='referral');
+  const comm=ch.filter(x=>commPlats.has(x.platform));
+
+  $('#webGrid').innerHTML=web.map(card).join('');
+  $('#commGrid').innerHTML=comm.map(card).join('');
+  $('#webStatus').innerHTML=statusHtml(web);
+  $('#commStatus').innerHTML=statusHtml(comm);
+})();
+
+/* CHARTS */
+const grid='rgba(154,163,199,.15)';
+Chart.defaults.color='#9aa3c7'; Chart.defaults.borderColor=grid; Chart.defaults.font.size=12;
+
+/* EMAIL — accumulating bullet list, each row's count animates up */
+(function(){
+  if($('#emailNote')) $('#emailNote').textContent='Emails sent per audience — each bullet counts up as it lands.';
+  const em=D.email||[];
+  const box=$('#emaillist');
+  if(!box) return;
+  // build the rows in order; Volunteers (sent=0) is a future bullet
+  const rows=em.filter(e=>e.sent>0).map(e=>`
+    <div class="erow"><span class="lbl">${e.group}</span><span class="num" data-to="${e.sent}">0</span></div>`).join('');
+  box.innerHTML=rows+`
+    <div class="erow"><span class="lbl">Volunteers</span><span class="num future">Upcoming</span></div>`;
+  const els=[...box.querySelectorAll('.erow')];
+  let cur=0, timer=null;
+  function countUp(el,to){
+    const dur=1350,t0=performance.now();
+    (function tick(t){
+      const p=Math.min(1,(t-t0)/dur);
+      el.textContent=Math.round(to*(1-Math.pow(1-p,3)));
+      if(p<1) requestAnimationFrame(tick); else el.textContent=to;
+    })(t0);
+  }
+  function revealNext(){
+    if(cur>=els.length) return;      // every bullet revealed; stop
+    const row=els[cur]; row.classList.add('on');   // slide up into the list
+    const n=row.querySelector('.num[data-to]');
+    if(n) countUp(n,+n.dataset.to);
+    cur++;
+    timer=setTimeout(revealNext,1150);
+  }
+  const slide=document.querySelector('section[data-t="Email campaigns"]');
+  const start=()=>{ if(cur===0) revealNext(); };
+  if(slide){
+    new MutationObserver(()=>{ if(slide.classList.contains('active')) start(); }).observe(slide,{attributes:true,attributeFilter:['class']});
+    if(slide.classList.contains('active')) start();
+  }
+})();
+
+/* SIGNUPS — CUMULATIVE smooth line */
+(function(){
+  const s=D.signups||[];
+  // running total
+  let cum=0;
+  const labels=s.map(x=>x.date), total=s.map(x=>{cum+=x.count;return cum;});
+  const grand=total[total.length-1]||0;
+  Chart.getChart('signupChart')?.destroy();
+  new Chart($('#signupChart'),{type:'line',
+    data:{labels,datasets:[{label:'Total volunteers',data:total,
+      borderColor:'#00D084',backgroundColor:'rgba(0,208,132,.12)',fill:true,
+      pointRadius:0,pointHitRadius:8,tension:.6,borderWidth:2.5,interpolation:{mode:'monotone'}}]},
+    options:{responsive:true,
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10}},y:{beginAtZero:true,title:{display:true,text:'cumulative signups'}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:(i)=>i[0].label,label:(c)=>`${c.parsed.y} total volunteers`}}}}});
+  $('#signupTarget').textContent=(D.campaign&&D.campaign.target||0)+' volunteer target';
+  $('#signupNote').textContent=`${grand} volunteers signed up so far (cumulative).`;
+})();
+
+/* SLIDE NAVIGATION */
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=$('#dots'), count=$('#count'), prev=$('#prev'), next=$('#next');
+  slides.forEach((_,i)=>{const d=document.createElement('span');d.className='dot';d.onclick=()=>go(i);dots.appendChild(d);});
+  let i=0;
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    prev.disabled=i===0; next.disabled=i===slides.length-1;
+    count.textContent=`${i+1} / ${slides.length}`;
+  }
+  prev.onclick=()=>go(i-1); next.onclick=()=>go(i+1);
+  document.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'||e.key==='PageDown')go(i+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1);});
+  go(0);
+})();
+</script>
+</body>
+</html>
