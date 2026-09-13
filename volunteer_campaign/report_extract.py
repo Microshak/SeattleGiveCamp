@@ -29,7 +29,7 @@ load_dotenv(ROOT / ".env")
 SERVICE_ACCOUNT = REPO / "GMailer" / "seattlegivecamp-1373-0bf9a18afc34.json"
 SHEET_URL = os.getenv("GOOGLE_SHEET_URL", "").strip()
 CHANNELS_TAB = "Volunteer Channels"
-TARGET = 251
+TARGET = 100
 GB_CSV = REPO / "GMailer" / "data" / "total 2026 volunteers.full_export.csv"
 
 # audience | sheet URL | source worksheet | tracking worksheet
@@ -37,6 +37,7 @@ GROUPS = [
     ("Nonprofits", "https://docs.google.com/spreadsheets/d/1R9abQ2pbaiypiI3tnsqcdT05F4kk9p79hmaVC9meRGA/edit", "Filtered Charities", "Outreach Tracking"),
     ("Alumni", "https://docs.google.com/spreadsheets/d/14ydq_hhb1zivbkfWn4koSA5CwGlLpPmKNsqB51ITk8A/edit", "Alumn", "Tracking"),
     ("College", "https://docs.google.com/spreadsheets/d/16zH7bcmosd1dCum3_kiojb4ovOfr9NjcBfmNsDH7-dk/edit", "College", "Tracking"),
+    ("University career centers", "https://docs.google.com/spreadsheets/d/1z0Xck2Ux51zLFzfAj7BAtKVYVAX_s67lCXKeIl9p5Hk/edit", "University Career Centers", "University Tracking"),
     ("Student Groups", "https://docs.google.com/spreadsheets/d/15VaS7JSNN8p8eOI98eBPShnQHVWA4cB4lc-xuX1ZiO4/edit", "Group", "Tracking"),
     ("Volunteers", "https://docs.google.com/spreadsheets/d/1N-O4aNEIrv2louiTeEOaSEkGiKGOcxezONqDzLBdU3c/edit", "Volunteer", "Tracking"),
 ]
@@ -94,14 +95,25 @@ def channel_status(gc):
 
 
 def signups_by_date():
-    days = Counter()
+    # Dedupe by email (case-insensitive), keeping each address's EARLIEST
+    # signup date so the time series doesn't double-count repeat signups.
+    per_email = {}       # email -> earliest date
+    no_email = Counter()  # rows without an email can't be deduped
     if GB_CSV.exists():
         with open(GB_CSV, newline="", encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
                 d = r.get("Date (UTC)", "") or ""
                 m = re.match(r"(\d{4}-\d{2}-\d{2})", d)
-                if m:
-                    days[m.group(1)] += 1
+                if not m:
+                    continue
+                day = m.group(1)
+                email = (r.get("Email") or "").strip().lower()
+                if email:
+                    if email not in per_email or day < per_email[email]:
+                        per_email[email] = day
+                else:
+                    no_email[day] += 1
+    days = Counter(per_email.values()) + no_email
     if not days:
         return []
     keys = sorted(days)
@@ -112,6 +124,30 @@ def signups_by_date():
         series.append({"date": cur.isoformat(), "count": days.get(cur.isoformat(), 0)})
         cur += timedelta(days=1)
     return series
+
+
+def ticket_types():
+    """Count unique volunteers (by email) per ticket type; earliest row wins."""
+    per_email = {}        # email -> (date, type)
+    no_email = Counter()  # rows without an email can't be deduped
+    if GB_CSV.exists():
+        with open(GB_CSV, newline="", encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                d = r.get("Date (UTC)", "") or ""
+                m = re.match(r"(\d{4}-\d{2}-\d{2})", d)
+                if not m:
+                    continue
+                day = m.group(1)
+                t = (r.get("Ticket Type") or "").strip() or "Unknown"
+                email = (r.get("Email") or "").strip().lower()
+                if email:
+                    cur = per_email.get(email)
+                    if cur is None or day < cur[0]:
+                        per_email[email] = (day, t)
+                else:
+                    no_email[t] += 1
+    counts = Counter(t for _, t in per_email.values()) + no_email
+    return [{"type": k, "count": v} for k, v in sorted(counts.items(), key=lambda kv: -kv[1])]
 
 
 def main():
@@ -127,6 +163,7 @@ def main():
         "email": email_counts(gc),
         "channels": channel_status(gc),
         "signups": signups,
+        "ticket_types": ticket_types(),
     }
     out = ROOT / "report_data.js"
     out.write_text("window.REPORT_DATA = " + json.dumps(data, indent=2) + ";\n")

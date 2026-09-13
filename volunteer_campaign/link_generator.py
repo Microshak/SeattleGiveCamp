@@ -138,19 +138,10 @@ CHANNELS = [
          target_url="", notes="EVALUATE only — organizer signup",
          source="hackerearth", medium="listing", content=""),
 
-    # LinkedIn / university / referral / sponsor
+    # LinkedIn
     dict(channel_id="linkedin-pnw-groups", channel_name="PNW dev groups + reshare", platform="linkedin",
          target_url="", notes="ask past volunteers to reshare",
          source="linkedin", medium="post", content="pnw_groups"),
-    dict(channel_id="university-career-centers", channel_name="CS department career centers", platform="university",
-         target_url="", notes="email coordinators",
-         source="university", medium="email", content="career_centers"),
-    dict(channel_id="referral-ambassadors", channel_name="Ambassador/team-captain", platform="referral",
-         target_url="", notes="ask 5-10 alumni to recruit 2-3 each",
-         source="referral", medium="referral", content="ambassadors"),
-    dict(channel_id="sponsor-cross-promo", channel_name="Sponsor internal share", platform="sponsor",
-         target_url="", notes="once sponsors locked",
-         source="sponsor", medium="partner", content=""),
 ]
 
 

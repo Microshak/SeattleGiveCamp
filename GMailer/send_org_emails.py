@@ -15,6 +15,9 @@ EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 # --- NEW: Parse command-line argument for config selection ---
 parser = argparse.ArgumentParser(description="Send emails using a selected config.")
 parser.add_argument("profile", nargs="?", default="default", help="Profile to use (e.g., volunteer, donor)")
+parser.add_argument("--limit", type=int, default=None, help="Max number of emails to send (default: all)")
+parser.add_argument("--dry-run", action="store_true",
+                    help="List the recipients that WOULD be emailed, then exit without sending")
 args = parser.parse_args()
 
 # --- NEW: Load the appropriate .env file based on the argument ---
@@ -190,7 +193,17 @@ if __name__ == "__main__":
         html_body = f.read()
 
     # Step 3: Send emails one at a time with delay
+    sent = 0
+    if args.dry_run:
+        print(f"DRY RUN — would email {len(names)} recipient(s) with subject: {EMAIL_SUBJECT}")
     for name, email in zip(names, emails):
+        if args.limit is not None and sent >= args.limit:
+            print(f"Limit of {args.limit} reached; stopping.")
+            break
+        sent += 1
+        if args.dry_run:
+            print(f"  [{sent}] {name} <{email}>")
+            continue
         print(f"Sending to {email}...")
         try:
             send_email(email, html_body, ATTACHMENT_FILE)
@@ -204,5 +217,8 @@ if __name__ == "__main__":
             print(f'It failed on {email}: {err}')
             time.sleep(DELAY_BETWEEN_EMAILS)
             print(DELAY_BETWEEN_EMAILS)
+
+    if args.dry_run:
+        print(f"DRY RUN complete — {sent} recipient(s) listed, nothing sent.")
 
 

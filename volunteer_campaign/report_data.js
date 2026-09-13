@@ -2,8 +2,8 @@ window.REPORT_DATA = {
   "campaign": {
     "name": "Seattle GiveCamp 2026",
     "url": "https://seattlegivecamp.org",
-    "target": 251,
-    "signups": 40
+    "target": 100,
+    "signups": 38
   },
   "email": [
     {
@@ -22,6 +22,11 @@ window.REPORT_DATA = {
       "sent": 6
     },
     {
+      "group": "University career centers",
+      "contacts": 6,
+      "sent": 6
+    },
+    {
       "group": "Student Groups",
       "contacts": 7,
       "sent": 7
@@ -33,10 +38,10 @@ window.REPORT_DATA = {
     }
   ],
   "channels": {
-    "total": 29,
+    "total": 26,
     "by_status": {
-      "drafted": 9,
-      "sent": 6,
+      "drafted": 7,
+      "sent": 5,
       "skipped": 5,
       "rejected": 2,
       "posted": 7
@@ -129,7 +134,7 @@ window.REPORT_DATA = {
       {
         "name": "GDG Seattle",
         "platform": "meetup",
-        "status": "drafted",
+        "status": "sent",
         "target": "https://www.meetup.com/gdg-seattle/"
       },
       {
@@ -172,24 +177,6 @@ window.REPORT_DATA = {
         "name": "PNW dev groups + reshare",
         "platform": "linkedin",
         "status": "posted",
-        "target": ""
-      },
-      {
-        "name": "CS department career centers",
-        "platform": "university",
-        "status": "sent",
-        "target": ""
-      },
-      {
-        "name": "Ambassador/team-captain",
-        "platform": "referral",
-        "status": "sent",
-        "target": ""
-      },
-      {
-        "name": "Sponsor internal share",
-        "platform": "sponsor",
-        "status": "drafted",
         "target": ""
       },
       {
@@ -425,7 +412,7 @@ window.REPORT_DATA = {
     },
     {
       "date": "2026-07-12",
-      "count": 2
+      "count": 1
     },
     {
       "date": "2026-07-13",
@@ -577,7 +564,7 @@ window.REPORT_DATA = {
     },
     {
       "date": "2026-08-19",
-      "count": 8
+      "count": 4
     },
     {
       "date": "2026-08-20",
@@ -633,7 +620,7 @@ window.REPORT_DATA = {
     },
     {
       "date": "2026-09-02",
-      "count": 2
+      "count": 1
     },
     {
       "date": "2026-09-03",
@@ -658,6 +645,36 @@ window.REPORT_DATA = {
     {
       "date": "2026-09-08",
       "count": 4
+    },
+    {
+      "date": "2026-09-09",
+      "count": 0
+    },
+    {
+      "date": "2026-09-10",
+      "count": 3
+    },
+    {
+      "date": "2026-09-11",
+      "count": 1
+    }
+  ],
+  "ticket_types": [
+    {
+      "type": "Technical Volunteer",
+      "count": 25
+    },
+    {
+      "type": "Project Manager",
+      "count": 6
+    },
+    {
+      "type": "Non-technical Volunteer",
+      "count": 4
+    },
+    {
+      "type": "Designer",
+      "count": 3
     }
   ]
 };

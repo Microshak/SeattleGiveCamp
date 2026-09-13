@@ -104,8 +104,10 @@
   <div class="inner">
     <h2>Email campaigns</h2>
     <p class="lead" id="emailNote"></p>
-    <p class="lead" style="font-size:.9rem;margin-top:4px"><strong>Ambassador / team-captain</strong> — run by email, not as a public channel.</p>
     <div class="emaillist" id="emaillist"></div>
+    <p class="lead" id="emailChanHead" style="font-size:.9rem;margin-top:18px">Channel-based emails</p>
+    <div class="status" id="emailChanStatus"></div>
+    <div class="grid" id="emailChanGrid"></div>
   </div>
 </section>
 
@@ -116,6 +118,15 @@
     <p class="lead">Cumulative GiveButter registrations over time, against the <strong id="signupTarget"></strong>.</p>
     <div class="chart-box"><canvas id="signupChart"></canvas></div>
     <p class="lead" style="font-size:.9rem" id="signupNote"></p>
+  </div>
+</section>
+
+<!-- 6. VOLUNTEER TYPES -->
+<section class="slide" data-t="Volunteer types">
+  <div class="inner">
+    <h2>Volunteer types</h2>
+    <p class="lead">Unique volunteers by ticket type (deduped by email).</p>
+    <div class="chart-box"><canvas id="ticketChart"></canvas></div>
   </div>
 </section>
 
@@ -145,15 +156,20 @@ function badge(s){return `<span class="badge ${(s||'new')}">${s||'new'}</span>`;
   const statusHtml=(list)=>order.filter(([k])=>list.some(c=>c.status===k)).map(([k,l])=>`<span class="badge ${k}">${l}: ${list.filter(c=>c.status===k).length}</span>`).join('');
   const card=x=>`<div class="card"><div class="nm">${x.name||''}</div><div class="pf">${x.platform||''}</div>${badge(x.status)}</div>`;
 
-  // Websites & listing sites (everything except community forums + the email-only ambassador)
+  // Websites & listing sites (everything except community forums + email-run channels)
   const commPlats=new Set(['reddit','discord','meetup']);
-  const web=ch.filter(x=>!commPlats.has(x.platform) && x.platform!=='referral');
+  const emailPlats=new Set(['university','referral','sponsor']);
+  const web=ch.filter(x=>!commPlats.has(x.platform) && !emailPlats.has(x.platform));
   const comm=ch.filter(x=>commPlats.has(x.platform));
+  const emailChan=ch.filter(x=>emailPlats.has(x.platform));
 
   $('#webGrid').innerHTML=web.map(card).join('');
   $('#commGrid').innerHTML=comm.map(card).join('');
   $('#webStatus').innerHTML=statusHtml(web);
   $('#commStatus').innerHTML=statusHtml(comm);
+  $('#emailChanStatus').innerHTML=statusHtml(emailChan);
+  $('#emailChanGrid').innerHTML=emailChan.map(card).join('');
+  if(!emailChan.length) $('#emailChanHead').style.display='none';
 })();
 
 /* CHARTS */
@@ -214,6 +230,22 @@ Chart.defaults.color='#9aa3c7'; Chart.defaults.borderColor=grid; Chart.defaults.
       plugins:{legend:{display:false},tooltip:{callbacks:{title:(i)=>i[0].label,label:(c)=>`${c.parsed.y} total volunteers`}}}}});
   $('#signupTarget').textContent=(D.campaign&&D.campaign.target||0)+' volunteer target';
   $('#signupNote').textContent=`${grand} volunteers signed up so far (cumulative).`;
+})();
+
+/* TICKET TYPES — horizontal bar chart */
+(function(){
+  const t=D.ticket_types||[];
+  if(!t.length) return;
+  const colors=['#00D084','#4f8cff','#ffb020','#ff5f6d','#9aa3c7','#7b5cff','#3ddad7'];
+  Chart.getChart('ticketChart')?.destroy();
+  new Chart($('#ticketChart'),{type:'bar',
+    data:{labels:t.map(x=>x.type),
+      datasets:[{label:'Volunteers',data:t.map(x=>x.count),
+        backgroundColor:t.map((_,i)=>colors[i%colors.length]),borderRadius:6}]},
+    options:{responsive:true,indexAxis:'y',
+      scales:{x:{beginAtZero:true,ticks:{precision:0},grid:{color:'rgba(154,163,199,.1)'}},y:{grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>`${c.parsed.x} volunteers`}}}},
+  });
 })();
 
 /* SLIDE NAVIGATION */
