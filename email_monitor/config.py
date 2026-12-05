@@ -20,7 +20,11 @@ load_dotenv(dotenv_path=_dotenv_path)
 # Ensure HuggingFace cache is writable (needed for sentence-transformers)
 _hf_default = str(Path.home() / ".cache" / "huggingface")
 os.environ["HF_HOME"] = _hf_default
-Path(_hf_default).mkdir(parents=True, exist_ok=True)
+try:
+    Path(_hf_default).mkdir(parents=True, exist_ok=True)
+except OSError:
+    # The host cache may be a broken symlink; importing config must not fail.
+    pass
 
 
 def _str(key: str, default: str = "") -> str:
@@ -145,18 +149,9 @@ class Settings:
         )
     )
 
-    # ── Sponsorship Google Sheet (for dedup when sponsorship email is received) ─
-    sponsor_sheet_url: str = field(
-        default_factory=lambda: _str("SPONSOR_SHEET_URL", "")
-    )
-    sponsor_sheet_name: str = field(
-        default_factory=lambda: _str("SPONSOR_SHEET_NAME", "Nonprofits")
-    )
-    sponsor_service_account_file: str = field(
-        default_factory=lambda: _str(
-            "SPONSOR_SERVICE_ACCOUNT_FILE",
-            str(_PROJECT_ROOT / "GMailer" / "seattlegivecamp-1373-0bf9a18afc34.json"),
-        )
+    # ── Sponsorship replies (PRD 26: suppression, not sheet deletion) ─────
+    sponsor_campaign: str = field(
+        default_factory=lambda: _str("SPONSOR_CAMPAIGN", "sponsors-2026")
     )
     sponsor_email_subject: str = field(
         default_factory=lambda: _str(

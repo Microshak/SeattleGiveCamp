@@ -145,3 +145,130 @@ def merge_into_event(event_key: str, legacy_entries: Iterable[dict[str, Any]]) -
 def by_id(event_id: str | ObjectId) -> Optional[dict[str, Any]]:
     oid = as_object_id(event_id)
     return _coll().find_one({"_id": oid}) if oid else None
+
+
+# ---------------------------------------------------------------------------
+# PRD 26 helper: pending recipients for a campaign (the only selection path)
+# ---------------------------------------------------------------------------
+
+
+def pending_recipients(
+    campaign_slug: str, *, limit: Optional[int] = None, filter_mode: Optional[str] = None
+) -> list[dict[str, Any]]:
+    """Resolve a campaign audience to sendable recipients.
+
+    Order is exactly the PRD 26 contract: audience → valid emails →
+    do_not_contact → already contacted/suppressed → dedupe by normalized email →
+    stop-word filter → sort by name → limit.  ``failed/ambiguous-claim``
+    addresses are also excluded so a crashed run is never retried automatically.
+    """
+    from sgc.repo import campaigns as campaigns_repo
+    from sgc.repo import organizations as orgs_repo
+    from sgc.repo import people as people_repo
+    from sgc.repo import settings as settings_repo
+
+    campaign = campaigns_repo.get_campaign(campaign_slug)
+    if not campaign:
+        return []
+    audience = campaign.get("audience") or {}
+    filter_spec = audience.get("filter") or {}
+    required_tags = filter_spec.get("tags") or []
+    recipients: list[dict[str, Any]] = []
+
+    for kind in audience.get("kinds") or []:
+        for org in orgs_repo.find_orgs(kind=kind, has_email=True, tags=required_tags or None):
+            if org.get("do_not_contact"):
+                continue
+            for item in org.get("emails", []):
+                address = item.get("address") or item.get("address_normalized", "")
+                normalized = item.get("address_normalized") or normalize_email(address)
+                if not normalized or item.get("status") in ("invalid", "bounced"):
+                    continue
+                legacy_rows = [
+                    entry.get("row")
+                    for entry in org.get("legacy", [])
+                    if isinstance(entry.get("row"), int)
+                ]
+                recipients.append(
+                    {
+                        "name": org.get("name", ""),
+                        "email": address or normalized,
+                        "email_normalized": normalized,
+                        "org_id": org.get("_id"),
+                        "person_id": None,
+                        "org_kind": org.get("kind", kind),
+                        "legacy_row": min(legacy_rows) if legacy_rows else 0,
+                    }
+                )
+
+    for role in audience.get("roles") or []:
+        for person in people_repo.find_people(roles=[role]):
+            if person.get("do_not_contact"):
+                continue
+            name = (person.get("name") or {}).get("full", "")
+            for item in person.get("emails", []):
+                address = item.get("address") or item.get("address_normalized", "")
+                normalized = item.get("address_normalized") or normalize_email(address)
+                if not normalized or item.get("status") in ("invalid", "bounced"):
+                    continue
+                legacy_rows = [
+                    entry.get("row")
+                    for entry in person.get("legacy", [])
+                    if isinstance(entry.get("row"), int)
+                ]
+                recipients.append(
+                    {
+                        "name": name,
+                        "email": address or normalized,
+                        "email_normalized": normalized,
+                        "org_id": None,
+                        "person_id": person.get("_id"),
+                        "org_kind": "person",
+                        "legacy_row": min(legacy_rows) if legacy_rows else 0,
+                    }
+                )
+
+    contacted = contacted_emails(campaign_slug)
+    blocked = {
+        doc.get("recipient", {}).get("email_normalized")
+        for doc in _coll().find(
+            {
+                "campaign_slug": campaign_slug,
+                "channel": "email",
+                "status": "failed",
+                "meta.reason": "ambiguous-claim",
+            },
+            {"recipient.email_normalized": 1},
+        )
+    }
+    stop_words: list[str] = []
+    email_defaults = campaign.get("email_defaults") or {}
+    effective_filter = str(
+        filter_mode if filter_mode is not None else email_defaults.get("filter_mode", "TRUE")
+    ).upper()
+    if effective_filter != "FALSE":
+        filters = settings_repo.get_setting("filters", {}) or {}
+        stop_words = list(filters.get("stop_words") or [])
+
+    # Dedupe by email BEFORE the stop-word filter, keeping the row the legacy
+    # sheet path would have kept (lowest manifest/row order).
+    by_email: dict[str, dict[str, Any]] = {}
+    for recipient in recipients:
+        normalized = recipient.get("email_normalized")
+        if not normalized:
+            continue
+        current = by_email.get(normalized)
+        if current is None or recipient.get("legacy_row", 0) < current.get("legacy_row", 0):
+            by_email[normalized] = recipient
+
+    selected: list[dict[str, Any]] = []
+    for recipient in sorted(by_email.values(), key=lambda item: (item["name"].lower(), item.get("legacy_row", 0))):
+        normalized = recipient["email_normalized"]
+        if normalized in contacted or normalized in blocked:
+            continue
+        if stop_words and any(word in recipient["name"].lower() for word in stop_words):
+            continue
+        selected.append(recipient)
+        if limit and len(selected) >= limit:
+            break
+    return selected

@@ -11,7 +11,7 @@ The **Seattle GiveCamp Email Monitor** is an autonomous email processing pipelin
 5. **Responds** with templated or LLM-drafted replies via SMTP — or escalates to Telegram using LangGraph's `interrupt()` for human-in-the-loop
 6. **Persists** full audit trail in SQLite + Milvus Lite, with LangGraph checkpointer for graph state
 7. **Traces** every node transition via Phoenix + OpenInference for full observability
-8. **Integrates** with Google Sheets for sponsorship deduplication and volunteer roster management
+8. **Records** inbound inquiries and bounces in the MongoDB outreach ledger
 
 > **Architecture**: LangGraph state graph with conditional routing + Phoenix OTel tracing. Human escalation uses LangGraph's `interrupt()` to pause the graph until the human replies via Telegram.
 
@@ -34,7 +34,7 @@ The **Seattle GiveCamp Email Monitor** is an autonomous email processing pipelin
 | Embeddings | SentenceTransformers (`all-MiniLM-L6-v2`, 384-dim) |
 | Audit Trail | SQLite 3 (WAL mode) — `response_log` table |
 | Notification | Telegram (python-telegram-bot v20+) |
-| Spreadsheets | gspread + Google Sheets API |
+| Outreach ledger | MongoDB (`outreach` / `suppressions`) via the `sgc` package |
 | Async | asyncio + threading (Telegram bot in background thread) |
 
 ---
@@ -57,7 +57,7 @@ email_monitor/
 ├── scheduler.py       # Legacy — APScheduler orchestration (replaced by graph.py)
 ├── db.py              # SQLite thread store + response audit log
 ├── kb.py              # KnowledgeBaseManager — Milvus indexing & search
-├── sheets.py          # Google Sheets integration (Nonprofit dedup)
+├── ledger.py          # MongoDB outreach ledger + suppressions (PRD 26)
 ├── telegram_bot.py    # Telegram escalation alerts & human reply relay
 ├── requirements.txt   # Python dependencies
 └── kb/                # Knowledge base markdown files (FAQ documents)
@@ -298,7 +298,7 @@ The container exposes:
 | `kb_dir` | `kb/` | Knowledge base markdown files |
 | `db_path` | `thread_store.db` | SQLite thread store |
 | `save_outputs_only` | `False` | Shadow mode (log only, no send) |
-| `sponsor_sheet_url` | — | Google Sheets sponsor URL |
+| `sponsor_campaign` | `sponsors-2026` | Campaign slug for sponsor replies |
 | `volunteer_csv` | — | Volunteer roster CSV |
 
 ---
@@ -458,7 +458,7 @@ All templates use inline CSS. HTML injection prevented via `_escape()`. EIN is c
    e. Safe-sender override (if safe-sender classified as spam → general)
    f. KB retrieval (kb.py, if not dropout/unclear)
    g. Route (router.py)
-   h. Sponsorship dedup (sheets.py, if subject matches)
+   h. Sponsorship dedup (ledger.py, if subject matches)
    i. Send response or escalate (poller.py / telegram_bot.py)
 ```
 
@@ -528,12 +528,14 @@ CREATE TABLE response_log (
 
 ---
 
-### 15. `sheets.py` — Google Sheets Integration
+### 15. `ledger.py` — MongoDB outreach ledger
 
-**Purpose**: Remove rows from the Nonprofits worksheet when sponsorship emails are received (dedup).
+**Purpose**: Record inbound inquiries and bounces without deleting any sheet row.
 
-- `delete_nonprofit_row_by_email(sheet_url, sheet_name, service_account_file, email)` — Authenticate via gspread, find email column, delete matching row.
-- Uses service account JSON for auth (must have Editor permissions).
+- `record_inquiry(email, subject, thread_id)` — writes an `outreach` event (`status="replied"`) and matches the subject to a campaign slug.
+- `record_bounce(email, detail, campaign_slug)` — writes an active `suppressions` entry and marks the organization's address `bounced`; the organization is never removed.
+- `extract_bounced_address(msg, classification)` — extracts the real recipient from the bounce body and ignores `mailer-daemon`/`postmaster` senders.
+- `record_sponsor_reply(email)` — records a manual suppression when a sponsor replies to the sponsorship subject.
 
 ---
 
@@ -627,7 +629,7 @@ Reply to this message to send your response as email.
               │
               ▼
      ┌─────────────────┐
-     │ Sponsorship      │  sheets.py (if subject matches)
+     │ Sponsorship      │  ledger.py (if subject matches)
      │ Dedup            │
      └────────┬─────────┘
               │
@@ -649,7 +651,7 @@ Reply to this message to send your response as email.
 | Gmail SMTP | Send replies | App password |
 | llama.cpp server | LLM classification & drafting | None (localhost) |
 | Telegram API | Escalation alerts + human reply relay | Bot token |
-| Google Sheets API | Nonprofit dedup | Service account JSON |
+| MongoDB | Outreach ledger + suppressions | `SGC_MONGODB_URI` |
 | Milvus Lite | Vector search (embedded) | None (local file) |
 | HuggingFace | Embedding model download (`all-MiniLM-L6-v2`) | None (public model) |
 

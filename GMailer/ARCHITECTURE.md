@@ -6,17 +6,18 @@ This document provides an overview of the system architecture for the Seattle Gi
 
 ## Overview
 
-The application automates outreach to nonprofit organizations by sending personalized emails using data from a Google Sheet. It is designed to be run as a script and uses environment variables for configuration and secrets.
+The application automates outreach to nonprofit organizations by sending personalized emails using recipient and ledger data from MongoDB. Google Sheets remains only as a read-only review mirror (and, until PRD 30, as a deprecated shadow-diff input). It runs as a script and uses environment variables for configuration and secrets.
 
 ---
 
 ## Components
 
-### 1. Google Sheets Integration
+### 1. MongoDB (source of truth)
 
-- **Purpose:** Source of nonprofit contact information and outreach tracking.
-- **Access:** Via a Google Service Account 
-- **Libraries:** `gspread`, `google-auth`.
+- **Purpose:** `organizations` / `people` supply recipients; `outreach` is the append-only send ledger; `suppressions` blocks bounced or opted-out addresses.
+- **Access:** `sgc.db` (`pymongo`), one client for the repo.
+- **Libraries:** `pymongo`, `python-dotenv`.
+- **Legacy Sheets:** the read-only `get_email_list_sheets()` path remains only for `--backend sheets` and `tools/shadow_diff.py`; it is deleted in PRD 30.
 
 ### 2. Email Sending
 
@@ -33,8 +34,9 @@ The application automates outreach to nonprofit organizations by sending persona
 
 ### 4. Filtering Logic
 
-- Excludes nonprofits already contacted (tracked in the outreach sheet).
-- Excludes organizations with "PTA" or "PTSA" in their name.
+- Excludes addresses already contacted for the campaign (queried from `outreach`).
+- Excludes active `suppressions`, `do_not_contact` organizations, and `invalid`/`bounced` addresses.
+- Applies the stop-word list stored in `settings["filters"]` unless the campaign's `filter_mode` is `FALSE`.
 
 ---
 
@@ -43,17 +45,17 @@ The application automates outreach to nonprofit organizations by sending persona
 1. **Load Configuration:**  
    The script loads environment variables from `.env`.
 
-2. **Authenticate with Google Sheets:**  
-   Using the service account, the script reads nonprofit and outreach data.
+2. **Resolve recipients from MongoDB:**  
+   `pending_recipients(campaign_slug)` resolves the campaign audience, drops contacted/suppressed addresses, dedupes by normalized email, and applies the stop-word list.
 
-3. **Filter Contacts:**  
-   Removes previously contacted emails and those with "PTA"/"PTSA" in the name.
+3. **Claim → guard → send → confirm:**  
+   Each send is claimed in `outreach` with a unique event key, re-checked against suppressions, sent with an RFC-822 `Message-ID`, then confirmed on the same document. A crashed claim is reported as ambiguous and never retried automatically.
 
 4. **Send Emails:**  
-   For each filtered contact, sends a personalized HTML email with an inline logo and optional attachment.
+   For each recipient, sends a personalized HTML email with an inline logo and optional attachment.
 
 5. **Delay:**  
-   Waits a configurable amount of time between emails to avoid rate limits.
+   Waits a configurable amount of time between emails (600-second floor) to avoid rate limits.
 
 ---
 

@@ -186,7 +186,7 @@ def _handle_bounce(
     """
     Handle a bounced email:
     1. Delete the bounce message from Gmail
-    2. Remove the bounced address from the Google Sheet
+    2. Record a suppression for the extracted recipient (never the sender)
     3. Send a Telegram notification about the bounce
     """
     logger.info(
@@ -198,19 +198,19 @@ def _handle_bounce(
     # 1. Delete the bounce email from Gmail
     deleted = delete_email(email["id"])
 
-    # 2. Remove the bounced address from the campaign's Google Sheet
-    sheet_removed = False
+    # 2. Record a suppression for the extracted recipient
+    suppression_recorded = False
     try:
-        from email_monitor.bounce_handler import handle_bounce_sheet_removal
-        sheet_removed = handle_bounce_sheet_removal(email, classification)
+        from email_monitor.bounce_handler import handle_bounce_suppression
+        suppression_recorded = handle_bounce_suppression(email, classification)
     except Exception as exc:
-        logger.error("Failed to remove bounced address from sheet: %s", exc)
+        logger.error("Failed to record bounced-address suppression: %s", exc)
 
     # 3. Send Telegram notification
     _send_bounce_notification(email, classification, deleted)
 
     # 4. Log the action (use human_relay since bounces are escalated to humans)
-    summary = f"Bounce handled — deleted={deleted}, sheet_removed={sheet_removed}"
+    summary = f"Bounce handled — deleted={deleted}, suppression_recorded={suppression_recorded}"
     _log_and_update(
         thread_id, email, classification, [],
         summary, "human_relay",

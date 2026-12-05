@@ -25,7 +25,13 @@ from email.utils import parseaddr, parsedate_to_datetime
 from pathlib import Path
 from typing import Optional
 
-import gspread
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from sgc.normalize import normalize_email
+from sgc.repo import organizations, suppressions
+
 from dotenv import load_dotenv
 
 # ── Logging ─────────────────────────────────────────────────────────────
@@ -35,6 +41,20 @@ logging.basicConfig(
     datefmt="%H:%M:%S",
 )
 logger = logging.getLogger("clean_bounces")
+
+PROFILE_CAMPAIGNS = {
+    "default": "nonprofits-2026",
+    "volunteer": "nonprofits-2026",
+    "v1d": "volunteer-2026",
+    "v1m": "volunteer-2026",
+    "alumn": "alumni-2026",
+    "college": "college-2026",
+    "university": "university-2026",
+    "studentgroup": "student-groups-2026",
+    "sponsor": "sponsors-2026",
+    "consulting": "consulting-2026",
+    "venue": "venue-2026",
+}
 
 # ── Regex patterns to extract the bounced recipient from bounce body ────
 _BOUNCED_EMAIL_PATTERNS = [
@@ -100,27 +120,15 @@ def load_config(profile: str) -> Optional[dict]:
     config = {
         "gmail_email": os.getenv("SENDER_EMAIL", ""),
         "gmail_app_password": os.getenv("SENDER_PASSWORD", ""),
-        "sheet_url": os.getenv("GOOGLE_SHEET_URL", ""),
-        "sheet_name": os.getenv("GOOGLE_SHEET_NAME", "Nonprofits"),
-        "service_account_file": os.getenv("SERVICE_ACCOUNT_FILE", ""),
         "profile": profile,
+        "campaign_slug": PROFILE_CAMPAIGNS.get(profile, "nonprofits-2026"),
     }
-
-    # Resolve relative service account path
-    sa_file = config["service_account_file"]
-    if sa_file.startswith("./"):
-        config["service_account_file"] = str(Path(__file__).parent / sa_file[2:])
 
     if not config["gmail_email"] or not config["gmail_app_password"]:
         logger.error("SENDER_EMAIL and SENDER_PASSWORD must be set in %s", env_file)
         return None
 
-    if not config["sheet_url"]:
-        logger.error("GOOGLE_SHEET_URL must be set in %s", env_file)
-        return None
-
-    logger.info("Loaded config from %s — sheet: %s / %s",
-                env_file.name, config["sheet_name"], config["sheet_url"][:50])
+    logger.info("Loaded config from %s — campaign: %s", env_file.name, config["campaign_slug"])
     return config
 
 
@@ -440,54 +448,31 @@ def delete_email_from_gmail(config: dict, uid: str) -> bool:
             pass
 
 
-def remove_from_sheet(config: dict, email: str) -> bool:
-    """Remove the row with matching email from the Google Sheet."""
-    if not email:
-        return False
+def suppress_bounce(config: dict, email: str, detail: str = "") -> tuple[bool, bool]:
+    """Record a hard-bounce suppression and mark the org's address bounced.
 
-    email_lower = email.strip().lower()
-    sa_file = config["service_account_file"]
+    Returns ``(suppressed, org_found)``.  No row is ever deleted: the org stays
+    and simply becomes unselectable for every campaign.
+    """
+    normalized = normalize_email(email)
+    if not normalized:
+        return False, False
+    suppressions.suppress(
+        normalized,
+        "hard_bounce",
+        detail=detail[:500] or None,
+        source="clean_bounces",
+        campaign_slug=config.get("campaign_slug"),
+    )
+    from sgc.db import get_db
 
-    if not sa_file or not os.path.isfile(sa_file):
-        logger.error("Service account file not found: %s", sa_file)
-        return False
-
-    try:
-        gc = gspread.service_account(filename=sa_file)
-        sh = gc.open_by_url(config["sheet_url"])
-        ws = sh.worksheet(config["sheet_name"])
-    except Exception as exc:
-        logger.error("Google Sheets connection error: %s", exc)
-        return False
-
-    try:
-        all_values = ws.get_all_values()
-    except Exception as exc:
-        logger.error("Failed to read sheet: %s", exc)
-        return False
-
-    if len(all_values) < 2:
-        logger.info("Sheet '%s' has no data rows.", config["sheet_name"])
-        return False
-
-    header = all_values[0]
-    try:
-        email_col_idx = header.index("Email")
-    except ValueError:
-        logger.error("No 'Email' column found in sheet '%s'.", config["sheet_name"])
-        logger.info("Available columns: %s", header)
-        return False
-
-    # Find matching row (1-based, row 1 = header)
-    for i, row in enumerate(all_values[1:], start=2):
-        cell_email = row[email_col_idx].strip().lower() if len(row) > email_col_idx else ""
-        if cell_email == email_lower:
-            logger.info("  ✓ Removing row %d from '%s': %s", i, config["sheet_name"], email)
-            ws.delete_rows(i)
-            return True
-
-    logger.info("  ℹ Email '%s' not found in '%s' (may already be removed).", email, config["sheet_name"])
-    return False
+    org = get_db()["organizations"].find_one(
+        {"emails.address_normalized": normalized}, {"_id": 1}
+    )
+    if org:
+        organizations.set_email_status(org["_id"], normalized, "bounced", detail=detail or None)
+        return True, True
+    return True, False
 
 
 def discover_profiles() -> list[str]:
@@ -510,7 +495,7 @@ def run_profile(profile: str, args) -> Optional[dict]:
     print("\n" + "-" * 60)
     print(f"  Profile:    {profile}")
     print(f"  Gmail:      {config['gmail_email']}")
-    print(f"  Sheet:      {config['sheet_name']}")
+    print(f"  Campaign:   {config['campaign_slug']}")
     print(f"  Date range: Last {args.days} days")
     if args.dry_run:
         print(f"  Mode:       DRY RUN (no changes will be made)")
@@ -522,11 +507,12 @@ def run_profile(profile: str, args) -> Optional[dict]:
 
         if not bounces:
             print("  ✓ No bounce emails to clean for this profile.\n")
-            return {"found": 0, "deleted": 0, "removed": 0, "failed": 0}
+            return {"found": 0, "deleted": 0, "suppressed": 0, "not_found": 0, "failed": 0}
 
         # Step 2: Process each bounce
         deleted_count = 0
-        sheet_removed_count = 0
+        suppressed_count = 0
+        org_not_found = 0
         failed_extractions = 0
 
         for i, bounce in enumerate(bounces):
@@ -545,22 +531,28 @@ def run_profile(profile: str, args) -> Optional[dict]:
                 failed_extractions += 1
 
             if args.dry_run:
-                print("  [DRY RUN] Would delete email and remove from sheet.")
+                print("  [DRY RUN] Would delete email and record a suppression.")
                 deleted_count += 1
                 if bounce["bounced_address"]:
-                    sheet_removed_count += 1
+                    suppressed_count += 1
             else:
                 # Delete from Gmail
                 if delete_email_from_gmail(config, bounce["uid"]):
                     deleted_count += 1
 
-                # Remove from Google Sheet
+                # Suppress the bounced address; never delete the prospect row.
                 if bounce["bounced_address"]:
-                    if remove_from_sheet(config, bounce["bounced_address"]):
-                        sheet_removed_count += 1
+                    ok, org_found = suppress_bounce(
+                        config, bounce["bounced_address"], bounce.get("subject", "")
+                    )
+                    if ok:
+                        suppressed_count += 1
+                    if not org_found:
+                        org_not_found += 1
 
         return {"found": len(bounces), "deleted": deleted_count,
-                "removed": sheet_removed_count, "failed": failed_extractions}
+                "suppressed": suppressed_count, "not_found": org_not_found,
+                "failed": failed_extractions}
 
     except Exception as exc:
         logger.error("Profile %s failed — skipping: %s", profile, exc)
@@ -569,7 +561,7 @@ def run_profile(profile: str, args) -> Optional[dict]:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Clean bounce emails from Gmail and remove bounced addresses from Google Sheet."
+        description="Clean bounce emails from Gmail and record MongoDB suppressions."
     )
     parser.add_argument(
         "profile", nargs="?", default=None,
@@ -607,7 +599,7 @@ def main():
         print(f"  Mode:       DRY RUN (no changes will be made)")
     print("=" * 60 + "\n")
 
-    totals = {"found": 0, "deleted": 0, "removed": 0, "failed": 0}
+    totals = {"found": 0, "deleted": 0, "suppressed": 0, "not_found": 0, "failed": 0}
     failed_profiles = []
     for profile in profiles:
         result = run_profile(profile, args)
@@ -624,7 +616,8 @@ def main():
     print(f"  Profiles processed:      {len(profiles) - len(failed_profiles)}/{len(profiles)}")
     print(f"  Total bounces found:     {totals['found']}")
     print(f"  Emails deleted:          {totals['deleted']}")
-    print(f"  Sheet rows removed:      {totals['removed']}")
+    print(f"  Suppressions recorded:   {totals['suppressed']}")
+    print(f"  Orgs not found:          {totals['not_found']}")
     print(f"  Could not extract addr:  {totals['failed']}")
     if failed_profiles:
         print(f"  Failed profiles:         {', '.join(failed_profiles)}")

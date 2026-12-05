@@ -1,6 +1,6 @@
 """
 Bounce handler — when a bounce email is detected, match it to the campaign
-that sent it and remove the bounced address from the appropriate Google Sheet.
+that sent it and record a MongoDB suppression (never delete a prospect row).
 """
 
 import logging
@@ -9,8 +9,8 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from email_monitor import ledger
 from email_monitor.config import settings
-from email_monitor.sheets import delete_nonprofit_row_by_email
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ _BOUNCED_EMAIL_PATTERNS = [
 
 
 def _parse_env_file(filepath: Path) -> Optional[dict]:
-    """Parse a .env.* file and return {subject, sheet_url, sheet_name, service_account_file} or None."""
+    """Parse a .env.* file and return {subject, campaign_slug} or None."""
     try:
         with open(filepath, "r") as f:
             content = f.read()
@@ -53,27 +53,11 @@ def _parse_env_file(filepath: Path) -> Optional[dict]:
 
         if key == "EMAIL_SUBJECT":
             result["subject"] = value
-        elif key == "GOOGLE_SHEET_URL":
-            result["sheet_url"] = value
-        elif key == "GOOGLE_SHEET_NAME":
-            result["sheet_name"] = value
-        elif key == "SERVICE_ACCOUNT_FILE":
-            # Resolve relative paths against the GMailer directory
-            if value.startswith("./"):
-                value = str(Path(settings.gmailer_dir) / value[2:])
-            elif not value.startswith("/"):
-                value = str(Path(settings.gmailer_dir) / value)
-            result["service_account_file"] = value
 
-    # Must have at minimum subject and sheet_url
-    if "subject" not in result or "sheet_url" not in result:
+    if "subject" not in result:
         return None
-
-    # Defaults
-    result.setdefault("sheet_name", "Nonprofits")
-    result.setdefault("service_account_file",
-                      str(Path(settings.gmailer_dir) / "seattlegivecamp-1373-0bf9a18afc34.json"))
-
+    suffix = filepath.name[len(".env.") :] if filepath.name != ".env" else "default"
+    result["campaign_slug"] = ledger.PROFILE_CAMPAIGNS.get(suffix, "unmatched")
     return result
 
 
@@ -194,52 +178,30 @@ def _find_matching_campaign(bounce_body: str, campaigns: list[dict]) -> Optional
     return None
 
 
-def handle_bounce_sheet_removal(email_data: dict, classification: dict) -> bool:
-    """
-    When a bounce is detected:
-    1. Extract the bounced email address
-    2. Match it to the originating campaign
-    3. Remove the address from that campaign's Google Sheet
+def handle_bounce_suppression(email_data: dict, classification: dict) -> bool:
+    """Extract the bounced recipient, match the campaign and record a suppression.
 
-    Returns True if a row was removed from a sheet, False otherwise.
+    Returns True when a suppression was written.  The source row/document is
+    never deleted; the address simply becomes unselectable.
     """
-    # 1. Extract the bounced address
     bounced_addr = _extract_bounced_address(email_data, classification)
     if not bounced_addr:
-        logger.warning("Could not extract bounced email address from bounce message %s",
-                       email_data.get("id", "?")[:12])
+        logger.warning(
+            "Could not extract bounced email address from bounce message %s",
+            email_data.get("id", "?")[:12],
+        )
         return False
 
     logger.info("Bounced address identified: %s", bounced_addr)
-
-    # 2. Load campaigns and find the matching one
     campaigns = _load_all_campaigns()
-    if not campaigns:
-        logger.warning("No campaign .env.* files found in %s", settings.gmailer_dir)
-        return False
-
-    body = email_data.get("body_text", "")
-    campaign = _find_matching_campaign(body, campaigns)
-    if not campaign:
-        logger.warning("Could not match bounce to any campaign; skipping sheet removal")
-        return False
-
-    # 3. Remove from the campaign's Google Sheet
-    logger.info(
-        "Removing %s from sheet '%s' (tab '%s')",
-        bounced_addr, campaign["sheet_url"][:50], campaign["sheet_name"],
+    campaign = _find_matching_campaign(email_data.get("body_text", ""), campaigns)
+    campaign_slug = campaign.get("campaign_slug") if campaign else None
+    if campaign is None:
+        logger.warning("Could not match bounce to any campaign; recording unmatched suppression")
+    return ledger.record_bounce(
+        bounced_addr, detail=email_data.get("body_text", "")[:500], campaign_slug=campaign_slug
     )
 
-    deleted = delete_nonprofit_row_by_email(
-        sheet_url=campaign["sheet_url"],
-        sheet_name=campaign["sheet_name"],
-        service_account_file=campaign["service_account_file"],
-        email=bounced_addr,
-    )
 
-    if deleted:
-        logger.info("✓ Removed %s from '%s' sheet", bounced_addr, campaign["sheet_name"])
-    else:
-        logger.info("Email %s not found in '%s' sheet (may already be removed)", bounced_addr, campaign["sheet_name"])
-
-    return deleted
+# Backwards-compatible name used by older callers.
+handle_bounce_sheet_removal = handle_bounce_suppression

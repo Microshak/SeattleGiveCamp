@@ -17,7 +17,7 @@ from email_monitor.db import close_db, get_connection
 from email_monitor.kb import KnowledgeBaseManager
 from email_monitor.poller import fetch_unread, move_to_spam
 from email_monitor.router import route
-from email_monitor.sheets import delete_nonprofit_row_by_email
+from email_monitor import ledger
 
 
 # ── Bounce sender patterns (auto-classified as bounce, no LLM needed) ──
@@ -158,7 +158,7 @@ def _handle_sponsorship_dedup(msg: dict):
     """
     If the incoming email subject matches the configured sponsorship
     outreach subject, remove the sender's email from the Nonprofits
-    worksheet in the sponsorship Google Sheet.
+    suppression in MongoDB so the sponsor is not contacted again.
     """
     expected_subject = settings.sponsor_email_subject
     if not expected_subject:
@@ -178,24 +178,10 @@ def _handle_sponsorship_dedup(msg: dict):
         return
 
     logger.info(
-        "Sponsorship email subject detected from %s — removing from Nonprofits sheet.",
+        "Sponsorship email subject detected from %s — recording a manual suppression.",
         sender_email,
     )
-
-    deleted = delete_nonprofit_row_by_email(
-        sheet_url=settings.sponsor_sheet_url,
-        sheet_name=settings.sponsor_sheet_name,
-        service_account_file=settings.sponsor_service_account_file,
-        email=sender_email,
-    )
-
-    if deleted:
-        logger.info("Removed %s from Nonprofits sheet.", sender_email)
-    else:
-        logger.info(
-            "Email %s not found in Nonprofits sheet (may have been removed already).",
-            sender_email,
-        )
+    ledger.record_sponsor_reply(sender_email)
 
 
 class EmailPoller:

@@ -66,7 +66,7 @@ from email_monitor.db import (
 )
 from email_monitor.kb import KnowledgeBaseManager, SIMILARITY_THRESHOLD
 from email_monitor.poller import delete_email, fetch_unread, move_to_spam
-from email_monitor.sheets import delete_nonprofit_row_by_email
+from email_monitor import ledger
 from email_monitor.templates import ResponseTemplates
 
 logger = logging.getLogger(__name__)
@@ -239,13 +239,8 @@ def _handle_sponsorship_dedup(msg: dict):
     sender_email = msg.get("sender_email", "")
     if not sender_email:
         return
-    logger.info("Sponsorship dedup: removing %s from Nonprofits sheet", sender_email)
-    delete_nonprofit_row_by_email(
-        sheet_url=settings.sponsor_sheet_url,
-        sheet_name=settings.sponsor_sheet_name,
-        service_account_file=settings.sponsor_service_account_file,
-        email=sender_email,
-    )
+    logger.info("Sponsorship reply detected from %s — recording a manual suppression", sender_email)
+    ledger.record_sponsor_reply(sender_email)
 
 
 def _format_kb_context(kb_hits: list[dict]) -> str:
@@ -431,24 +426,27 @@ def node_handle_spam(state: EmailState) -> dict:
 
 
 def node_handle_bounce(state: EmailState) -> dict:
-    """Handle bounce: delete from inbox, remove from sheet, notify."""
+    """Handle bounce: delete from inbox, record a suppression, notify."""
     msg = state["current_msg"]
 
     delete_email(msg["id"])
     logger.info("Deleted bounce email %s", msg["id"])
 
-    # Try to remove the bounced address from Google Sheet
+    # Record a suppression for the *recipient* extracted from the bounce body,
+    # never the mailer-daemon sender header.
     try:
-        bounced_email = msg.get("sender_email", "")
+        bounced_email = ledger.extract_bounced_address(msg, state.get("classification"))
         if bounced_email:
-            delete_nonprofit_row_by_email(
-                sheet_url=settings.sponsor_sheet_url,
-                sheet_name=settings.sponsor_sheet_name,
-                service_account_file=settings.sponsor_service_account_file,
-                email=bounced_email,
+            campaign = ledger.campaign_for_subject(msg.get("subject", ""))
+            ledger.record_bounce(
+                bounced_email,
+                detail=msg.get("body_text", "")[:500],
+                campaign_slug=None if campaign == "unmatched" else campaign,
             )
-    except Exception:
-        pass
+        else:
+            logger.warning("Bounce had no extractable recipient; no suppression recorded")
+    except Exception as exc:
+        logger.warning("Failed to record bounce suppression: %s", exc)
 
     # Send Telegram alert
     try:
