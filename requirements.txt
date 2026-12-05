@@ -1,0 +1,9 @@
+# Runtime dependencies for the sgc package and the Sheets importer.
+# Install with: .venv/bin/pip install -r requirements.txt
+pymongo[srv]>=4.6
+python-dotenv>=1.0
+gspread>=6.0
+google-auth>=2.0
+
+# Test-only (kept here so a fresh checkout can run the PRD gates).
+pytest>=8

@@ -1,0 +1,266 @@
+"""Admin CLI: ``python -m sgc.cli <command>``.
+
+Every command is non-interactive.  ``--json`` prints machine-readable output for
+the migration gates; no command ever prints the MongoDB URI or a password.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any, Iterable, Optional
+
+from bson import ObjectId
+from bson import json_util
+from pymongo.errors import PyMongoError
+
+from sgc import __version__
+from sgc.config import load_settings, redact
+from sgc.db import get_db, ping, reset_client
+from sgc.schema import COLLECTIONS, apply, check, counts, drop_all
+
+NATURAL_KEYS = {
+    "campaigns": "slug",
+    "organizations": "dedupe_key",
+    "people": "dedupe_key",
+    "outreach": "event_key",
+    "suppressions": "email_normalized",
+    "channels": "channel_id",
+    "forms": "url_normalized",
+    "runs": "_id",
+    "settings": "_id",
+}
+
+
+def _dump(value: Any) -> str:
+    return json_util.dumps(value, indent=2, default=str)
+
+
+def _jsonable(value: Any) -> Any:
+    return json.loads(json_util.dumps(value, default=str))
+
+
+def _cast(value: str) -> Any:
+    try:
+        return json.loads(value)
+    except (ValueError, TypeError):
+        return value
+
+
+def _print(value: Any, as_json: bool = False) -> None:
+    if as_json:
+        print(_dump(value))
+    elif isinstance(value, (dict, list)):
+        print(json.dumps(_jsonable(value), indent=2, default=str))
+    else:
+        print(value)
+
+
+def cmd_ping(args: argparse.Namespace) -> int:
+    result = ping()
+    settings = load_settings()
+    if args.verbose:
+        print(f"sgc {__version__}")
+        print(f"uri (redacted): {redact(settings.mongodb_uri)}")
+        print(f"uri source: {settings.source_key}")
+        print(f"env file: {settings.env_file}")
+        print(f"backend: {settings.backend}")
+    if not result["ok"]:
+        print(f"ping failed: {result['error']}", file=sys.stderr)
+        return 3
+    print(f"server version: {result['version']}")
+    print(f"db: {result['db']}")
+    print(f"collections: {result['collections']}")
+    print(f"backend: {result['backend']}")
+    if result["collections"] == 0:
+        return 0
+    report = check(get_db())
+    if not report.ok:
+        for problem in report.problems:
+            print(f"schema problem: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    db = get_db()
+    values = counts(db)
+    if args.json:
+        print(_dump({"db": db.name, "collections": values}))
+        return 0
+    print(f"database: {db.name}")
+    for name in COLLECTIONS:
+        print(f"{name:16s} {values[name]:8d}")
+    print(f"{'total':16s} {sum(values.values()):8d}")
+    return 0
+
+
+def cmd_schema_apply(args: argparse.Namespace) -> int:
+    report = apply(get_db(), validators=not args.no_validators, strict=args.strict)
+    for name in report.created:
+        print(f"created: {name}")
+    for name in report.updated:
+        print(f"updated: {name}")
+    for name in report.indexes:
+        print(f"index: {name}")
+    for problem in report.problems:
+        print(f"problem: {problem}", file=sys.stderr)
+    if report.ok:
+        print("schema apply: ok")
+        return 0
+    print("schema apply: failed", file=sys.stderr)
+    return 1
+
+
+def cmd_schema_check(args: argparse.Namespace) -> int:
+    report = check(get_db())
+    if args.json:
+        print(
+            _dump(
+                {
+                    "ok": report.ok,
+                    "collections": report.collections,
+                    "problems": report.problems,
+                }
+            )
+        )
+    else:
+        for name, info in report.collections.items():
+            print(
+                f"{name:16s} count={info['count']:<8d} "
+                f"indexes={'ok' if info['indexes_ok'] else 'FAIL':4s} "
+                f"validator={'ok' if info['validator_ok'] else 'FAIL':4s} "
+                f"action={info['validation_action']}"
+            )
+        for problem in report.problems:
+            print(f"problem: {problem}", file=sys.stderr)
+    if report.ok:
+        print("schema check: ok")
+        return 0
+    print("schema check: failed", file=sys.stderr)
+    return 1
+
+
+def cmd_schema_drop(args: argparse.Namespace) -> int:
+    if not args.yes:
+        print("refusing: schema drop requires --yes", file=sys.stderr)
+        return 2
+    db = get_db()
+    try:
+        dropped = drop_all(db)
+    except (PermissionError, PyMongoError) as exc:
+        print(f"refusing: {exc}", file=sys.stderr)
+        return 2
+    print(f"dropped {len(dropped)} collection(s) from {db.name}: {', '.join(dropped)}")
+    return 0
+
+
+def _collection(name: str):
+    db = get_db()
+    if name not in COLLECTIONS:
+        raise SystemExit(f"unknown collection {name!r}; choose from {', '.join(COLLECTIONS)}")
+    return db[name]
+
+
+def cmd_get(args: argparse.Namespace) -> int:
+    collection = _collection(args.collection)
+    key = NATURAL_KEYS[args.collection]
+    oid = ObjectId(args.identifier) if ObjectId.is_valid(args.identifier) else None
+    doc = None
+    if oid is not None:
+        doc = collection.find_one({"_id": oid})
+    if doc is None:
+        doc = collection.find_one({key: args.identifier})
+    if doc is None and key != "dedupe_key":
+        doc = collection.find_one({"name": args.identifier})
+    if doc is None:
+        print("not found", file=sys.stderr)
+        return 1
+    if args.json:
+        print(_dump(doc))
+    else:
+        print(
+            json.dumps(
+                {k: v for k, v in _jsonable(doc).items() if k != "legacy"},
+                indent=2,
+                default=str,
+            )
+        )
+    return 0
+
+
+def cmd_query(args: argparse.Namespace) -> int:
+    collection = _collection(args.collection)
+    query: dict[str, Any] = {}
+    for expression in args.where or []:
+        if "=" not in expression:
+            raise SystemExit(f"--where expects field=value, got {expression!r}")
+        field, _, raw = expression.partition("=")
+        query[field.strip()] = _cast(raw.strip())
+    cursor = collection.find(query).sort([("_id", 1)])
+    if args.limit:
+        cursor = cursor.limit(int(args.limit))
+    docs = list(cursor)
+    if args.json:
+        print(_dump(docs))
+    else:
+        print(f"{len(docs)} document(s) in {args.collection}")
+        for doc in docs:
+            safe = {k: v for k, v in _jsonable(doc).items() if k not in ("legacy",)}
+            print(json.dumps(safe, indent=2, default=str))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="python -m sgc.cli", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"sgc {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    ping_parser = sub.add_parser("ping", help="test connection and schema")
+    ping_parser.add_argument("--verbose", action="store_true")
+    ping_parser.set_defaults(func=cmd_ping)
+
+    stats_parser = sub.add_parser("stats", help="document counts per collection")
+    stats_parser.add_argument("--json", action="store_true")
+    stats_parser.set_defaults(func=cmd_stats)
+
+    schema = sub.add_parser("schema", help="apply/check/drop the collection schema")
+    schema_sub = schema.add_subparsers(dest="schema_command", required=True)
+    apply_parser = schema_sub.add_parser("apply", help="create collections and indexes")
+    apply_parser.add_argument("--no-validators", action="store_true")
+    apply_parser.add_argument("--strict", action="store_true")
+    apply_parser.set_defaults(func=cmd_schema_apply)
+    check_parser = schema_sub.add_parser("check", help="compare live schema to schema.py")
+    check_parser.add_argument("--json", action="store_true")
+    check_parser.set_defaults(func=cmd_schema_check)
+    drop_parser = schema_sub.add_parser("drop", help="drop all collections (test DB only)")
+    drop_parser.add_argument("--yes", action="store_true")
+    drop_parser.set_defaults(func=cmd_schema_drop)
+
+    get_parser = sub.add_parser("get", help="fetch one document")
+    get_parser.add_argument("collection")
+    get_parser.add_argument("identifier", help="ObjectId or the collection's natural key")
+    get_parser.add_argument("--json", action="store_true")
+    get_parser.set_defaults(func=cmd_get)
+
+    query_parser = sub.add_parser("query", help="query a collection")
+    query_parser.add_argument("collection")
+    query_parser.add_argument("--where", action="append", metavar="FIELD=VALUE")
+    query_parser.add_argument("--limit", type=int, default=20)
+    query_parser.add_argument("--json", action="store_true")
+    query_parser.set_defaults(func=cmd_query)
+    return parser
+
+
+def main(argv: Optional[Iterable[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    try:
+        return int(args.func(args))
+    finally:
+        reset_client()
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

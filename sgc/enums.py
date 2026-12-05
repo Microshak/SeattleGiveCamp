@@ -1,0 +1,155 @@
+"""Status enums shared by validators, repositories and CLI.
+
+These are the single source of truth for every enum in
+``docs/mongo-migration/02-target-schema.md §3``.  Literal aliases are provided
+for type checkers; the tuples are what the validator builder uses.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+ORG_KINDS = (
+    "nonprofit",
+    "sponsor_prospect",
+    "consulting_firm",
+    "venue",
+    "college",
+    "student_group",
+)
+
+CHANNEL_STATUS = (
+    "new",
+    "linked",
+    "drafted",
+    "ready",
+    "sent",
+    "posted",
+    "rejected",
+    "skipped",
+)
+
+CHANNEL_PLATFORMS = (
+    "reddit",
+    "meetup",
+    "discord",
+    "linkedin",
+    "idealist",
+    "volunteermatch",
+    "benevity",
+    "geekwire",
+    "unstop",
+    "devpost",
+    "mlh",
+    "hackerearth",
+    "other",
+)
+
+OUTREACH_STATUS = (
+    "queued",
+    "sent",
+    "delivered",
+    "replied",
+    "bounced",
+    "failed",
+    "skipped",
+    "no_response",
+)
+
+OUTREACH_CHANNELS = (
+    "email",
+    "phone_call",
+    "form",
+    "reddit",
+    "meetup_dm",
+    "discord",
+    "linkedin",
+    "listing",
+    "other",
+)
+
+SUPPRESSION_REASONS = (
+    "hard_bounce",
+    "soft_bounce",
+    "unsubscribe",
+    "manual",
+    "spam_complaint",
+)
+
+FORM_STATUS = ("pending", "submitted", "failed", "skipped", "requires_w9")
+
+# ``meetup_send`` and ``reddit_post`` are needed by PRD 27's rate-limit state.
+# They are declared here (PRD 24) so no later PRD has to change the schema.
+RUN_KINDS = (
+    "sheet_import",
+    "email_send",
+    "venue_scrape",
+    "venue_push",
+    "consulting_normalize",
+    "form_fill",
+    "report",
+    "meetup_send",
+    "reddit_post",
+)
+
+RUN_STATUS = ("running", "ok", "failed", "partial")
+
+CAMPAIGN_KINDS = (
+    "volunteer_recruitment",
+    "sponsor_outreach",
+    "nonprofit_applications",
+    "consulting_outreach",
+    "venue_search",
+    "form_fill",
+)
+
+CAMPAIGN_STATUS = ("active", "paused", "done", "archived")
+
+PIPELINE_STAGES: dict[str, tuple[str, ...]] = {
+    "nonprofit": (),
+    "sponsor_prospect": ("not_contacted", "contacted", "replied", "declined"),
+    "consulting_firm": ("not_contacted", "queued", "contacted", "replied"),
+    "venue": ("new", "contacted", "visit_scheduled", "declined", "no_response"),
+    "college": (),
+    "student_group": (),
+}
+
+#: Union of every per-kind stage, for the shared validator.
+ALL_PIPELINE_STAGES = tuple(
+    dict.fromkeys(stage for stages in PIPELINE_STAGES.values() for stage in stages)
+)
+
+PHONE_STATUS = ("new", "verified", "bad")
+PHONE_SOURCES = ("regex", "llm", "search-snippet", "manual")
+
+EMAIL_STATUS = (
+    "unverified",
+    "verified-published",
+    "unconfirmed",
+    "mx-candidate",
+    "bounced",
+    "invalid",
+)
+
+PEOPLE_ROLES = (
+    "volunteer",
+    "alumni",
+    "sponsor_contact",
+    "venue_contact",
+    "student_club_contact",
+)
+
+ORG_KIND_LITERAL = Literal[
+    "nonprofit",
+    "sponsor_prospect",
+    "consulting_firm",
+    "venue",
+    "college",
+    "student_group",
+]
+CHANNEL_STATUS_LITERAL = Literal[
+    "new", "linked", "drafted", "ready", "sent", "posted", "rejected", "skipped"
+]
+OUTREACH_STATUS_LITERAL = Literal[
+    "queued", "sent", "delivered", "replied", "bounced", "failed", "skipped", "no_response"
+]
