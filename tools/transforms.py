@@ -211,7 +211,7 @@ def filter_charities(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
                 }
             )
             continue
-        email = _email(_row(row, header, "Email"), source="irs-export")
+        email = _email(_row(row, header, "Email"), source="manual")
         if email:
             key = email["address_normalized"]
             email_counts[key] = email_counts.get(key, 0) + 1
@@ -273,7 +273,7 @@ def filter_charities(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
             "emails": [email] if email else [],
             "phones": [
                 item
-                for item in [_phone(_row(row, header, "EntityPhoneNumber"), source="irs-export")]
+                for item in [_phone(_row(row, header, "EntityPhoneNumber"), source="manual")]
                 if item
             ],
             "attributes": attributes,
@@ -884,7 +884,7 @@ def volunteer_channels(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
         if notes:
             doc["notes"] = _notes(notes, by="import")
         clicks = to_int(_row(row, header, "clicks_signups"))
-        doc["metrics"] = {"clicks": None, "signups": clicks}
+        doc["metrics"] = {} if clicks is None else {"signups": clicks}
         records.append({"entity": "channels", "key": channel_id, "doc": doc,
                         "legacy": [_legacy(spec, row_number, channel_id)]})
     return records

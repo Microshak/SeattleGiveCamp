@@ -157,7 +157,8 @@ def _jsonschema(
     extra: bool = False,
     with_legacy: bool = True,
 ) -> dict[str, Any]:
-    props = dict(properties)
+    props = {"_id": {"bsonType": "objectId"}}
+    props.update(properties)
     if with_legacy:
         props.update(ENVELOPE_PROPERTIES)
     req = list(required) + list(LEGACY_REQUIRED)
