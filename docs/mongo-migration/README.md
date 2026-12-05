@@ -10,6 +10,7 @@ specified as PRDs **24–30** in [`docs/prds/`](../prds/README.md).
 | [02-target-schema.md](02-target-schema.md) | The nine Mongo collections, every field, indexes, status enums, sheet→collection mapping, and the alternatives that were rejected |
 | [03-migration-plan.md](03-migration-plan.md) | Phasing, dependencies, safety model, verification gates, risks, effort, definition of done |
 | `sheets-retired.md` | *(created by PRD 30)* per-spreadsheet record of what was retired and where the data lives now |
+| [EXECUTION-PROMPT.md](EXECUTION-PROMPT.md) | The self-contained prompt to hand a fresh agent so it can execute PRDs 24–30 autonomously |
 
 ## PRDs
 
