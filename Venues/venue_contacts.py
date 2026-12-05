@@ -42,6 +42,12 @@ from bs4 import BeautifulSoup
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from sgc.normalize import normalize_domain, normalize_email, org_dedupe_key, to_int
+from sgc.repo._util import utcnow
+
 DATA = HERE / "data"
 SEED = DATA / "venues_seed.csv"
 SOURCES = DATA / "sources.csv"        # local cache of the input tab
@@ -49,9 +55,6 @@ CONTACTS = DATA / "venues_contacts.csv"  # raw scrape evidence
 REGISTRY = DATA / "venues.csv"        # sheet-shaped output
 CALL_LIST_CSV = DATA / "call_list.csv"
 CALL_LIST_MD = HERE / "call_list.md"
-
-# Set False by `--local` so nothing touches Google Sheets.
-USE_SHEET = True
 
 # Many venue sites (WAFs) reject anything that doesn't look like a normal
 # browser. Override with VENUE_USER_AGENT if you prefer an identifying UA.
@@ -113,18 +116,12 @@ SHEET_HEADERS = [
 # Columns Mike owns once the sheet is live. `push` never overwrites these.
 HUMAN_COLS = ["best_time", "call_status", "call_outcome", "call_date", "send_status"]
 
-# Tab names (override with env if you keep them elsewhere).
-SOURCE_TAB = os.getenv("VENUE_SOURCE_TAB", "Venue Sources").strip() or "Venue Sources"
-OUTPUT_TAB = os.getenv("VENUE_OUTPUT_TAB", "Venues").strip() or "Venues"
-TRACKING_TAB = os.getenv("VENUE_TRACKING_TAB", "Venue Tracking").strip() or "Venue Tracking"
-
-# The INPUT sheet: the places we still need contacts for + the scrape status.
+# status: new | found | no_contacts | blocked | error | skipped
 SOURCE_HEADERS = [
     "Name", "website", "category", "city", "priority", "notes",
     "status", "found", "phone", "email", "last_run", "source_url",
     "url_status", "url_source", "url_candidates",
 ]
-# status: new | found | no_contacts | blocked | error | skipped
 SOURCE_STATUSES = ["new", "found", "no_contacts", "blocked", "error", "skipped"]
 # url_status: matched | review | not_found
 URL_STATUSES = ["matched", "review", "not_found"]
@@ -200,6 +197,31 @@ def norm_phone(raw):
     if digits[0] in "01":  # not a valid NANP area code start
         return None
     return "+1" + digits
+
+
+def _phone(raw, status="new", source="import", label=None):
+    e164 = norm_phone(raw)
+    if not e164:
+        return None
+    item = {"e164": e164, "raw": (raw or "").strip(), "status": status, "source": source}
+    if label:
+        item["label"] = label
+    return item
+
+
+def _email(address, status="unverified", source="import", label=None):
+    normalized = normalize_email(address)
+    if not normalized:
+        return None
+    item = {
+        "address": (address or "").strip() or normalized,
+        "address_normalized": normalized,
+        "status": status or "unverified",
+        "source": source,
+    }
+    if label:
+        item["label"] = label
+    return item
 
 
 def clean_emails(found):
@@ -326,59 +348,117 @@ def llm_extract(text):
 # --------------------------------------------------------------------------- #
 # Google Sheets
 # --------------------------------------------------------------------------- #
-def open_spreadsheet():
-    import gspread
-    from dotenv import load_dotenv
+def _venue_orgs():
+    from sgc.db import get_db
 
-    load_dotenv(REPO_ROOT / "GMailer" / ".env")
-    url = (os.getenv("VENUE_SHEET_URL") or os.getenv("GOOGLE_SHEET_URL") or "")
-    url = url.strip().strip('"')
-    sa = (os.getenv("SERVICE_ACCOUNT_FILE") or "").strip().strip('"')
-    if not url:
-        raise SystemExit("No GOOGLE_SHEET_URL (GMailer/.env) or VENUE_SHEET_URL set.")
-    if sa and not os.path.isabs(sa):
-        sa = str(REPO_ROOT / "GMailer" / sa.lstrip("./"))
-    gc = gspread.service_account(filename=sa)
-    return gc.open_by_url(url)
+    return list(
+        get_db()["organizations"]
+        .find({"kind": "venue"})
+        .sort([("pipeline.priority", 1), ("name_normalized", 1)])
+    )
 
 
-def ensure_tab(sh, name, headers, rows=300):
-    """Get the tab, creating it (with headers) if needed. Never clears data."""
-    import gspread
-
-    try:
-        ws = sh.worksheet(name)
-    except gspread.WorksheetNotFound:
-        ws = sh.add_worksheet(title=name, rows=rows, cols=max(len(headers), 12))
-    if not ws.row_values(1):
-        ws.update([headers], "A1", raw=True)  # values first (gspread 6.x)
-    return ws
+def _notes_text(org):
+    return " | ".join(note.get("text", "") for note in org.get("notes", []) if note.get("text"))
 
 
-def read_tab(ws):
-    values = ws.get_all_values()
-    if not values:
-        return []
-    header = values[0]
-    out = []
-    for r in values[1:]:
-        r = r + [""] * (len(header) - len(r))
-        row = dict(zip(header, r))
-        if any((v or "").strip() for v in row.values()):
-            out.append(row)
-    return out
+def _source_row(org):
+    attrs = org.get("attributes") or {}
+    discovery = attrs.get("discovery") or {}
+    venue = attrs.get("venue") or {}
+    phones = org.get("phones") or []
+    emails = org.get("emails") or []
+    return {
+        "Name": org.get("name", ""),
+        "website": org.get("website", ""),
+        "category": venue.get("category", ""),
+        "city": (org.get("address") or {}).get("city", ""),
+        "priority": str(venue.get("priority") or (org.get("pipeline") or {}).get("priority") or ""),
+        "notes": _notes_text(org),
+        "status": discovery.get("status", ""),
+        "found": discovery.get("found", ""),
+        "phone": (phones[0].get("raw") or phones[0].get("e164", "")) if phones else "",
+        "email": emails[0].get("address", "") if emails else "",
+        "last_run": discovery.get("last_run", ""),
+        "source_url": discovery.get("source_url", ""),
+        "url_status": discovery.get("url_status", ""),
+        "url_source": discovery.get("url_source", ""),
+        "url_candidates": discovery.get("url_candidates", ""),
+    }
 
 
-def write_rows(ws, headers, rows):
-    ws.clear()
-    ws.update([headers], "A1", raw=True)
-    if rows:
-        ws.update([[r.get(h, "") for h in headers] for r in rows], "A2", raw=True)
+def _phone_status(raw):
+    value = (raw or "").strip()
+    if value in ("verified", "bad"):
+        return value, "manual"
+    if value in ("regex", "llm", "search-snippet"):
+        return "new", value
+    return "new", "import"
 
 
-# --------------------------------------------------------------------------- #
-# source list (INPUT tab)
-# --------------------------------------------------------------------------- #
+def _registry_row(org):
+    attrs = org.get("attributes") or {}
+    venue = attrs.get("venue") or {}
+    discovery = attrs.get("discovery") or {}
+    phones = org.get("phones") or []
+    emails = org.get("emails") or []
+    pipeline = org.get("pipeline") or {}
+    primary_phone = phones[0] if phones else {}
+    alt_phone = phones[1] if len(phones) > 1 else {}
+    primary_email = emails[0] if emails else {}
+    alt_email = emails[1] if len(emails) > 1 else {}
+    row = {key: "" for key in SHEET_HEADERS}
+    row.update(
+        {
+            "Name": org.get("name", ""),
+            "category": venue.get("category", ""),
+            "address": venue.get("address", ""),
+            "city": (org.get("address") or {}).get("city", ""),
+            "website": org.get("website", ""),
+            "phone": primary_phone.get("e164", ""),
+            "phone_raw": primary_phone.get("raw", ""),
+            "phone_alt": venue.get("phone_alt", "") or alt_phone.get("e164", ""),
+            "phone_label": primary_phone.get("label", ""),
+            "department": venue.get("department", ""),
+            "contact_name": venue.get("contact_name", ""),
+            "contact_title": venue.get("contact_title", ""),
+            "Email": primary_email.get("address", ""),
+            "email_alt": venue.get("email_alt", "") or alt_email.get("address", ""),
+            "email_status": primary_email.get("status", ""),
+            "phone_status": primary_phone.get("source", "import") if primary_phone.get("status") == "new" else primary_phone.get("status", ""),
+            "priority": venue.get("priority") or pipeline.get("priority") or "",
+            "best_time": pipeline.get("best_time", ""),
+            "call_status": pipeline.get("stage", ""),
+            "tracked_link": venue.get("tracked_link", ""),
+            "source_url": venue.get("source_url") or discovery.get("source_url", ""),
+            "notes": _notes_text(org),
+        }
+    )
+    return row
+
+
+def export_sources():
+    rows = [_source_row(org) for org in _venue_orgs()]
+    save_sources(rows)
+    print(f"export: {len(rows)} venue source row(s) -> {SOURCES}")
+    return rows
+
+
+def export_registry():
+    rows = [_registry_row(org) for org in _venue_orgs()]
+    with REGISTRY.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=SHEET_HEADERS)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"export: {len(rows)} venue row(s) -> {REGISTRY}")
+    return rows
+
+
+def export_all():
+    export_sources()
+    return export_registry()
+
+
 def read_seed():
     return list(csv.DictReader(SEED.open(newline="", encoding="utf-8")))
 
@@ -417,31 +497,14 @@ def save_sources(rows):
 
 
 def load_sources(prefer_sheet=None):
-    """The list of places we need contacts for. Sheet -> local cache -> seed."""
-    if prefer_sheet is None:
-        prefer_sheet = USE_SHEET
-    if prefer_sheet:
-        try:
-            sh = open_spreadsheet()
-            ws = ensure_tab(sh, SOURCE_TAB, SOURCE_HEADERS)
-            rows = read_tab(ws)
-            if not rows:  # first run: bootstrap the tab from the seed CSV
-                rows = [seed_to_source(r) for r in read_seed()]
-                write_rows(ws, SOURCE_HEADERS, rows)
-                print(f"pull: bootstrapped '{SOURCE_TAB}' with {len(rows)} rows from seed")
-            else:
-                print(f"pull: {len(rows)} rows from sheet tab '{SOURCE_TAB}'")
-            save_sources(rows)
-            return rows
-        except SystemExit:
+    """Venue sources are exported from MongoDB; local CSV is only a cache."""
+    try:
+        rows = export_sources()
+    except Exception as exc:
+        if not SOURCES.exists():
             raise
-        except Exception as exc:
-            print(f"pull: sheet unavailable ({type(exc).__name__}: {exc}); using local cache")
-
-    if SOURCES.exists():
+        print(f"export: MongoDB unavailable ({type(exc).__name__}: {exc}); using {SOURCES.name}")
         return list(csv.DictReader(SOURCES.open(newline="", encoding="utf-8")))
-    rows = [seed_to_source(r) for r in read_seed()]
-    save_sources(rows)
     return rows
 
 
@@ -715,22 +778,17 @@ def step_resolve_urls(limit=None, only=None, delay=1.5, rescan=False):
         time.sleep(delay)
 
     save_sources(sources)
-    if USE_SHEET:
-        sh = open_spreadsheet()
-        ws = ensure_tab(sh, SOURCE_TAB, SOURCE_HEADERS)
-        write_rows(ws, SOURCE_HEADERS, sources)
+    push_sources_to_mongo(sources)
     print(f"resolve-urls: {found} matched, {review} need review, {missing} not found "
           f"(of {len(todo)})")
 
 
 def step_pull():
-    rows = load_sources()
+    """Deprecated alias for the Mongo -> CSV export."""
+    print("pull: deprecated — exporting Mongo -> CSV instead (use `export`)")
+    rows = export_all()
     todo = sum(1 for r in rows if (r.get("status") or "new") in ("", "new", "error"))
-    nosite = sum(1 for r in rows if not (r.get("website") or "").strip())
-    print(f"pull: {len(rows)} venues | {todo} need contacts | {nosite} need a URL")
-    for r in rows:
-        if not (r.get("website") or "").strip():
-            print(f"  - no URL: {r.get('Name') or '(unnamed)'} — {r.get('category', '')} {r.get('city', '')}")
+    print(f"pull: {len(rows)} venues | {todo} need contacts")
 
 
 # --------------------------------------------------------------------------- #
@@ -973,41 +1031,168 @@ def step_normalize():
     print(f"normalize: {len(rows)} venues, {phones} phones, {emails} emails -> {REGISTRY}")
 
 
-def step_push():
-    if not USE_SHEET:
-        print("push: skipped (--local)")
-        return
-    sh = open_spreadsheet()
-    rows = list(csv.DictReader(REGISTRY.open(newline="", encoding="utf-8")))
+def push_sources_to_mongo(rows):
+    """Persist scraper-owned discovery fields after resolve-urls."""
+    from sgc.repo import organizations
 
-    # 1) OUTPUT tab — the call/email list the GMailer can read (Name + Email).
-    out_ws = ensure_tab(sh, OUTPUT_TAB, SHEET_HEADERS)
-    existing = {r.get("Name", ""): r for r in read_tab(out_ws)}
-    for r in rows:  # never clobber outcomes Mike already recorded
-        prev = existing.get(r.get("Name", ""))
-        if not prev:
+    updated = 0
+    for row in rows:
+        name = (row.get("Name") or "").strip()
+        if not name:
             continue
-        for col in HUMAN_COLS:
-            if prev.get(col):
-                r[col] = prev[col]
-    write_rows(out_ws, SHEET_HEADERS, rows)
+        city = (row.get("city") or "").strip()
+        key = org_dedupe_key("venue", name, None, city)
+        from sgc.db import get_db
 
-    # 2) GMailer's send log.
-    ensure_tab(sh, TRACKING_TAB, ["Name", "Who", "Email"])
+        existing = get_db()["organizations"].find_one({"kind": "venue", "dedupe_key": key})
+        discovery = {
+            "status": row.get("status", ""),
+            "found": row.get("found", ""),
+            "last_run": row.get("last_run", ""),
+            "source_url": row.get("source_url", ""),
+            "url_status": row.get("url_status", ""),
+            "url_source": row.get("url_source", ""),
+            "url_candidates": row.get("url_candidates", ""),
+        }
+        discovery = {k: v for k, v in discovery.items() if v}
+        if existing:
+            updates = {"updated_at": utcnow(), "attributes.discovery": discovery}
+            website = (row.get("website") or "").strip()
+            if website and not existing.get("website"):
+                updates["website"] = website
+                domain = normalize_domain(website)
+                if domain and not existing.get("domain_normalized"):
+                    updates["domain_normalized"] = domain
+            get_db()["organizations"].update_one({"_id": existing["_id"]}, {"$set": updates})
+        else:
+            organizations.upsert_org(
+                "venue",
+                name,
+                city=city,
+                phones=([{"raw": row["phone"]}] if row.get("phone") else []),
+                emails=([row["email"]] if row.get("email") else []),
+                attributes={"discovery": discovery, "venue": {"category": row.get("category", "")}},
+            )
+        updated += 1
+    if updated:
+        print(f"resolve-urls: updated discovery on {updated} venue(s)")
 
-    # 3) INPUT tab — reflect what we found / what's still missing.
-    todo = 0
-    if SOURCES.exists():
-        src = list(csv.DictReader(SOURCES.open(newline="", encoding="utf-8")))
-        src_ws = ensure_tab(sh, SOURCE_TAB, SOURCE_HEADERS)
-        write_rows(src_ws, SOURCE_HEADERS, src)
-        todo = sum(1 for r in src if (r.get("status") or "new") in ("", "new", "error"))
 
-    phones = sum(1 for r in rows if r.get("phone"))
-    emails = sum(1 for r in rows if r.get("Email"))
-    nosite = sum(1 for r in rows if not (r.get("website") or "").strip())
-    print(f"push: '{OUTPUT_TAB}' {len(rows)} rows ({phones} phone / {emails} email) | "
-          f"'{SOURCE_TAB}' {todo} need contacts, {nosite} need a URL")
+def _incoming_phones(row):
+    status, source = _phone_status(row.get("phone_status", ""))
+    phones = []
+    primary = _phone(row.get("phone", ""), status=status, source=source,
+                     label=row.get("phone_label") or None)
+    if primary:
+        phones.append(primary)
+    return phones
+
+
+def _incoming_emails(row):
+    emails = []
+    primary = _email(row.get("Email", ""), status=row.get("email_status") or "unverified",
+                     source="venue-sheet")
+    if primary:
+        emails.append(primary)
+    return emails
+
+
+def step_push(apply=False):
+    """Upsert venues from venues.csv; scraper-owned fields only, never deletes."""
+    from sgc.repo import organizations, runs
+    from sgc.repo._util import merge_emails, merge_phones, utcnow
+
+    if not REGISTRY.exists():
+        raise SystemExit("run `normalize` first (no " + str(REGISTRY) + ")")
+    rows = list(csv.DictReader(REGISTRY.open(newline="", encoding="utf-8")))
+    existing_orgs = {org.get("name", ""): org for org in _venue_orgs()}
+    csv_names = {(row.get("Name") or "").strip() for row in rows}
+    missing = sorted(name for name in existing_orgs if name not in csv_names)
+    print(f"push: {len(rows)} CSV row(s); {len(existing_orgs)} existing venue(s)")
+    if missing:
+        print(f"push: {len(missing)} venue(s) absent from CSV left untouched (missing_from_csv)")
+    if not apply:
+        for row in rows[:5]:
+            print(f"  would upsert {row.get('Name', '')} ({row.get('city', '')})")
+        print("push: dry-run, nothing written (use --apply)")
+        return
+
+    run_id = runs.start_run("venue_push", {"rows": len(rows), "missing_from_csv": len(missing)})
+    written = 0
+    errors = 0
+    try:
+        from sgc.db import get_db
+
+        for row in rows:
+            name = (row.get("Name") or "").strip()
+            if not name:
+                continue
+            city = (row.get("city") or "").strip()
+            key = org_dedupe_key("venue", name, None, city)
+            existing = get_db()["organizations"].find_one({"kind": "venue", "dedupe_key": key})
+            phones = _incoming_phones(row)
+            emails = _incoming_emails(row)
+            discovery = {
+                "status": row.get("status", ""),
+                "found": row.get("found", ""),
+                "last_run": row.get("last_run", ""),
+                "source_url": row.get("source_url", ""),
+                "url_status": row.get("url_status", ""),
+                "url_source": row.get("url_source", ""),
+                "url_candidates": row.get("url_candidates", ""),
+            }
+            discovery = {k: v for k, v in discovery.items() if v}
+            venue_attrs = {
+                "category": row.get("category", ""),
+                "priority": to_int(row.get("priority")),
+                "tracked_link": row.get("tracked_link", ""),
+                "source_url": row.get("source_url", ""),
+                "department": row.get("department", ""),
+                "contact_name": row.get("contact_name", ""),
+                "contact_title": row.get("contact_title", ""),
+                "phone_alt": row.get("phone_alt", ""),
+                "email_alt": row.get("email_alt", ""),
+            }
+            venue_attrs = {k: v for k, v in venue_attrs.items() if v not in ("", None)}
+            try:
+                if existing:
+                    updates = {
+                        "updated_at": utcnow(),
+                        "phones": merge_phones(existing.get("phones", []), phones),
+                        "emails": merge_emails(existing.get("emails", []), emails),
+                        "attributes.discovery": {**(existing.get("attributes") or {}).get("discovery", {}), **discovery},
+                    }
+                    for field, value in venue_attrs.items():
+                        if value not in ("", None):
+                            updates[f"attributes.venue.{field}"] = value
+                    website = (row.get("website") or "").strip()
+                    if website:
+                        updates["website"] = website
+                        domain = normalize_domain(website)
+                        if domain and not existing.get("domain_normalized"):
+                            updates["domain_normalized"] = domain
+                    if city and not (existing.get("address") or {}).get("city"):
+                        updates["address"] = {**(existing.get("address") or {}), "city": city}
+                    get_db()["organizations"].update_one({"_id": existing["_id"]}, {"$set": updates})
+                else:
+                    organizations.upsert_org(
+                        "venue",
+                        name,
+                        city=city,
+                        emails=emails,
+                        phones=phones,
+                        attributes={"discovery": discovery, "venue": venue_attrs},
+                    )
+                written += 1
+            except Exception as exc:  # noqa: BLE001
+                errors += 1
+                print(f"push failed for {name}: {exc}", file=sys.stderr)
+        runs.finish_run(run_id, "ok" if not errors else "partial",
+                        {"read": len(rows), "written": written, "errors": errors})
+    except Exception as exc:
+        runs.finish_run(run_id, "failed", {"written": written}, f"{type(exc).__name__}: {exc}")
+        raise
+    print(f"push: upserted {written} venue(s) ({errors} error(s)); no venue was deleted")
 
 
 # Category order for the call list: who's most likely to say yes, first.
@@ -1037,76 +1222,76 @@ def category_rank(cat):
 
 def _call_order(r):
     try:
-        pri = int((r.get("priority") or "9").strip() or 9)
-    except ValueError:
+        value = r.get("priority")
+        pri = int(str(value).strip()) if value not in (None, "") else 9
+    except (TypeError, ValueError):
         pri = 9
     return (pri, category_rank(r.get("category")), (r.get("Name") or ""))
 
 
 def step_call_list():
-    """Build the prioritized call sheet (CSV + readable markdown) from venues.csv."""
-    if not REGISTRY.exists():
-        raise SystemExit("run `normalize` first (no " + str(REGISTRY) + ")")
-    all_rows = list(csv.DictReader(REGISTRY.open(newline="", encoding="utf-8")))
-    rows = [r for r in all_rows if (r.get("phone") or "").strip()]
+    """Build the prioritized call sheet (CSV + markdown) from MongoDB."""
+    all_rows = [_registry_row(org) for org in _venue_orgs()]
+    rows = [row for row in all_rows if (row.get("phone") or "").strip()]
     rows.sort(key=_call_order)
 
     headers = ["priority", "Name", "category", "city", "phone", "phone_raw",
                "phone_label", "department", "contact_name", "Email",
                "call_status", "best_angle", "notes"]
-    with CALL_LIST_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(headers)
-        for r in rows:
-            w.writerow([
-                r.get("priority", ""), r.get("Name", ""), r.get("category", ""),
-                r.get("city", ""), r.get("phone_raw") or r.get("phone", ""),
-                r.get("phone_raw", ""), r.get("phone_label", ""), r.get("department", ""),
-                r.get("contact_name", ""), r.get("Email", ""), r.get("call_status", ""),
-                ANGLES.get((r.get("category") or "").strip().lower(), ""), r.get("notes", ""),
+    with CALL_LIST_CSV.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(headers)
+        for row in rows:
+            writer.writerow([
+                row.get("priority", ""), row.get("Name", ""), row.get("category", ""),
+                row.get("city", ""), row.get("phone_raw") or row.get("phone", ""),
+                row.get("phone_raw", ""), row.get("phone_label", ""), row.get("department", ""),
+                row.get("contact_name", ""), row.get("Email", ""), row.get("call_status", ""),
+                ANGLES.get((row.get("category") or "").strip().lower(), ""), row.get("notes", ""),
             ])
 
     lines = ["# Venue Call List — Seattle GiveCamp 2026", "",
-             "Generated from the `Venues` sheet. Log every call in the sheet as you go.",
-             "Working script: `call_script.md`. Plan: PRD #23.", ""]
-    cur_pri = None
-    for r in rows:
-        pri = r.get("priority", "") or "?"
-        if pri != cur_pri:
-            cur_pri = pri
-            lines += [f"## Priority {pri}", ""]
-        org = r.get("Name", "")
-        bits = [f"- [ ] **{org}**"]
-        phone = r.get("phone_raw") or r.get("phone", "")
+             "Generated from MongoDB (`organizations[kind=venue]`). Log calls with "
+             "`python -m sgc.cli org call <domain> --outcome ...`.", ""]
+    current = None
+    for row in rows:
+        priority = row.get("priority", "") or "?"
+        if priority != current:
+            current = priority
+            lines += [f"## Priority {priority}", ""]
+        bits = [f"- [ ] **{row.get('Name', '')}**"]
+        phone = row.get("phone_raw") or row.get("phone", "")
         if phone:
             bits.append(f"`{phone}`")
-        extra = " · ".join(x for x in [r.get("phone_label"), r.get("department"),
-                                       r.get("contact_name"), r.get("Email"), r.get("city")] if x)
+        extra = " · ".join(
+            value for value in [row.get("phone_label"), row.get("department"),
+                                row.get("contact_name"), row.get("Email"), row.get("city")] if value
+        )
         if extra:
             bits.append(extra)
         lines.append(" ".join(bits))
-        angle = ANGLES.get((r.get("category") or "").strip().lower(), "")
+        angle = ANGLES.get((row.get("category") or "").strip().lower(), "")
         if angle:
             lines.append(f"  - Angle: {angle}")
-        if (r.get("notes") or "").strip():
-            lines.append(f"  - Note: {r['notes'].strip()}")
+        if (row.get("notes") or "").strip():
+            lines.append(f"  - Note: {row['notes'].strip()}")
         lines.append("")
     CALL_LIST_MD.write_text("\n".join(lines), encoding="utf-8")
 
-    by_pri = {}
-    for r in rows:
-        by_pri[r.get("priority", "?")] = by_pri.get(r.get("priority", "?"), 0) + 1
-    summary = ", ".join(f"p{k}={v}" for k, v in sorted(by_pri.items()))
-    no_phone = len(all_rows) - len(rows)
+    by_priority = {}
+    for row in rows:
+        key = row.get("priority", "?")
+        by_priority[key] = by_priority.get(key, 0) + 1
+    summary = ", ".join(f"p{k}={v}" for k, v in sorted(by_priority.items()))
     print(f"call-list: {len(rows)} venues with a phone ({summary}); "
-          f"{no_phone} email-only/other (use GMailer or manual)")
+          f"{len(all_rows) - len(rows)} without a phone")
     print(f"  -> {CALL_LIST_CSV}")
     print(f"  -> {CALL_LIST_MD}")
 
 
 def main():
     ap = argparse.ArgumentParser(description="Venue contact discovery (PRD #22)")
-    ap.add_argument("step", choices=["pull", "resolve-urls", "scrape", "normalize",
+    ap.add_argument("step", choices=["export", "pull", "resolve-urls", "scrape", "normalize",
                                      "push", "call-list", "all"])
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--llm", action="store_true", help="enable local-LLM fallback")
@@ -1119,15 +1304,18 @@ def main():
     ap.add_argument("--rescan", action="store_true",
                     help="re-do rows that already have a status: rescan URLs flagged "
                          "'review', and re-scrape contacts (found/blocked/no_contacts)")
+    ap.add_argument("--apply", action="store_true",
+                    help="write push changes to MongoDB (default: dry-run)")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print the push plan and write nothing (default)")
     ap.add_argument("--local", action="store_true",
-                    help="no Google Sheets — use local CSV files only")
+                    help="deprecated: no Google Sheets exist any more; CSV mode only")
     args = ap.parse_args()
+    if args.local:
+        print("--local is deprecated; venues are exported from MongoDB", file=sys.stderr)
 
-    global USE_SHEET
-    USE_SHEET = not args.local
-
-    if args.step in ("pull", "all"):
-        step_pull()
+    if args.step in ("export", "pull", "all"):
+        step_pull() if args.step == "pull" else export_all()
     if args.step in ("resolve-urls", "all"):
         step_resolve_urls(args.limit, args.only, max(args.delay, 1.0), args.rescan)
     if args.step in ("scrape", "all"):
@@ -1138,7 +1326,7 @@ def main():
     if args.step in ("call-list", "all"):
         step_call_list()
     if args.step in ("push", "all"):
-        step_push()
+        step_push(apply=args.apply and not args.dry_run)
 
 
 if __name__ == "__main__":

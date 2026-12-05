@@ -395,12 +395,6 @@ def venue_sources(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
             doc["domain_normalized"] = base["domain"]
         if base["city"]:
             doc["address"] = {"city": base["city"]}
-        phone = _phone(_row(row, header, "phone"), source="discovery")
-        email = _email(_row(row, header, "email"), source="discovery")
-        if phone:
-            doc["phones"] = [phone]
-        if email:
-            doc["emails"] = [email]
         notes = _row(row, header, "notes")
         if notes:
             doc["notes"] = _notes(notes)
@@ -431,9 +425,6 @@ def venues(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
                          label=_row(row, header, "phone_label") or None)
         if primary:
             phones.append(primary)
-        alt = _phone(_row(row, header, "phone_alt"), status=phone_status, source=phone_source, label="alternate")
-        if alt and alt["e164"] not in {item["e164"] for item in phones}:
-            phones.append(alt)
 
         email_status_raw = _row(row, header, "email_status")
         email_status = {
@@ -448,9 +439,6 @@ def venues(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
         primary_email = _email(_row(row, header, "Email"), status=email_status, source="venue-sheet")
         if primary_email:
             emails.append(primary_email)
-        alt_email = _email(_row(row, header, "email_alt"), status=email_status, source="venue-sheet", label="alternate")
-        if alt_email and alt_email["address_normalized"] not in {item["address_normalized"] for item in emails}:
-            emails.append(alt_email)
 
         call_status = _row(row, header, "call_status") or "new"
         stage = {"new": "new", "contacted": "contacted", "visit scheduled": "visit_scheduled",
@@ -475,6 +463,8 @@ def venues(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]:
                     "contact_name": _row(row, header, "contact_name"),
                     "contact_title": _row(row, header, "contact_title"),
                     "address": _row(row, header, "address"),
+                    "phone_alt": _row(row, header, "phone_alt"),
+                    "email_alt": _row(row, header, "email_alt"),
                 },
             },
             "pipeline": {"stage": stage},

@@ -336,6 +336,51 @@ def cmd_org(args: argparse.Namespace) -> int:
         orgs_repo.add_note(org["_id"], args.text, "cli")
         print(f"note added to {org.get('name', args.identifier)}")
         return 0
+    if args.org_command == "call":
+        from datetime import datetime, timezone
+
+        from sgc.repo import outreach
+
+        org = orgs_repo.get_org(args.identifier) if ObjectId.is_valid(args.identifier) else None
+        if org is None:
+            org = orgs_repo.find_org_by_domain(args.identifier)
+        if org is None:
+            print(f"organization not found: {args.identifier}", file=sys.stderr)
+            return 1
+        now = datetime.now(timezone.utc)
+        day = now.strftime("%Y-%m-%d")
+        existing = get_db()["outreach"].count_documents(
+            {"event_key": {"$regex": f"^call\\|{org['_id']}\\|{day}\\|"}}
+        )
+        event_key = f"call|{org['_id']}|{day}|{existing + 1}"
+        phones = org.get("phones") or []
+        outreach.log_event(
+            {
+                "event_key": event_key,
+                "campaign_slug": "venue-2026",
+                "channel": "phone_call",
+                "status": "sent",
+                "at": now,
+                "actor": "mike",
+                "org_id": org["_id"],
+                "org_kind": "venue",
+                "recipient": {
+                    "name": org.get("name", ""),
+                    "phone_e164": phones[0].get("e164", "") if phones else "",
+                },
+                "meta": {
+                    "outcome": args.outcome,
+                    "note": args.note or "",
+                    "duration_s": args.duration,
+                },
+            }
+        )
+        stage = {"voicemail": "contacted", "spoke": "contacted", "callback": "contacted",
+                 "declined": "declined", "visit_scheduled": "visit_scheduled"}.get(args.outcome)
+        if stage:
+            orgs_repo.set_pipeline(org["_id"], stage=stage)
+        print(f"call logged for {org.get('name', args.identifier)}: {args.outcome}")
+        return 0
     return 2
 
 
@@ -422,6 +467,13 @@ def build_parser() -> argparse.ArgumentParser:
     org_note.add_argument("identifier", help="ObjectId or domain")
     org_note.add_argument("text")
     org_note.set_defaults(func=cmd_org)
+    org_call = org_sub.add_parser("call", help="log a venue phone call")
+    org_call.add_argument("identifier", help="ObjectId or domain")
+    org_call.add_argument("--outcome", required=True,
+                          choices=["voicemail", "spoke", "callback", "declined", "visit_scheduled"])
+    org_call.add_argument("--note")
+    org_call.add_argument("--duration", type=int)
+    org_call.set_defaults(func=cmd_org)
     return parser
 
 

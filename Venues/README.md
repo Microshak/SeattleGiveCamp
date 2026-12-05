@@ -2,36 +2,43 @@
 
 Tools for [PRD #22](../docs/prds/22-venue-contact-discovery.md): turn the venue
 shortlist in [`brainstorm-venues.md`](../brainstorm-venues.md) into a **call/email
-sheet** for finding a replacement host venue (we lost Microsoft Building 122).
+list** for finding a replacement host venue (we lost Microsoft Building 122).
+Data lives in MongoDB (`organizations[kind=venue]`); the CSVs are exports.
 
 ## What it does
 
-**Sheet-first.** Three tabs in the GMailer spreadsheet:
+**Mongo-first.** One document per venue; the local CSVs are exports.
 
-| Tab | Role |
+| Store | Role |
 | --- | ---- |
-| `Venue Sources` | **INPUT** — every place we need contacts for, with a `status` (`new` → `found` / `no_contacts` / `blocked` / `error` / `skipped`) |
-| `Venues` | **OUTPUT** — the call/email sheet, GMailer-shaped (`Name` + `Email` columns) |
-| `Venue Tracking` | GMailer's send log |
+| `organizations[kind=venue]` | **Source of truth** — `attributes.discovery`, `phones[]`, `emails[]`, `pipeline`, `notes[]` |
+| `data/sources.csv` | Export of the discovery state (`export`) |
+| `data/venues.csv` | Export of the sheet-shaped call/email registry (`export`) |
+| `call_list.csv` / `call_list.md` | Prioritized call list generated from Mongo |
+
+Field ownership is enforced in code:
+
+| Owner | Fields |
+| --- | --- |
+| Scraper (`venue_contacts.py`) | `attributes.discovery`, `phones` (adds missing numbers only), `emails` (adds missing addresses only), `attributes.venue.url_*` |
+| Human (`sgc.cli`) | `pipeline.*`, `notes`, `phones[].status`, `emails[].status`, `tags` |
 
 The 1-2-3 flow:
 
-1. **Get contacts** — `pull` reads the input tab (bootstrapping it from `data/venues_seed.csv` the first time), `scrape` fetches each site and fills in phone/email, then writes the result back to the input tab.
+1. **Get contacts** — `export` reads MongoDB (bootstrapping from `data/venues_seed.csv` is no longer needed), `scrape` fetches each site and fills in phone/email.
 2. **Call or email** — phone rows are Mike's call list; email-only rows go through GMailer.
-3. **Record** — `call_status` / `call_outcome` / `send_status` live in the `Venues` tab. `push` **never overwrites** those columns.
-
-**To add a venue:** add a row to `Venue Sources` with a `website` and `status=new`, then run `pull` + `scrape` + `push`.
+3. **Record** — `pipeline.stage` / `notes` / phone/email statuses live in Mongo. `push` **never overwrites or deletes** them.
 
 Pipeline steps:
 
 | Step | What it does |
 | ---- | ------------ |
-| `pull` | Read `Venue Sources` (create + bootstrap from the seed CSV if missing); cache to `data/sources.csv` |
-| `resolve-urls` | Find each venue's official website via the local **SearXNG** (adds `url_status`/`url_source`/`url_candidates`). `--rescan` retries `review` rows |
-| `scrape` | Fetch rental/facilities/contact pages; extract phone + email (+ optional local-LLM fallback); update each row's `status`/`found`/`phone`/`email`. Checkpoints every 10 rows |
+| `export` (`pull` alias) | Export MongoDB → `data/sources.csv` + `data/venues.csv` |
+| `resolve-urls` | Find each venue's official website via SearXNG; write `attributes.discovery` back to Mongo |
+| `scrape` | Fetch rental/facilities/contact pages; extract phone + email (+ optional local-LLM fallback) |
 | `normalize` | Normalize phones (`+1XXXXXXXXXX`), dedupe by domain, map to the output schema → `data/venues.csv` |
-| `call-list` | Build `data/call_list.csv` + `call_list.md` — phone rows sorted by priority with a per-category call angle |
-| `push` | Write `Venues` + `Venue Tracking`, and update `Venue Sources` statuses |
+| `call-list` | Build `data/call_list.csv` + `call_list.md` from Mongo |
+| `push` | Upsert each CSV row's scraper-owned fields into Mongo; `--dry-run` is the default, `--apply` writes |
 
 ## Quick start
 
@@ -41,17 +48,17 @@ cd /home/microshak/Source/SeattleGiveCamp
 # 0) start the local search backend (needed by resolve-urls)
 cd Venues/searxng && docker compose up -d && cd ../..
 
-# 1) contacts + sheets
-.venv/bin/python Venues/venue_contacts.py pull                 # refresh/seed the input tab
+# 1) contacts
+.venv/bin/python Venues/venue_contacts.py export               # Mongo -> CSV
 .venv/bin/python Venues/venue_contacts.py resolve-urls         # find official sites
 .venv/bin/python Venues/venue_contacts.py scrape --limit 6     # smoke test
 .venv/bin/python Venues/venue_contacts.py scrape --llm         # full run with LLM fallback
-.venv/bin/python Venues/venue_contacts.py push                 # write both sheets
+.venv/bin/python Venues/venue_contacts.py push --apply        # upsert into MongoDB
 
 # or the whole thing
 .venv/bin/python Venues/venue_contacts.py all --llm
 
-# no Google Sheets (local CSVs only)
+# local CSV only (deprecated)
 .venv/bin/python Venues/venue_contacts.py all --local
 ```
 
@@ -62,7 +69,7 @@ Flags:
 - `--llm` — when regex finds nothing on a page, ask the local LLM
   (`llm-server`) to pull contacts from the page text. Never invents values.
 - `--rescan` — re-scrape rows that already have a status (default: only `new`/`error`).
-- `--local` — no Google Sheets; use local CSV files only.
+- `--local` — deprecated; CSVs are always exports now.
 - `--delay 1.0` — seconds between requests (default 1s; honors `Crawl-delay`).
 - `--max-pages 8` — how many candidate paths to probe before the homepage.
 - `--ignore-robots` — bypass robots.txt. **Only for sites you're allowed to check.**
@@ -104,7 +111,7 @@ docker compose down           # stop
   by hand — there are only a handful, and the top leads are worth the manual check.
 - **UA:** defaults to a normal browser User-Agent because many venue sites 403
   anything else. Override with `VENUE_USER_AGENT=...` if you prefer.
-- **No fabrication:** every phone/email carries a `source_url`. `phone_status`
+- **No fabrication:** every phone/email carries a `source_url`. `phones[].status`
   is `regex` or `llm`; Mike flips it to `verified`/`bad` as he calls.
 
 ## Calling & emailing (the 1-2-3 outcome loop)
@@ -112,7 +119,7 @@ docker compose down           # stop
 - **Call from:** the `Venues` tab (phone rows) or the generated `call_list.md` / `data/call_list.csv`
   (sorted by priority, with a per-category angle). Script: **`call_script.md`**.
 - **Log every call** in the `Venues` tab: `call_status`, `call_outcome`, `call_date`.
-  `push` preserves these columns, so re-running the pipeline never wipes them.
+  `push` preserves these fields, so re-running the pipeline never wipes them.
 - **Email the email-only rows** with GMailer (profile already created):
 
   ```bash
