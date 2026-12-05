@@ -24,6 +24,12 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PROJECT_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = PROJECT_ROOT.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from volunteer_campaign import _db  # noqa: E402
+
 PROFILE = PROJECT_ROOT / ".profiles" / "geekwire"
 CDP_PORT = 9226
 FORM_URL = "https://www.geekwire.com/calendar/community/add"
@@ -47,12 +53,17 @@ DESCRIPTION = (
     "and time will directly contribute to scalable solutions that transform community "
     "goodwill into functional digital tools.\n\n"
     "Join us in making a difference. Sign up now at "
-    "https://givebutter.com/WlAKAi?utm_source=geekwire&utm_medium=listing&utm_campaign=volunteer2026.\n\n"
+    "__TRACKED_LINK__.\n\n"
     "For more information, contact Mike Roshak, Membership Coordinator, at "
     "michael@seattlegivecamp.org or call (425) 405-0301."
 )
 
-TRACKED_LINK = "https://givebutter.com/WlAKAi?utm_source=geekwire&utm_medium=listing&utm_campaign=volunteer2026"
+def tracked_link() -> str:
+    channel = _db.channel("geekwire") or {}
+    link = (channel.get("tracked_link") or "").strip()
+    if not link:
+        raise SystemExit("geekwire channel has no tracked_link in MongoDB; run link_generator.py")
+    return link
 
 
 def wait_cdp(port, timeout=60):
@@ -126,12 +137,12 @@ def fill_form(page):
     page.fill("#post_title", TITLE)
     desc = page.locator("#post_content")
     if desc.count() and desc.is_visible():
-        desc.fill(DESCRIPTION)
+        desc.fill(DESCRIPTION.replace("__TRACKED_LINK__", tracked_link()))
     else:
         # Possibly TinyMCE iframe
         frame = page.frame_locator("iframe[id*='post_content']")
         body = frame.locator("body")
-        body.fill(DESCRIPTION) if body.count() else None
+        body.fill(DESCRIPTION.replace("__TRACKED_LINK__", tracked_link())) if body.count() else None
 
     # Dates / times (weekend: Fri Oct 16 6pm -> Sun Oct 18 5pm)
     page.fill("#EventStartDate", "2026-10-16")
@@ -156,7 +167,7 @@ def fill_form(page):
     page.fill("input[name='organizer[Website][]']", "https://seattlegivecamp.org")
 
     # External link + cost
-    page.fill("#EventURL", TRACKED_LINK)
+    page.fill("#EventURL", tracked_link())
     page.fill("#EventCost", "Free")
 
 

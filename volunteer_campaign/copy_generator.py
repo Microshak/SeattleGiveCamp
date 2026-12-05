@@ -24,30 +24,22 @@ import os
 import sys
 from pathlib import Path
 
-import gspread
 import yaml
 from dotenv import load_dotenv
 from openai import OpenAI
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = PROJECT_ROOT.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 load_dotenv(PROJECT_ROOT / ".env")
 
-SHEET_URL = os.getenv("GOOGLE_SHEET_URL", "").strip()
-SERVICE_ACCOUNT_FILE = os.getenv("SERVICE_ACCOUNT_FILE", "").strip()
-TAB_NAME = os.getenv("VOLUNTEER_CHANNELS_TAB", "Volunteer Channels").strip()
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:8080/v1").strip()
 LLM_MODEL = os.getenv("LLM_MODEL", "").strip()
 SIGNUP_URL = os.getenv("VOLUNTEER_SIGNUP_URL", "https://givebutter.com/WlAKAi").strip()
 
 PROFILE_YAML = REPO_ROOT / "FormFillerouter" / "givecamp_profile.yaml"
 OUTREACH_DIR = PROJECT_ROOT / "outreach"
-
-HEADERS = [
-    "channel_id", "channel_name", "platform", "target_url",
-    "tracked_link", "copy", "status", "posted_at", "notes", "clicks_signups",
-]
-COL = {name: i for i, name in enumerate(HEADERS)}
 
 SYSTEM_PROMPT = (
     "You are drafting outreach copy for Seattle GiveCamp, a volunteer-led "
@@ -174,25 +166,6 @@ def _load_profile_text() -> str:
     return "\n".join(lines).strip()
 
 
-def _resolve_service_account_file() -> str:
-    p = Path(SERVICE_ACCOUNT_FILE)
-    if p.is_absolute() and p.exists():
-        return str(p)
-    resolved = (PROJECT_ROOT / SERVICE_ACCOUNT_FILE).resolve()
-    if not resolved.exists():
-        sys.exit(f"Service account file not found: {resolved}")
-    return str(resolved)
-
-
-def _get_worksheet() -> gspread.Worksheet:
-    gc = gspread.service_account(filename=_resolve_service_account_file())
-    sh = gc.open_by_url(SHEET_URL)
-    try:
-        return sh.worksheet(TAB_NAME)
-    except gspread.exceptions.WorksheetNotFound:
-        sys.exit(f"Worksheet '{TAB_NAME}' not found — run link_generator.py first.")
-
-
 def _resolve_model(client: OpenAI) -> str:
     if LLM_MODEL:
         return LLM_MODEL
@@ -235,31 +208,30 @@ def _draft(client: OpenAI, model: str, platform: str, channel_name: str,
     return reasoning.strip()
 
 
-def _collect_targets(ws: gspread.Worksheet, only_channel: str, limit: int, force: bool):
-    values = ws.get_all_values()
+def _collect_targets(only_channel: str, limit: int, force: bool):
+    from volunteer_campaign import _db
+
     targets = []
-    for row in values[1:]:
-        if not row or not row[0]:
-            continue
-        channel_id = row[0]
+    for item in _db.channel_list():
+        channel_id = item.get("channel_id", "")
         if only_channel and channel_id != only_channel:
             continue
-        copy = row[COL["copy"]] if len(row) > COL["copy"] else ""
-        status = row[COL["status"]] if len(row) > COL["status"] else ""
+        copy = (item.get("copy") or {}).get("text", "")
+        status = item.get("status", "")
+        if status in ("sent", "posted"):
+            continue
         if copy.strip() and not force:
-            continue  # already drafted
-        if status in ("posted", "rejected", "skipped") and not force:
-            continue  # don't draft copy for channels already resolved
-        tracked_link = row[COL["tracked_link"]] if len(row) > COL["tracked_link"] else ""
-        channel_name = row[COL["channel_name"]] if len(row) > COL["channel_name"] else ""
-        platform = row[COL["platform"]] if len(row) > COL["platform"] else ""
-        targets.append({
-            "channel_id": channel_id,
-            "channel_name": channel_name,
-            "platform": platform,
-            "tracked_link": tracked_link,
-            "row_num": values.index(row),  # 0-based in values; +1 for sheet row
-        })
+            continue
+        if status in ("rejected", "skipped") and not force:
+            continue
+        targets.append(
+            {
+                "channel_id": channel_id,
+                "channel_name": item.get("name", ""),
+                "platform": item.get("platform", ""),
+                "tracked_link": item.get("tracked_link", ""),
+            }
+        )
         if limit and len(targets) >= limit:
             break
     return targets
@@ -272,19 +244,19 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="process at most N channels")
     parser.add_argument("--force", action="store_true", help="regenerate even if copy exists")
     parser.add_argument("--verify", action="store_true", help="report copy coverage")
+    parser.add_argument("--export-md", action="store_true", help="also write outreach/*.md exports")
     args = parser.parse_args()
 
-    if not SHEET_URL or not SERVICE_ACCOUNT_FILE:
-        sys.exit("Set GOOGLE_SHEET_URL and SERVICE_ACCOUNT_FILE in volunteer_campaign/.env")
+    from volunteer_campaign import _db
 
-    ws = _get_worksheet()
     profile_text = _load_profile_text()
-    targets = _collect_targets(ws, args.channel, args.limit, args.force)
+    targets = _collect_targets(args.channel, args.limit, args.force)
 
     if args.verify:
-        values = ws.get_all_values()
-        total = sum(1 for r in values[1:] if r and r[0])
-        with_copy = sum(1 for r in values[1:] if r and len(r) > COL["copy"] and r[COL["copy"]].strip())
+        total = len(_db.channel_list())
+        with_copy = sum(
+            1 for item in _db.channel_list() if ((item.get("copy") or {}).get("text") or "").strip()
+        )
         print(f"Copy coverage: {with_copy}/{total} channels have draft copy.")
         return
 
@@ -294,8 +266,8 @@ def main() -> None:
         return
 
     if args.dry_run:
-        for t in targets:
-            print(f"  - {t['channel_id']:<28} {t['platform']:<14} {t['tracked_link']}")
+        for target in targets:
+            print(f"  - {target['channel_id']:<28} {target['platform']:<14} {target['tracked_link']}")
         print("\n[DRY RUN] no LLM calls, no writes.")
         return
 
@@ -303,36 +275,25 @@ def main() -> None:
     model = _resolve_model(client)
     print(f"Using model: {model} @ {LLM_BASE_URL}")
 
-    OUTREACH_DIR.mkdir(parents=True, exist_ok=True)
     done = 0
-    for t in targets:
-        print(f"\nDrafting: {t['channel_id']} ({t['channel_name']}) ...")
+    for target in targets:
+        print(f"\nDrafting: {target['channel_id']} ({target['channel_name']}) ...")
         try:
-            copy = _draft(client, model, t["platform"], t["channel_name"],
-                          t["tracked_link"], profile_text)
-        except Exception as e:
-            print(f"  ✗ LLM error for {t['channel_id']}: {e}")
+            copy = _draft(client, model, target["platform"], target["channel_name"],
+                          target["tracked_link"], profile_text)
+        except Exception as exc:
+            print(f"  ✗ LLM error for {target['channel_id']}: {exc}")
             continue
         if not copy.strip():
-            print(f"  ✗ empty response for {t['channel_id']}")
+            print(f"  ✗ empty response for {target['channel_id']}")
             continue
-
-        # Write to sheet (copy column) + advance status if still 'linked'.
-        row_num = t["row_num"] + 1  # sheet 1-based; t['row_num'] is values-index
-        ws.update_cell(row_num, COL["copy"] + 1, copy)
-        values = ws.get_all_values()
-        cur_status = values[t["row_num"]][COL["status"]] if len(values[t["row_num"]]) > COL["status"] else ""
-        if cur_status == "linked":
-            ws.update_cell(row_num, COL["status"] + 1, "drafted")
-
-        # Write file.
-        out_file = OUTREACH_DIR / f"{t['channel_id']}.md"
-        out_file.write_text(
-            f"# {t['channel_name']}\n\n"
-            f"Channel: `{t['channel_id']}` | Platform: `{t['platform']}`\n\n"
-            f"Tracked link: {t['tracked_link']}\n\n---\n\n{copy}\n"
-        )
-        print(f"  ✓ {len(copy)} chars → sheet + {out_file.relative_to(PROJECT_ROOT)}")
+        _db.set_copy(target["channel_id"], copy, model=model, generated_at=_db.now(), format="text")
+        current = _db.channel(target["channel_id"]) or {}
+        if current.get("status") in ("new", "linked"):
+            _db.set_status(target["channel_id"], "drafted")
+        if args.export_md:
+            _db.export_md(_db.channel(target["channel_id"]))
+        print(f"  ✓ {len(copy)} chars → MongoDB")
         done += 1
 
     print(f"\nDone. Drafted {done}/{len(targets)} channels.")

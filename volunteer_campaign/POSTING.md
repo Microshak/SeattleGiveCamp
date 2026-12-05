@@ -1,6 +1,6 @@
 # Volunteer Campaign — Posting Runbook
 
-**Purpose:** one-stop checklist for posting each volunteer recruitment channel. Copy + tracked link live in the **`Volunteer Channels`** sheet (`copy` and `tracked_link` columns). After posting, set the row's `status` → `posted` (and `posted_at`).
+**Purpose:** one-stop checklist for posting each volunteer recruitment channel. Copy + tracked link live in the MongoDB **`channels`** collection (`copy` and `tracked_link`). After posting, set `status` → `posted` with `python -m sgc.cli channel set-status <channel_id> posted`. The `outreach/*.md` files are optional exports (`sgc.cli channel export-copy`), never the source of truth.
 
 **Base signup link (tracked):** `https://givebutter.com/WlAKAi?utm_source=<channel>&utm_medium=<type>&utm_campaign=volunteer2026&utm_content=<sub>`
 
@@ -11,20 +11,20 @@
 ## Reddit
 
 - **Accounts:** your Reddit account.
-- **Rules:** post only where a sub allows it. Verified guidance in the sheet `notes`:
+- **Rules:** post only where a sub allows it. Verified guidance in the channel `notes`:
   - **r/hackathon** — ✅ top-level post (done, live).
   - **r/csMajors** — top-level, student angle (queued).
   - **r/SeattleWA** — top-level, community angle (queued).
   - **r/Seattle** — weekly self-promo thread (comment, not top-level).
   - **r/webdev** — "Showoff Saturday" thread (comment).
   - **r/programming, r/cscareerquestions** — skip.
-- **Steps:** paste `copy` → `tracked_link` → set `status=posted`.
+- **Steps:** paste `copy` → `tracked_link` → `sgc.cli channel set-status <id> posted`.
 - **Autopilot:** `python3 reddit_post.py` handles the top-level channels (rate-limited to `AUTOPOST_RATE_LIMIT_HOURS`).
 
 ## Discord
 
 - **Access:** you must already be in the server and be able to post in a `#volunteer`/`#jobs` channel. A bot only works if a server admin invites it (`DISCORD_BOT_TOKEN`).
-- **Steps:** paste the casual `copy` + link once per server → `status=posted`.
+- **Steps:** paste the casual `copy` + link once per server → `sgc.cli channel set-status <id> posted`.
 
 ## Meetup
 
@@ -38,7 +38,7 @@
 
 ## University career centers
 
-- **Access:** coordinator emails (build the list in the sheet).
+- **Access:** coordinator emails (`organizations[kind=college]`).
 - **Steps:** send the `university` copy via GMailer or GiveButter; mark `posted`. (See `prds/6`.)
 
 ## Listing sites / hackathon directories
@@ -59,8 +59,9 @@
 ## How to mark a channel posted
 
 ```
-status column → posted
-posted_at column → timestamp  (or run the small update script)
+python -m sgc.cli channel set-status <channel_id> posted
 ```
+
+`set-status` writes `posted_at` and the status atomically in MongoDB. `python -m sgc.cli channel list` shows the queue.
 
 **Posting is the human step** except where the autopilots (`send_next.py`, `reddit_post.py`) or form submits are explicitly automated.

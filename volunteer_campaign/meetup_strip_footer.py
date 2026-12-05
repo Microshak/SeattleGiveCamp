@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""Strip the signature footer from the remaining Meetup drafts (chat-style)."""
+"""Strip the signature footer from the remaining Meetup drafts in MongoDB."""
 
-import os
+from __future__ import annotations
+
+import argparse
 import re
+import sys
 from pathlib import Path
 
-import gspread
-from dotenv import load_dotenv
-
 PROJECT_ROOT = Path(__file__).resolve().parent
-load_dotenv(PROJECT_ROOT / ".env")
+REPO_ROOT = PROJECT_ROOT.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-SHEET_URL = os.getenv("GOOGLE_SHEET_URL", "")
-TAB_NAME = os.getenv("VOLUNTEER_CHANNELS_TAB", "Volunteer Channels")
-SERVICE_ACCOUNT_FILE = PROJECT_ROOT / "../GMailer/seattlegivecamp-1373-0bf9a18afc34.json"
-OUTREACH_DIR = PROJECT_ROOT / "outreach"
+from volunteer_campaign import _db  # noqa: E402
 
-# The five remaining Meetup channels (pilot meetup-newtech already sent).
 REMAINING = [
     "meetup-seattlejs",
     "meetup-seattlepython",
@@ -24,7 +22,6 @@ REMAINING = [
     "meetup-seattledevops",
     "meetup-aws-azure-ug",
 ]
-
 SIGNOFF = re.compile(
     r"^(Best regards|Best|Warm regards|Sincerely|Regards|Cheers|Thanks|Thank you),?$",
     re.IGNORECASE,
@@ -33,34 +30,29 @@ SIGNOFF = re.compile(
 
 def strip_footer(copy: str) -> str:
     lines = copy.split("\n")
-    for i, line in enumerate(lines):
+    for index, line in enumerate(lines):
         if SIGNOFF.match(line.strip()):
-            return "\n".join(lines[:i]).rstrip()
+            return "\n".join(lines[:index]).rstrip()
     return copy
 
 
-def main() -> None:
-    gc = gspread.service_account(filename=str(SERVICE_ACCOUNT_FILE.resolve()))
-    sh = gc.open_by_url(SHEET_URL)
-    ws = sh.worksheet(TAB_NAME)
-    values = ws.get_all_values()
-
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--export-md", action="store_true")
+    args = parser.parse_args()
     for channel_id in REMAINING:
-        row_idx = next((i for i, r in enumerate(values) if r and r[0] == channel_id), None)
-        if row_idx is None:
+        item = _db.channel(channel_id)
+        if not item:
             print(f"⚠ {channel_id} not found")
             continue
-        row = values[row_idx]
-        old = row[5] if len(row) > 5 else ""
+        old = (item.get("copy") or {}).get("text", "")
         new = strip_footer(old)
-        ws.update_cell(row_idx + 1, 6, new)
-
-        f = OUTREACH_DIR / f"{channel_id}.md"
-        if f.exists():
-            head = f.read_text().split("---")[0].rstrip()
-            f.write_text(f"{head}\n\n---\n\n{new}\n")
+        _db.set_copy(channel_id, new)
+        if args.export_md:
+            _db.export_md(_db.channel(channel_id))
         print(f"✓ {channel_id:<24} footer stripped ({len(old)} -> {len(new)} chars)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

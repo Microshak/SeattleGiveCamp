@@ -12,86 +12,83 @@ Writes: report_data.js  (window.REPORT_DATA = {...})
 
 import csv
 import json
-import os
 import re
-import time
+import sys
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-import gspread
-from dotenv import load_dotenv
-
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
-load_dotenv(ROOT / ".env")
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
 
-SERVICE_ACCOUNT = REPO / "GMailer" / "seattlegivecamp-1373-0bf9a18afc34.json"
-SHEET_URL = os.getenv("GOOGLE_SHEET_URL", "").strip()
-CHANNELS_TAB = "Volunteer Channels"
+from sgc.db import get_db  # noqa: E402
+from volunteer_campaign import _db  # noqa: E402
+
 TARGET = 100
 GB_CSV = REPO / "GMailer" / "data" / "total 2026 volunteers.full_export.csv"
+CHARITIES_ID = "1R9abQ2pbaiypiI3tnsqcdT05F4kk9p79hmaVC9meRGA"
+ALUMNI_ID = "14ydq_hhb1zivbkfWn4koSA5CwGlLpPmKNsqB51ITk8A"
+COLLEGE_ID = "16zH7bcmosd1dCum3_kiojb4ovOfr9NjcBfmNsDH7-dk"
+CHANNELS_ID = "1z0Xck2Ux51zLFzfAj7BAtKVYVAX_s67lCXKeIl9p5Hk"
+GROUPS_ID = "15VaS7JSNN8p8eOI98eBPShnQHVWA4cB4lc-xuX1ZiO4"
+VOLUNTEERS_ID = "1N-O4aNEIrv2louiTeEOaSEkGiKGOcxezONqDzLBdU3c"
 
-# audience | sheet URL | source worksheet | tracking worksheet
+# (audience, collection, sheet_id, source tab, tracking tab)
 GROUPS = [
-    ("Nonprofits", "https://docs.google.com/spreadsheets/d/1R9abQ2pbaiypiI3tnsqcdT05F4kk9p79hmaVC9meRGA/edit", "Filtered Charities", "Outreach Tracking"),
-    ("Alumni", "https://docs.google.com/spreadsheets/d/14ydq_hhb1zivbkfWn4koSA5CwGlLpPmKNsqB51ITk8A/edit", "Alumn", "Tracking"),
-    ("College", "https://docs.google.com/spreadsheets/d/16zH7bcmosd1dCum3_kiojb4ovOfr9NjcBfmNsDH7-dk/edit", "College", "Tracking"),
-    ("University career centers", "https://docs.google.com/spreadsheets/d/1z0Xck2Ux51zLFzfAj7BAtKVYVAX_s67lCXKeIl9p5Hk/edit", "University Career Centers", "University Tracking"),
-    ("Student Groups", "https://docs.google.com/spreadsheets/d/15VaS7JSNN8p8eOI98eBPShnQHVWA4cB4lc-xuX1ZiO4/edit", "Group", "Tracking"),
-    ("Volunteers", "https://docs.google.com/spreadsheets/d/1N-O4aNEIrv2louiTeEOaSEkGiKGOcxezONqDzLBdU3c/edit", "Volunteer", "Tracking"),
+    ("Nonprofits", "organizations", CHARITIES_ID, "Filtered Charities", "Outreach Tracking"),
+    ("Alumni", "people", ALUMNI_ID, "Alumn", "Tracking"),
+    ("College", "organizations", COLLEGE_ID, "College", "Tracking"),
+    ("University career centers", "organizations", CHANNELS_ID, "University Career Centers", "University Tracking"),
+    ("Student Groups", "organizations", GROUPS_ID, "Group", "Tracking"),
+    ("Volunteers", "people", VOLUNTEERS_ID, "Volunteer", "Tracking"),
 ]
 
 
-def _retry(fn, attempts=3):
-    """Retry a Google-Sheets call on transient 5xx errors."""
-    for i in range(attempts):
-        try:
-            return fn()
-        except Exception as e:
-            if i == attempts - 1:
-                raise
-            time.sleep(2)
+def _legacy_rows(collection: str, sheet_id: str, tab: str) -> int:
+    pipeline = [
+        {"$unwind": "$legacy"},
+        {"$match": {"legacy.sheet_id": sheet_id, "legacy.tab": tab}},
+        {"$group": {"_id": "$legacy.row"}},
+        {"$count": "rows"},
+    ]
+    result = list(get_db()[collection].aggregate(pipeline, allowDiskUse=True))
+    return result[0]["rows"] if result else 0
 
 
-def _sheet_counts(sh, src, trk):
-    return (len(sh.worksheet(src).get_all_values()) - 1,
-            len(sh.worksheet(trk).get_all_values()) - 1)
-
-
-def email_counts(gc):
+def email_counts():
     out = []
-    for name, url, src, trk in GROUPS:
+    for name, collection, sheet_id, source_tab, tracking_tab in GROUPS:
         try:
-            sh = _retry(lambda u=url: gc.open_by_url(u))
-            contacts, sent = _retry(lambda: _sheet_counts(sh, src, trk))
-            out.append({"group": name, "contacts": contacts, "sent": sent})
-        except Exception as e:
-            out.append({"group": name, "contacts": 0, "sent": 0, "error": str(e)[:60]})
+            out.append(
+                {
+                    "group": name,
+                    "contacts": _legacy_rows(collection, sheet_id, source_tab),
+                    "sent": _legacy_rows("outreach", sheet_id, tracking_tab),
+                }
+            )
+        except Exception as exc:  # pragma: no cover - report should still render
+            out.append({"group": name, "contacts": 0, "sent": 0, "error": str(exc)[:60]})
     return out
 
 
-def channel_status(gc):
-    try:
-        sh = _retry(lambda: gc.open_by_url(SHEET_URL))
-        vals = _retry(lambda: sh.worksheet(CHANNELS_TAB).get_all_values())
-        rows = [r for r in vals[1:] if r and r[0]]
-        by_status = Counter((r[6] if len(r) > 6 else "") or "new" for r in rows)
-        return {
-            "total": len(rows),
-            "by_status": dict(by_status),
-            "channels": [
-                {
-                    "name": r[1] if len(r) > 1 else "",
-                    "platform": r[2] if len(r) > 2 else "",
-                    "status": (r[6] if len(r) > 6 else "") or "new",
-                    "target": r[3] if len(r) > 3 else "",
-                }
-                for r in rows
-            ],
-        }
-    except Exception as e:
-        return {"total": 0, "by_status": {}, "channels": [], "error": str(e)[:80]}
+def channel_status():
+    rows = _db.channel_list()
+    by_status = Counter(((row.get("status") or "") or "new") for row in rows)
+    return {
+        "total": len(rows),
+        "by_status": dict(by_status),
+        "channels": [
+            {
+                "name": row.get("name", ""),
+                "platform": row.get("platform", ""),
+                "status": (row.get("status") or "") or "new",
+                "target": row.get("target_url", ""),
+            }
+            for row in rows
+        ],
+    }
 
 
 def signups_by_date():
@@ -151,7 +148,6 @@ def ticket_types():
 
 
 def main():
-    gc = gspread.service_account(filename=str(SERVICE_ACCOUNT))
     signups = signups_by_date()
     data = {
         "campaign": {
@@ -160,8 +156,8 @@ def main():
             "target": TARGET,
             "signups": sum(x["count"] for x in signups),
         },
-        "email": email_counts(gc),
-        "channels": channel_status(gc),
+        "email": email_counts(),
+        "channels": channel_status(),
         "signups": signups,
         "ticket_types": ticket_types(),
     }

@@ -1,42 +1,46 @@
 #!/usr/bin/env python3
-"""Append the sent nonprofits to 'Outreach Tracking' (write-back, chunked)."""
+"""Record GiveButter Engage imports as outreach events (channel ``other``)."""
 
-import os
+from __future__ import annotations
+
 import sys
-import time
 from pathlib import Path
-
-import gspread
-from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = PROJECT_ROOT.parent
-load_dotenv(REPO_ROOT / "GMailer" / ".env")
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-SHEET_URL = os.getenv("GOOGLE_SHEET_URL", "").strip()
-TRACKING_TAB = os.getenv("OUTREACH_TRACKING_TAB", "Outreach Tracking").strip()
-SERVICE_ACCOUNT_FILE = os.getenv("SERVICE_ACCOUNT_FILE", "seattlegivecamp-1373-0bf9a18afc34.json").strip()
+from volunteer_campaign.nonprofit_engage import get_nonprofits  # noqa: E402
 
-from nonprofit_engage import get_nonprofits, resolve_service_account_file  # noqa: E402
+from sgc.repo import outreach  # noqa: E402
 
 
 def main() -> None:
     info = get_nonprofits()
     rows = info["rows"]
     print(f"to track: {len(rows)}")
-
-    gc = gspread.service_account(filename=resolve_service_account_file())
-    sh = gc.open_by_url(SHEET_URL)
-    ot = sh.worksheet(TRACKING_TAB)
-
-    batch = 500
-    for i in range(0, len(rows), batch):
-        chunk = rows[i : i + batch]
-        ot.append_rows([[name, "Mike", email] for name, email in chunk])
-        print(f"  appended {min(i + batch, len(rows))}/{len(rows)}")
-        time.sleep(1)  # be gentle with rate limits
-
-    print("done.")
+    written = 0
+    for _name, email in rows:
+        normalized = email.strip().lower()
+        if not normalized:
+            continue
+        event_key = f"engage|{normalized}"
+        outreach.log_event(
+            {
+                "event_key": event_key,
+                "campaign_slug": "nonprofits-2026",
+                "channel": "other",
+                "status": "sent",
+                "at": None,
+                "actor": "mike",
+                "recipient": {"email": email, "email_normalized": normalized},
+                "org_kind": "nonprofit",
+                "meta": {"note": "GiveButter Engage import"},
+            }
+        )
+        written += 1
+    print(f"recorded {written} GiveButter Engage event(s)")
 
 
 if __name__ == "__main__":

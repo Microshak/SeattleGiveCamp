@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
@@ -16,7 +17,7 @@ from bson import json_util
 from pymongo.errors import PyMongoError
 
 from sgc import __version__
-from sgc.config import load_settings, redact
+from sgc.config import REPO_ROOT, load_settings, redact
 from sgc.db import get_db, ping, reset_client
 from sgc.schema import COLLECTIONS, apply, check, counts, drop_all
 
@@ -212,6 +213,88 @@ def cmd_query(args: argparse.Namespace) -> int:
     return 0
 
 
+
+# ---------------------------------------------------------------------------
+# PRD 27: channel / campaign convenience commands
+# ---------------------------------------------------------------------------
+
+VOLUNTEER_CAMPAIGN = "volunteer-channels-2026"
+
+
+def cmd_channel(args: argparse.Namespace) -> int:
+    from sgc.repo import channels as channels_repo
+
+    if args.channel_command == "list":
+        rows = channels_repo.list_channels(args.campaign or VOLUNTEER_CAMPAIGN, status=args.status)
+        if args.platform:
+            rows = [row for row in rows if row.get("platform") == args.platform]
+        if args.json:
+            print(_dump(rows))
+        else:
+            print(f"{len(rows)} channel(s) in {args.campaign or VOLUNTEER_CAMPAIGN}")
+            for row in rows:
+                print(
+                    f"{row.get('priority', 0):>2} {row.get('channel_id', ''):<28} "
+                    f"{row.get('platform', ''):<14} {row.get('status', ''):<10} "
+                    f"{row.get('name', '')}"
+                )
+        return 0
+
+    if args.channel_command == "set-status":
+        if not channels_repo.get_channel(args.channel_id):
+            print(f"channel not found: {args.channel_id}", file=sys.stderr)
+            return 1
+        channels_repo.set_status(args.channel_id, args.status, note=args.note, by="cli")
+        print(f"{args.channel_id}: status={args.status}")
+        return 0
+
+    if args.channel_command == "export-copy":
+        rows = channels_repo.list_channels(args.campaign or VOLUNTEER_CAMPAIGN)
+        if args.channel_id:
+            rows = [row for row in rows if row.get("channel_id") == args.channel_id]
+        if not rows:
+            print("no matching channels", file=sys.stderr)
+            return 1
+        out = Path(args.out) if args.out else None
+        written = 0
+        for row in rows:
+            copy = row.get("copy") or {}
+            text = copy.get("text") or ""
+            if not text.strip() and not (copy.get("body") or "").strip():
+                continue
+            if out and out.suffix == ".md" and len(rows) == 1:
+                target = out
+            else:
+                directory = out or (REPO_ROOT / "volunteer_campaign" / "outreach")
+                target = Path(directory) / f"{row['channel_id']}.md"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                f"# {row.get('name', row['channel_id'])}\n\n"
+                f"Channel: `{row['channel_id']}` | Platform: `{row.get('platform', '')}`\n\n"
+                f"Tracked link: {row.get('tracked_link', '')}\n\n---\n\n{text}\n",
+                encoding="utf-8",
+            )
+            written += 1
+        print(f"wrote {written} copy file(s)")
+        return 0
+    return 2
+
+
+def cmd_campaign(args: argparse.Namespace) -> int:
+    from sgc.repo import campaigns as campaigns_repo
+
+    rows = campaigns_repo.list_campaigns(args.status)
+    if args.json:
+        print(_dump(rows))
+    else:
+        for row in rows:
+            print(
+                f"{row.get('slug', ''):<28} {row.get('kind', ''):<24} "
+                f"{row.get('status', ''):<10} {row.get('name', '')}"
+            )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m sgc.cli", description=__doc__)
     parser.add_argument("--version", action="version", version=f"sgc {__version__}")
@@ -250,6 +333,33 @@ def build_parser() -> argparse.ArgumentParser:
     query_parser.add_argument("--limit", type=int, default=20)
     query_parser.add_argument("--json", action="store_true")
     query_parser.set_defaults(func=cmd_query)
+
+    channel = sub.add_parser("channel", help="channel registry convenience commands")
+    channel_sub = channel.add_subparsers(dest="channel_command", required=True)
+    channel_list = channel_sub.add_parser("list", help="list channels")
+    channel_list.add_argument("--campaign", default=VOLUNTEER_CAMPAIGN)
+    channel_list.add_argument("--status")
+    channel_list.add_argument("--platform")
+    channel_list.add_argument("--json", action="store_true")
+    channel_list.set_defaults(func=cmd_channel)
+    channel_status = channel_sub.add_parser("set-status", help="set one channel status")
+    channel_status.add_argument("channel_id")
+    channel_status.add_argument("status")
+    channel_status.add_argument("--note")
+    channel_status.set_defaults(func=cmd_channel)
+    channel_export = channel_sub.add_parser("export-copy", help="write .md copy exports")
+    channel_export.add_argument("--all", action="store_true")
+    channel_export.add_argument("--channel-id")
+    channel_export.add_argument("--out")
+    channel_export.add_argument("--campaign", default=VOLUNTEER_CAMPAIGN)
+    channel_export.set_defaults(func=cmd_channel)
+
+    campaign = sub.add_parser("campaign", help="campaign convenience commands")
+    campaign_sub = campaign.add_subparsers(dest="campaign_command", required=True)
+    campaign_list = campaign_sub.add_parser("list", help="list campaigns")
+    campaign_list.add_argument("--status")
+    campaign_list.add_argument("--json", action="store_true")
+    campaign_list.set_defaults(func=cmd_campaign)
     return parser
 
 

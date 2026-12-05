@@ -1,23 +1,18 @@
 #!/usr/bin/env python3
-"""
-Seattle GiveCamp — Volunteer Channel Campaign: Link Generator (Phase 1)
+"""Volunteer channel registry seeder (PRD 27).
 
-Responsibilities:
-  1. Ensure the "Volunteer Channels" tab exists in the Google Sheet.
-  2. Seed the channel registry from the PRD Appendix A (idempotent — re-runs
-     never duplicate rows and never overwrite an existing tracked link).
-  3. Generate a unique UTM-tagged signup link per channel and write it back.
-
-Modes:
-  (default)      seed registry + generate tracked links (writes to the sheet)
-  --dry-run      print the plan and sample links, write nothing
-  --verify       read the tab back and validate headers/links, print a report
+Seeds ``channels`` from the PRD Appendix A list.  Idempotent: an existing
+channel keeps its status, copy and tracked link.  The ``.md`` files under
+``outreach/`` are imported once as ``copy.title`` / ``copy.body`` so posting
+scripts never read a file.
 
 Usage:
-  python link_generator.py
-  python link_generator.py --dry-run
-  python link_generator.py --verify
+  python link_generator.py            # seed + import .md copy
+  python link_generator.py --dry-run  # print the plan
+  python link_generator.py --verify   # validate the registry
 """
+
+from __future__ import annotations
 
 import argparse
 import os
@@ -25,33 +20,22 @@ import sys
 from pathlib import Path
 from urllib.parse import urlencode
 
-import gspread
-from dotenv import load_dotenv
-
 PROJECT_ROOT = Path(__file__).resolve().parent
-load_dotenv(PROJECT_ROOT / ".env")
+REPO_ROOT = PROJECT_ROOT.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-SHEET_URL = os.getenv("GOOGLE_SHEET_URL", "").strip()
-SERVICE_ACCOUNT_FILE = os.getenv("SERVICE_ACCOUNT_FILE", "").strip()
-TAB_NAME = os.getenv("VOLUNTEER_CHANNELS_TAB", "Volunteer Channels").strip()
-SIGNUP_URL = os.getenv("VOLUNTEER_SIGNUP_URL", "https://givebutter.com/WlAKAi").strip()
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(PROJECT_ROOT / ".env", override=False)
+
+from sgc.repo import campaigns, channels  # noqa: E402
+from volunteer_campaign import _db  # noqa: E402
+
 UTM_CAMPAIGN = "volunteer2026"
+CAMPAIGN = _db.CAMPAIGN
 
-HEADERS = [
-    "channel_id",
-    "channel_name",
-    "platform",
-    "target_url",
-    "tracked_link",
-    "copy",
-    "status",
-    "posted_at",
-    "notes",
-    "clicks_signups",
-]
 
-# ── Channel seed (from PRD Appendix A) ──────────────────────────────────────
-# source = utm_source, medium = utm_medium, content = utm_content (may be "")
 CHANNELS = [
     # Reddit
     dict(channel_id="reddit-r-seattle", channel_name="r/Seattle", platform="reddit",
@@ -146,166 +130,96 @@ CHANNELS = [
 
 
 def build_link(source: str, medium: str, content: str) -> str:
-    """Build a UTM-tagged signup link. utm_content is omitted when empty."""
     params = {"utm_source": source, "utm_medium": medium, "utm_campaign": UTM_CAMPAIGN}
     if content:
         params["utm_content"] = content
-    return f"{SIGNUP_URL}?{urlencode(params)}"
+    return f"{_db.signup_url()}?{urlencode(params)}"
 
 
-def _validate_config() -> None:
-    if not SHEET_URL:
-        sys.exit("GOOGLE_SHEET_URL is empty — add it to volunteer_campaign/.env")
-    if not SERVICE_ACCOUNT_FILE:
-        sys.exit("SERVICE_ACCOUNT_FILE is empty — add it to volunteer_campaign/.env")
+def _seed_doc(spec: dict, priority: int) -> dict:
+    return {
+        "channel_id": spec["channel_id"],
+        "campaign_slug": CAMPAIGN,
+        "name": spec["channel_name"],
+        "platform": spec["platform"],
+        "target_url": spec.get("target_url", ""),
+        "tracked_link": build_link(spec["source"], spec["medium"], spec.get("content", "")),
+        "utm": {
+            "source": spec["source"],
+            "medium": spec["medium"],
+            "content": spec.get("content", ""),
+        },
+        "status": "new",
+        "priority": priority,
+        "notes": ([{"text": spec["notes"], "at": None, "by": "seed"}] if spec.get("notes") else []),
+    }
 
 
-def _resolve_service_account_file() -> str:
-    """SERVICE_ACCOUNT_FILE is stored relative to the volunteer_campaign dir."""
-    p = Path(SERVICE_ACCOUNT_FILE)
-    if p.is_absolute() and p.exists():
-        return str(p)
-    resolved = (PROJECT_ROOT / SERVICE_ACCOUNT_FILE).resolve()
-    if not resolved.exists():
-        sys.exit(f"Service account file not found: {resolved}")
-    return str(resolved)
-
-
-def _get_or_create_worksheet(spreadsheet: gspread.Spreadsheet) -> gspread.Worksheet:
-    try:
-        ws = spreadsheet.worksheet(TAB_NAME)
-    except gspread.exceptions.WorksheetNotFound:
-        ws = spreadsheet.add_worksheet(title=TAB_NAME, rows=1, cols=len(HEADERS))
-        ws.update(values=[HEADERS], range_name="A1")
-        print(f"Created worksheet '{TAB_NAME}' with headers.")
-        return ws
-
-    values = ws.get_all_values()
-    if not values or not values[0] or values[0][: len(HEADERS)] != HEADERS:
-        # Empty sheet (header row not yet written) or mismatched headers.
-        ws.update(values=[HEADERS], range_name="A1")
-        print(f"Wrote headers to existing worksheet '{TAB_NAME}'.")
-    return ws
-
-
-def _print_plan() -> None:
-    print(f"Signup base URL: {SIGNUP_URL}")
-    print(f"Channels: {len(CHANNELS)}\n")
-    for c in CHANNELS:
-        link = build_link(c["source"], c["medium"], c["content"])
-        print(f"{c['channel_id']:<28} {c['platform']:<14} {link}")
-
-
-def _seed_and_link(ws: gspread.Worksheet) -> None:
-    values = ws.get_all_values()
-    existing_ids = {row[0] for row in values[1:] if row and row[0]}
-
-    new_rows = []
-    link_updates = []  # (row_number, tracked_link)
-
-    for c in CHANNELS:
-        link = build_link(c["source"], c["medium"], c["content"])
-        row = [
-            c["channel_id"], c["channel_name"], c["platform"], c["target_url"],
-            link, "", "linked", "", c["notes"], "",
-        ]
-        if c["channel_id"] in existing_ids:
-            # Idempotent: fill the link only if the existing row has none.
-            idx = next(i for i, r in enumerate(values) if r and r[0] == c["channel_id"])
-            existing_link = values[idx][4] if len(values[idx]) > 4 else ""
-            if not existing_link.strip():
-                link_updates.append((idx + 1, link))
-        else:
-            new_rows.append(row)
-
-    if new_rows:
-        ws.append_rows(new_rows)
-        print(f"Appended {len(new_rows)} new channel rows.")
-    else:
-        print("No new channels to append.")
-
-    for row_num, link in link_updates:
-        ws.update_cell(row_num, 5, link)
-        print(f"Filled tracked_link for row {row_num}.")
-
-
-def _verify(ws: gspread.Worksheet) -> bool:
-    values = ws.get_all_values()
-    print(f"\nVerification of '{TAB_NAME}':")
-    print(f"  Rows (incl. header): {len(values)}")
-    if not values:
-        print("  ✗ empty sheet")
-        return False
-
-    header_ok = values[0][: len(HEADERS)] == HEADERS
-    print(f"  Headers correct: {'✓' if header_ok else '✗'}")
-
-    data = values[1:]
+def _verify() -> bool:
+    items = _db.channel_list()
+    print(f"channels: {len(items)}")
+    print(f"priorities: {[item.get('priority') for item in items]}")
     problems = []
-    seen = set()
-    for r in data:
-        if not r or not r[0]:
-            continue
-        cid = r[0]
-        if cid in seen:
-            problems.append(f"duplicate channel_id: {cid}")
-        seen.add(cid)
-        link = r[4] if len(r) > 4 else ""
-        if not link.startswith(SIGNUP_URL):
-            problems.append(f"bad link for {cid}: {link!r}")
-        elif "utm_source=" not in link or "utm_campaign=" not in link:
-            problems.append(f"missing UTM params for {cid}: {link!r}")
-
-    print(f"  Unique channels: {len(seen)}")
-    print(f"  Channels with tracked link: {sum(1 for r in data if r and len(r) > 4 and r[4].startswith(SIGNUP_URL))}")
+    if len(items) != 26:
+        problems.append(f"expected 26 channels, found {len(items)}")
+    if sorted(item.get("priority", 0) for item in items) != list(range(1, 27)):
+        problems.append("priority is not 1..26")
+    for item in items:
+        link = item.get("tracked_link", "")
+        if not link.startswith(_db.signup_url()):
+            problems.append(f"bad tracked link for {item.get('channel_id')}: {link!r}")
     if problems:
-        print("  ✗ problems:")
-        for p in problems:
-            print(f"      - {p}")
+        for problem in problems:
+            print(f"problem: {problem}", file=sys.stderr)
         return False
-    print("  ✓ all checks passed")
-    print("\nSample links:")
-    for r in data[:5]:
-        if r and len(r) > 4:
-            print(f"    {r[0]:<28} {r[4]}")
+    print("channel registry: ok")
     return True
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Volunteer Channel link generator")
-    parser.add_argument("--dry-run", action="store_true", help="print plan, write nothing")
-    parser.add_argument("--verify", action="store_true", help="read back and validate")
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Seed the volunteer channel registry")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--export-md", action="store_true", help="also write outreach/*.md exports")
     args = parser.parse_args()
 
-    _validate_config()
-
-    # Truly read-only: no network, no sheet writes.
     if args.dry_run:
-        _print_plan()
-        return
-
-    sa_file = _resolve_service_account_file()
-
-    print(f"Connecting to sheet via service account ...")
-    gc = gspread.service_account(filename=sa_file)
-    try:
-        spreadsheet = gc.open_by_url(SHEET_URL)
-    except Exception as e:
-        sys.exit(f"Could not open sheet. Confirm '{sa_file}' (client_email) has Editor access.\nError: {e}")
-
-    ws = _get_or_create_worksheet(spreadsheet)
+        for priority, spec in enumerate(CHANNELS, start=1):
+            print(f"{priority:2d} {spec['channel_id']:<28} {spec['platform']:<14} "
+                  f"{build_link(spec['source'], spec['medium'], spec.get('content', ''))}")
+        print(f"[DRY RUN] {len(CHANNELS)} channel(s); nothing written.")
+        return 0
 
     if args.verify:
-        ok = _verify(ws)
-        sys.exit(0 if ok else 1)
+        return 0 if _verify() else 1
 
-    _seed_and_link(ws)
-    print("Done.")
+    if not campaigns.get_campaign(CAMPAIGN):
+        campaigns.upsert_campaign(
+            {
+                "slug": CAMPAIGN,
+                "name": "Volunteer channel campaign 2026",
+                "kind": "volunteer_recruitment",
+                "year": 2026,
+                "status": "active",
+                "signup_url": _db.signup_url(),
+                "utm_campaign": UTM_CAMPAIGN,
+            }
+        )
 
-    # Always verify after a real write.
-    ok = _verify(ws)
-    sys.exit(0 if ok else 1)
+    created = 0
+    for priority, spec in enumerate(CHANNELS, start=1):
+        if channels.upsert_seed(_seed_doc(spec, priority)):
+            created += 1
+    print(f"seeded {created} new channel(s); {len(CHANNELS) - created} already existed")
+    imported = _db.seed_copy_from_md()
+    if imported:
+        print(f"imported copy.title/body from {imported} .md file(s)")
+    if args.export_md:
+        for item in _db.channel_list():
+            _db.export_md(item)
+        print("exported outreach/*.md files")
+    return 0 if _verify() else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
