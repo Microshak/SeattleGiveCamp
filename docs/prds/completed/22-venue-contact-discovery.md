@@ -14,6 +14,8 @@ Author: Mike (Volunteer & Fundraising Lead)
 
 > **Parent:** `brainstorm-venues.md` (the venue option brainstorm). **Sibling:** venue-outreach campaign PRD (next — calling script + GMailer emails). This PRD covers **only the data problem**: getting a phone number and/or email for every venue candidate, in one sheet Mike can work from.
 
+> **✅ CLOSED 2026-09-25** — a team member secured a replacement venue, ending the venue search. The contact-sheet tooling was delivered and is kept for reference; the outreach campaign (PRD #23) was never needed.
+
 # 1. Executive Summary
 
 Microsoft Building 122 is no longer available. Replacing it means **calling a lot of places** — and we don't have the numbers. Today the venue shortlist lives in a brainstorm doc with names and *no contact details*.

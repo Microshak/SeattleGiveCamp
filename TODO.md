@@ -1,68 +1,44 @@
-# Seattle GiveCamp — Developer Recruitment Strategy
+# TODO — TEEEM Foundation Grant Submission Follow-Up
 
-## Current Strategy (in place)
-- Emailed the alumni list (past volunteers)
-- Emailed ~6 student groups
-- Emailed college groups
-- Posted on some online message boards (unverified which ones actually went live)
+TEEEM Community Impact Grant (Seattle GiveCamp) was submitted 2026-10-31. The items below are
+the follow-ups needed to complete the application. Reply to the coding agent with the answer to
+any item and it will update the submission.
 
-**Takeaway:** This is a solid first layer, but it's entirely one-way email. Developers respond much better to in-person presence and peer referral than to cold outreach — when UW's ACM chapter added classroom visits and tabling to their emails, they tripled turnout for their own hackathon.
-
----
-
-## Message Boards & Communities to Check / Post On
-
-- [ ] **Reddit**: r/Seattle, r/SeattleWA, r/programming, r/webdev, r/csMajors, r/cscareerquestions, r/hackathons *(check each sub's self-promo rules — some require mod approval or a specific weekly thread)*
-- [ ] **Discord**: UW CSE Discord, UW/UWB ACM Discords, general Seattle-tech Discords *(Discord has overtaken Slack as where devs actually hang out day-to-day — look for a #volunteer or #jobs channel)*
-- [ ] **Meetup.com groups** *(target organizers directly, don't just post a listing)*:
-  - New Tech Seattle (60k+ members, monthly at The Collective)
-  - Seattle JS
-  - Seattle Python
-  - GDG Seattle
-  - Seattle DevOps
-  - AWS / Azure user groups
-- [ ] **Idealist.org** — already listed for 2026, confirm it's live
-- [ ] **VolunteerMatch.org**
-- [ ] **Benevity** — GiveCamp already has a cause page here (see corporate angle below)
-- [ ] **GeekWire event calendar** — free submission, heavy Seattle tech readership; consider pitching a short writeup too
-- [ ] **LinkedIn** — Seattle tech / PNW developer groups, plus asking past volunteers to reshare a post
-- [ ] **University career centers** (separate from student clubs) — CS departments often run their own mailing list with broader reach than the club list
-- [ ] **Hackathon platforms** — list GiveCamp as a hackathon on Unstop / Devpost / MLH / HackerEarth (same way other hackathons are listed, e.g. Unstop's "2nd Washington Hackathon 2026")
+Deadline context:
+- Application deadline: Nov 1, 2026 ✅ already submitted
+- Review completed: Nov 13, 2026
+- Awards announced: Nov 20, 2026
+- Mid-year report due: Feb 28, 2027
+- Final report due: Jun 30, 2027
 
 ---
 
-## Corporate Outreach — Refine the HR Idea
+## 1. Information to provide (answer in chat)
 
-Cold-emailing general company HR inboxes to ask them to "post this around the office" tends to have low pickup — HR usually doesn't control internal comms and has no personal stake.
+- [x] **Phone number** — provided: `425-405-0301` ✅ (updated in the application)
+- [ ] **Bank name** — the financial institution where grant funds would be deposited (bank name only, e.g. "BECU")
+- [ ] **Primary contact name** — currently "Michael (Mike) - Seattle GiveCamp Team". If it should be a different person, provide the correct name + title + email.
+- [ ] **President's email** — currently using `michael@seattlegivecamp.org` for Josh Holmes (secondary contact). Provide Josh's direct email if different.
+- [ ] **Confirm signer** — Josh Holmes (President) is listed as the certifying applicant. If someone else must sign, give their name + title.
 
-**Better targets:**
-- **Corporate volunteer platforms** (Benevity, YourCause) — GiveCamp is already listed on Benevity, so employees at companies using it (Microsoft, for one) can already log it as a CSR activity. Ask the platform how to get featured/promoted rather than emailing individual companies.
-- **Engineering culture leads, ERG leaders (e.g. Women in Tech), or team-level "volunteer champions"** — these are the people who'll actually drop the link in a team Slack/Teams channel, unlike a generic HR alias.
+## 2. Required attachments to gather and send to michelle@teeem.org
 
----
+The application is already in, but these were listed in the cover email as "available upon request." Send them from `michael@seattlegivecamp.org` as soon as possible.
 
-## Additional Strategies to Try
+- [ ] **IRS 501(c)(3) determination letter** (EIN 47-2723225) — find the PDF
+- [ ] **Most recent financial statements** — balance sheet + income/expense statement (most recent year available)
+- [ ] **Board of Directors list** — names (and optionally affiliations)
+- [ ] **Current organizational budget** — current-year operating budget
+- [ ] *(Optional)* **Annual report** — if one exists
+- [ ] *(Optional)* **Letters of support** — from a partner nonprofit or sponsor
 
-1. **Ambassador / team-captain model** — ask 5–10 past volunteers to each recruit 2–3 people they know. Peer referral outperforms cold outreach for this audience.
-2. **Table or get a lightning-talk slot** at an existing meetup (New Tech Seattle, a Seattle Tech Week event) instead of just posting online.
-3. **Sponsor cross-promotion** — once sponsors are locked in, ask them to share the sign-up link internally.
-4. **Alumni testimonial content** — short LinkedIn/Instagram posts or clips from past volunteers. Social proof moves developers more than a flyer.
-5. **Tracking** — give each channel (Reddit, each Meetup group, each company, etc.) its own tracked link (UTM parameter or a per-channel short link). This solves the "did this posting actually work" problem going forward, and shows which channels are worth repeating next year.
+## 3. Optional corrections/improvements
 
----
+- [ ] **Signature** — provide a real (handwritten or authorized e-signature) for Josh Holmes if TEEEM requests it
+- [ ] **Phone number on website / other files** — confirm whether `425-405-0301` should replace the placeholder in other outreach docs
 
-## Next Step (optional)
-Draft outreach copy tailored per channel — a meetup-organizer pitch, a Reddit post, and a Discord/Slack announcement all need a different tone.
+## 4. Files already saved in the repo
 
-
-
-
-
-1. student communication - need to submit and if not follow up
-  they have 2 people doing this now.
-
-2. Finincial docs in excel
-3. Donated in jan feb in march vanguard - 
-  list of donars who domate monthy
-  end of the month get  report
-  then manually map those who have donated with those who are monthly people.
+- `Fundraising/Grant-Opportunities.md` — submission record + full grant table
+- `Fundraising/grants/SeattleGiveCamp_TEEEM_Grant_Application.pdf` — completed responses + budget
+- `Fundraising/grants/SGC_TEEEM_Application_Filled.pdf` — original form with values entered

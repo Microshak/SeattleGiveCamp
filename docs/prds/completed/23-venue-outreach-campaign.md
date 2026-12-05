@@ -14,6 +14,8 @@ Author: Mike (Volunteer & Fundraising Lead)
 
 > **Parents:** `brainstorm-venues.md` (options) and `22-venue-contact-discovery.md` (the contact data). This PRD covers **how we actually ask** the venues — the phone campaign and the email fallback.
 
+> **✅ CLOSED 2026-09-25** — a team member secured a replacement venue before this campaign launched; it was never run. §6 (copy sweep) still applies: "Microsoft Building 122" needs updating across the outreach copy once the new venue is public.
+
 # 1. Executive Summary
 
 Microsoft Building 122 is gone. We need a venue for **~100 people, Oct 16–18, 2026 (Fri evening → Sun afternoon)**, and facility decisions are made **on the phone**, not in a cold inbox. PRD #22 has already filled the `Venue Sources` sheet with websites; the `Venues` tab now holds phone numbers and emails.

@@ -55,6 +55,16 @@
   .nav .count{color:var(--muted);font-size:.85rem}
   .hint{position:fixed;top:14px;right:18px;color:var(--muted);font-size:.8rem;opacity:.7}
   a{color:var(--blue)}
+
+  /* what's next slide */
+  .cols{display:grid;grid-template-columns:1.15fr .95fr;gap:12px;margin-top:18px;align-items:start}
+  .col{background:var(--card);border-radius:12px;padding:13px 15px}
+  .colhead{font-weight:700;font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+  .todo p{font-size:.8rem;color:var(--muted);margin:7px 0;line-height:1.35}
+  .todo b{color:var(--ink)}
+  .todo code{background:#252b47;border-radius:5px;padding:1px 5px;font-size:.72rem;color:var(--ink)}
+  .ref{display:inline-block;font-size:.64rem;font-weight:700;padding:1px 7px;border-radius:20px;background:#252b47;color:var(--muted);margin-left:5px;white-space:nowrap;text-transform:uppercase}
+  @media (max-width:980px){.cols{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -127,6 +137,40 @@
     <h2>Volunteer types</h2>
     <p class="lead">Unique volunteers by ticket type (deduped by email).</p>
     <div class="chart-box"><canvas id="ticketChart"></canvas></div>
+  </div>
+</section>
+
+<!-- 7. WHAT'S NEXT -->
+<section class="slide" data-t="What's next">
+  <div class="inner">
+    <h2>What's next</h2>
+    <p class="lead">Still open as of Sep 25, 2026 — full detail in <code>docs/prds/README.md</code>.</p>
+    <div class="cols">
+      <div class="col">
+        <div class="colhead" style="color:var(--amber)">&#128293; Ready to fire — already prepped</div>
+        <div class="todo">
+          <p><b>Consulting firms</b> — 119 collected, 0 sent. Review <code>Consulting/data/first_batch_review.md</code>, then <code>send_org_emails.py consulting --limit 10</code>.<span class="ref">PRD 8</span></p>
+          <p><b>Volunteer list email</b> — 128 contacts, never sent (<code>.env.volunteer</code> ready).</p>
+          <p><b>Meetup DMs</b> — 2 drafted: Seattle DevOps, AWS/Azure &rarr; <code>send_next.py</code>.<span class="ref">PRD 1</span></p>
+          <p><b>Discord posts</b> — 4 drafted: UW CSE, UW ACM, UW Bothell ACM, Seattle tech.<span class="ref">PRD 3</span></p>
+          <p><b>Reddit</b> — r/Seattle draft waiting.<span class="ref">PRD 2</span></p>
+          <p><b>GeekWire listing</b> — reCAPTCHA-blocked; needs a manual submit.<span class="ref">PRD 5</span></p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="colhead" style="color:var(--blue)">&#127793; Not started — suggested order</div>
+        <div class="todo">
+          <p><b>12</b> College departments — 30+ schools &times; 80+ depts <i>(biggest untouched)</i></p>
+          <p><b>13</b> Staffing &amp; recruiting agencies</p>
+          <p><b>14</b> Professional orgs — AIGA, UXPA, PMI… <i>(design + PM gap)</i></p>
+          <p><b>15</b> Peer hackathons &amp; conferences</p>
+          <p><b>17 · 18</b> Community colleges + bootcamps</p>
+          <p><b>16</b> Student clubs</p>
+          <p><b>19 · 21 · 20</b> Slack · grassroots boards · press</p>
+          <p><b>9</b> Sponsors &amp; ERGs <i>(after sponsors lock)</i></p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
