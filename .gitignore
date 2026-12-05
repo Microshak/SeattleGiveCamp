@@ -219,3 +219,6 @@ models
 # SQLite sidecar files
 *.db-shm
 *.db-wal
+
+# Migration snapshots/reports contain PII and are never committed.
+migration/
