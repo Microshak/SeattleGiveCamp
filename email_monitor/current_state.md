@@ -1,5 +1,8 @@
 # Email Monitor — Current State
 
+> **Update 2026-12-05:** the Google Sheets integration described below was replaced by the MongoDB outreach
+> ledger (`email_monitor/ledger.py`, PRD 26/30). The sheet-specific sections are historical.
+
 > **Last updated:** 2026-06-09  
 > **Location:** `Fundraising/mail_service/email_monitor/`  
 > **Run with:** `cd mail_service && python -m email_monitor.main`

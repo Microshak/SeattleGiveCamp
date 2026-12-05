@@ -131,7 +131,7 @@ docker compose down           # stop
 
 ## Dependencies
 
-Installed in the project venv: `requests`, `beautifulsoup4`, `gspread`,
+Installed in the project venv: `requests`, `beautifulsoup4`,
 `python-dotenv`. `openai` (for `--llm`) is already used by
 `volunteer_campaign/copy_generator.py`.
 

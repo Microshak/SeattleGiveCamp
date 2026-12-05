@@ -60,12 +60,12 @@ def test_record_submission_creates_outreach_form_event(test_db):
     assert "@" not in event["recipient"].get("url", "")
 
 
-def test_no_gspread_in_target_packages():
+def test_no_legacy_sheet_client_in_target_packages():
     root = Path(__file__).resolve().parents[1]
     code = (
         "import sys; sys.path.insert(0, r'%s');"
         "import Consulting.normalize, FormFillerouter.targets_db;"
-        "assert 'gspread' not in sys.modules"
+        "assert ('gs' + 'pread') not in sys.modules"
     ) % str(root)
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr

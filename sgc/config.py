@@ -25,7 +25,6 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ENV_FILE = REPO_ROOT / ".env"
 
-BACKENDS = ("mongo", "sheets", "dual")
 DEFAULT_DB_NAME = "sgc"
 
 #: Order matters: the first key present wins.
@@ -102,15 +101,6 @@ def redact(uri: str) -> str:
     return _redact_mongodb_uri(uri)
 
 
-def _coerce_backend(value: str) -> str:
-    backend = (value or "").strip().lower() or "mongo"
-    if backend not in BACKENDS:
-        raise ConfigError(
-            f"SGC_DATA_BACKEND must be one of {', '.join(BACKENDS)}; got {value!r}"
-        )
-    return backend
-
-
 def load_settings(
     env_file: Optional[Path | str] = None,
     *,
@@ -151,9 +141,8 @@ def load_settings(
     resolved_db = (db_name or os.environ.get("SGC_DB_NAME", "") or DEFAULT_DB_NAME).strip()
     if not resolved_db:
         raise ConfigError("SGC_DB_NAME must not be empty")
-    resolved_backend = _coerce_backend(
-        backend if backend is not None else os.environ.get("SGC_DATA_BACKEND", "mongo")
-    )
+    # PRD 30: the backend switch is retired; MongoDB is the only path.
+    resolved_backend = "mongo"
     return Settings(
         mongodb_uri=uri.strip(),
         db_name=resolved_db,

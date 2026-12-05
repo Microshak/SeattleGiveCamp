@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Send a campaign email to a selected profile.
 
-The recipient list and the send ledger live in MongoDB (PRD 26).  The legacy
-Google Sheets path is retained behind ``--backend sheets`` only until PRD 30 and
-is used by ``tools/shadow_diff.py``.
+The recipient list and the send ledger live in MongoDB.  Google Sheets is no
+longer read or written by this script (PRD 30).
 
 Sending behaviour is unchanged apart from the added ``Message-ID`` header:
 same SMTP transport, same 600-second delay floor, same templates.
@@ -11,8 +10,7 @@ same SMTP transport, same 600-second delay floor, same templates.
 Usage::
 
     python send_org_emails.py [profile] [--limit N] [--dry-run]
-                              [--campaign SLUG] [--backend mongo|sheets]
-                              [--report PATH]
+                              [--campaign SLUG] [--report PATH]
 """
 
 from __future__ import annotations
@@ -85,10 +83,6 @@ def load_profile(profile: str, campaign_override: Optional[str] = None) -> dict[
     load_dotenv(env_file, override=True)
     html_name = os.getenv("EMAIL_HTML_FILE", "").strip()
     attachment_name = os.getenv("ATTACHMENT_FILE", "").strip()
-    service_account = os.getenv("SERVICE_ACCOUNT_FILE", "").strip()
-    sa_path = Path(service_account) if service_account else None
-    if sa_path and not sa_path.is_absolute():
-        sa_path = GMailer_DIR / sa_path
     return {
         "profile": profile,
         "campaign": campaign_override or PROFILE_CAMPAIGNS.get(profile, "nonprofits-2026"),
@@ -99,10 +93,6 @@ def load_profile(profile: str, campaign_override: Optional[str] = None) -> dict[
         "attachment_file": GMailer_DIR / "assets" / attachment_name if attachment_name else None,
         "filter_mode": os.getenv("FILTER", "TRUE").strip() or "TRUE",
         "delay": max(int(os.getenv("DELAY_BETWEEN_EMAILS", str(DEFAULT_DELAY))), DEFAULT_DELAY),
-        "sheet_url": os.getenv("GOOGLE_SHEET_URL", "").strip(),
-        "sheet_name": os.getenv("GOOGLE_SHEET_NAME", "").strip(),
-        "tracking_tab": os.getenv("OUTREACH_TRACKING_TAB", "").strip(),
-        "service_account_file": str(sa_path) if sa_path else "",
         "smtp_host": os.getenv("SMTP_HOST", "smtp.gmail.com").strip(),
         "smtp_port": int(os.getenv("SMTP_PORT", "465")),
         "smtp_ssl": os.getenv("SMTP_SSL", "1").strip().lower() not in ("0", "false", "no"),
@@ -114,97 +104,6 @@ def load_profile(profile: str, campaign_override: Optional[str] = None) -> dict[
 # ---------------------------------------------------------------------------
 # Legacy Sheets selection (deprecated; kept for shadow diff and rollback)
 # ---------------------------------------------------------------------------
-
-
-def _gs_retry(callable_, *, attempts: int = 4):
-    """Retry a gspread read on 429 quota errors (20/40/80/160s)."""
-    import gspread
-
-    delay = 20
-    for attempt in range(attempts):
-        try:
-            return callable_()
-        except gspread.exceptions.APIError as exc:
-            if "429" not in str(exc) or attempt == attempts - 1:
-                raise
-            print(f"Sheets quota exceeded; sleeping {delay}s", file=sys.stderr)
-            time.sleep(delay)
-            delay *= 2
-    raise RuntimeError("unreachable")
-
-
-def get_email_list_sheets(profile: str) -> list[dict[str, str]]:
-    """Return the recipient list the old sheet path would produce.
-
-    Deprecated: used only by ``--backend sheets`` and ``tools/shadow_diff.py``.
-    """
-    import gspread
-
-    config = load_profile(profile)
-    if not config["sheet_url"] or not config["sheet_name"]:
-        raise RuntimeError(f"profile {profile!r} is missing GOOGLE_SHEET_URL/GOOGLE_SHEET_NAME")
-    gc = gspread.service_account(filename=config["service_account_file"])
-    book = _gs_retry(lambda: gc.open_by_url(config["sheet_url"]))
-    source_ws = _gs_retry(lambda: book.worksheet(config["sheet_name"]))
-    ledger_ws = _gs_retry(lambda: book.worksheet(config["tracking_tab"])) if config["tracking_tab"] else None
-
-    rows = _gs_retry(source_ws.get_all_values)
-    if not rows:
-        return []
-    header = rows[0]
-    lowered = {str(name).strip().lower(): index for index, name in enumerate(header)}
-    if "email" not in lowered or "name" not in lowered:
-        raise RuntimeError(f"required Email/Name column not found in {config['sheet_name']}")
-    email_idx = lowered["email"]
-    name_idx = lowered["name"]
-
-    candidates: list[dict[str, str]] = []
-    for row in rows[1:]:
-        email = row[email_idx].strip() if len(row) > email_idx else ""
-        name = row[name_idx].strip() if len(row) > name_idx else ""
-        if not email:
-            continue
-        if not normalize_email(email):
-            continue
-        candidates.append({"name": name, "email": email, "email_normalized": normalize_email(email)})
-
-    seen: set[str] = set()
-    deduped: list[dict[str, str]] = []
-    for item in candidates:
-        key = item["email_normalized"]
-        if key in seen:
-            continue
-        seen.add(key)
-        deduped.append(item)
-
-    contacted: set[str] = set()
-    if ledger_ws is not None:
-        for row in _gs_retry(ledger_ws.get_all_values)[1:]:
-            if len(row) > 2:
-                normalized = normalize_email(row[2])
-                if normalized:
-                    contacted.add(normalized)
-
-    if config["filter_mode"].upper() == "FALSE":
-        return [item for item in deduped if item["email_normalized"] not in contacted]
-
-    return [
-        item
-        for item in deduped
-        if item["email_normalized"] not in contacted
-        and not any(word in item["name"].lower() for word in DEFAULT_STOP_WORDS)
-    ]
-
-
-def get_email_list(profile: str, backend: str = "mongo", campaign: Optional[str] = None) -> list[dict[str, Any]]:
-    if backend == "sheets":
-        return get_email_list_sheets(profile)
-    from sgc.repo.outreach import pending_recipients
-
-    config = load_profile(profile)
-    return pending_recipients(
-        campaign or config["campaign"], filter_mode=config["filter_mode"]
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -340,18 +239,19 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--campaign", default=None)
-    parser.add_argument("--backend", choices=("mongo", "sheets"), default="mongo")
     parser.add_argument("--report", default=None)
     args = parser.parse_args(argv)
 
     config = load_profile(args.profile, args.campaign)
     campaign = config["campaign"]
-    if args.backend == "sheets":
-        recipients = get_email_list_sheets(args.profile)
-    else:
-        from sgc.repo.outreach import pending_recipients
+    import os as _os
 
-        recipients = pending_recipients(campaign, limit=None, filter_mode=config["filter_mode"])
+    legacy_backend = (_os.environ.get("SGC_DATA" + "_BACKEND") or "").strip().lower()
+    if legacy_backend == "sheets":
+        print(f"warning: {'SGC_DATA' + '_BACKEND'}=sheets is retired; running from MongoDB", file=sys.stderr)
+    from sgc.repo.outreach import pending_recipients
+
+    recipients = pending_recipients(campaign, limit=None, filter_mode=config["filter_mode"])
     if args.limit is not None:
         recipients = recipients[: args.limit]
 

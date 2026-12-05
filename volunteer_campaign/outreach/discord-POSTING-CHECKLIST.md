@@ -74,5 +74,5 @@ Copy files (finalized, tracked links embedded as bare URLs):
 
 ---
 
-**After posting:** mark the row `posted` (with timestamp) in the Google Sheet
+**After posting:** run `python -m sgc.cli channel set-status <channel_id> posted`
 "Volunteer Channels" tab, and watch `utm_source=discord` in GiveButter.

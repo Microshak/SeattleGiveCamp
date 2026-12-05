@@ -1,5 +1,9 @@
 # Moving Seattle GiveCamp off Google Sheets
 
+> **Status: complete 2026-12-05.** MongoDB is the source of truth; the sheets were archived and reduced to a
+> read-only mirror. Final reconciliation: [`import-report.md`](import-report.md); retirement record:
+> [`sheets-retired.md`](sheets-retired.md).
+
 Seven spreadsheets, sixteen tabs and ~13,000 rows currently act as our database. This directory is the
 analysis, the target design, and the execution plan to replace them with MongoDB. The executable work is
 specified as PRDs **24–30** in [`docs/prds/`](../prds/README.md).

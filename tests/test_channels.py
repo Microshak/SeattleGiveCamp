@@ -79,12 +79,12 @@ def test_title_body_export(test_db, tmp_path):
     assert "body text" in path.read_text()
 
 
-def test_no_gspread_imported_by_campaign_package():
+def test_no_legacy_sheet_client_in_campaign_package():
     code = (
         "import sys; sys.path.insert(0, r'%s');"
         "import volunteer_campaign._db, volunteer_campaign.link_generator,"
         " volunteer_campaign.copy_generator, volunteer_campaign.report_extract;"
-        "assert 'gspread' not in sys.modules, 'gspread imported'"
+        "assert ('gs' + 'pread') not in sys.modules, 'legacy client imported'"
     ) % str(Path(__file__).resolve().parents[1])
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr

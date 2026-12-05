@@ -21,7 +21,7 @@ We lost **Microsoft Building 122** as the host venue (Sept 2026). Everything abo
 | Options brainstorm | `brainstorm-venues.md` |
 | Contact discovery (phones/emails → the sheet) | `docs/prds/22-venue-contact-discovery.md` · tooling in `Venues/` (see `Venues/README.md`) |
 | Outreach campaign (call-first + email fallback) | `docs/prds/23-venue-outreach-campaign.md` · call script in `Venues/call_script.md` |
-| **Start calling** | `Venues/call_list.md` (generated) — log every call in the **`Venues`** tab of the recruitment Google Sheet |
+| **Start calling** | `Venues/call_list.md` (generated from MongoDB) — log calls with `python -m sgc.cli org call <domain> --outcome ...` |
 | Email the email-only venues | `cd GMailer && python send_org_emails.py venue --dry-run` (review first!) |
 
 > ⚠️ **After a venue is confirmed**, every "Microsoft Building 122" reference across the repo and the live
@@ -103,17 +103,18 @@ Unfiltered idea backlog: `brainstorm.md`.
 8. **Sponsor/ERG cross-promo** (PRD #9) — once sponsors are locked.
 
 
-## 5. Data platform — Google Sheets → MongoDB (2026-12)
+## 5. Data platform — MongoDB (2026-12)
 
-Seven spreadsheets, 24 tabs and ~13,000 rows currently act as our database. They're being replaced with
-MongoDB; the end state is **Mongo as the source of truth** plus a **read-only Sheet mirror** for review.
+Seven spreadsheets, 24 tabs and 13,028 rows used to be the database. They are now **archived and retired**;
+MongoDB (`sgc`) is the source of truth and Google Sheets is only a read-only review mirror.
 
 | What | Where |
 | ---- | ----- |
-| Why + exactly what's in the sheets today | [`docs/mongo-migration/01-current-state.md`](docs/mongo-migration/01-current-state.md) |
+| Import reconciliation (counts only) | [`docs/mongo-migration/import-report.md`](docs/mongo-migration/import-report.md) |
+| Per-spreadsheet retirement record + restore procedure | [`docs/mongo-migration/sheets-retired.md`](docs/mongo-migration/sheets-retired.md) |
 | Collections, fields, indexes, sheet→collection mapping | [`docs/mongo-migration/02-target-schema.md`](docs/mongo-migration/02-target-schema.md) |
 | Phasing, safety model, verification gates | [`docs/mongo-migration/03-migration-plan.md`](docs/mongo-migration/03-migration-plan.md) |
 | The executable work | PRDs [24](docs/prds/24-mongo-foundation.md)–[30](docs/prds/30-cutover-and-sheets-retirement.md) |
 
-> ⚠️ **Credentials:** the cluster URI lives in the repo-root `.env` (gitignored). The current Atlas user does
-> not authenticate — PRD 24 Phase 0 is the gate that fixes it before any migration work starts.
+Use `python -m sgc.cli` for edits, `python tools/export_sheet_view.py` for the read-only mirror, and
+`python tools/migrate_sheets.py` only to rebuild from the archived CSVs.

@@ -222,3 +222,6 @@ models
 
 # Migration snapshots/reports contain PII and are never committed.
 migration/
+
+# PRD 30 cutover archive (contains PII).
+archive/

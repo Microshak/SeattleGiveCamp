@@ -46,7 +46,6 @@ from sgc.schema import COLLECTIONS, counts  # noqa: E402
 from tools import manifest  # noqa: E402
 from tools import transforms  # noqa: E402
 
-DEFAULT_SERVICE_ACCOUNT = "GMailer/seattlegivecamp-1373-0bf9a18afc34.json"
 MIGRATION_DIR = REPO_ROOT / "migration"
 SNAPSHOT_ROOT = MIGRATION_DIR / "snapshots"
 REPORT_ROOT = MIGRATION_DIR / "reports"
@@ -54,56 +53,6 @@ REPORT_ROOT = MIGRATION_DIR / "reports"
 
 def utc_stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
-
-
-def service_account_path() -> Path:
-    raw = os.getenv("SERVICE_ACCOUNT_FILE", "").strip() or DEFAULT_SERVICE_ACCOUNT
-    candidate = Path(raw)
-    options = [
-        candidate if candidate.is_absolute() else None,
-        (REPO_ROOT / candidate) if not candidate.is_absolute() else None,
-        REPO_ROOT / "GMailer" / candidate,
-        REPO_ROOT / "GMailer" / candidate.name,
-        Path.cwd() / candidate,
-    ]
-    for option in options:
-        if option is not None and option.exists():
-            return option.resolve()
-    raise FileNotFoundError(
-        f"service account file not found for SERVICE_ACCOUNT_FILE={raw!r} "
-        f"(tried {REPO_ROOT / 'GMailer'})"
-    )
-
-
-def _gspread_client():
-    import gspread
-
-    return gspread.service_account(filename=str(service_account_path()))
-
-
-def _read_tab(ws, *, attempts: int = 4) -> list[list[str]]:
-    import gspread
-
-    delay = 20
-    last: Optional[Exception] = None
-    for attempt in range(attempts):
-        try:
-            return ws.get_all_values()
-        except gspread.exceptions.APIError as exc:
-            last = exc
-            text = str(exc)
-            if "429" not in text and "Quota exceeded" not in text:
-                raise
-            if attempt == attempts - 1:
-                break
-            print(
-                f"  429 quota on {ws.title!r}; sleeping {delay}s "
-                f"(attempt {attempt + 1}/{attempts})",
-                file=sys.stderr,
-            )
-            time.sleep(delay)
-            delay *= 2
-    raise RuntimeError(f"failed to read tab {ws.title!r} after {attempts} attempts: {last}")
 
 
 def _write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
@@ -114,99 +63,78 @@ def _write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
         writer.writerows(rows)
 
 
-def cmd_snapshot(args: argparse.Namespace) -> int:
-    specs = list(manifest.TABS)
-    if args.sheet:
-        specs = [spec for spec in specs if spec.sheet == args.sheet]
-    if args.tab:
-        specs = [spec for spec in specs if spec.tab == args.tab]
-    if not specs:
-        print("no tabs matched the filters", file=sys.stderr)
-        return 2
+def latest_archive() -> Path:
+    root = REPO_ROOT / "archive"
+    candidates = sorted(path for path in root.glob("sheets-*") if (path / "manifest.json").exists())
+    if not candidates:
+        raise SystemExit("no archive found under archive/sheets-*; run export_sheets_archive.py first")
+    return candidates[-1]
 
+
+def cmd_snapshot(args: argparse.Namespace) -> int:
+    """Rebuild a snapshot from the archived CSVs (no live Sheets access)."""
+    archive = Path(args.archive) if getattr(args, "archive", None) else latest_archive()
+    if archive.is_file():
+        archive = archive.parent
+    summary = json.loads((archive / "manifest.json").read_text(encoding="utf-8"))
     out_dir = Path(args.out) if args.out else SNAPSHOT_ROOT / utc_stamp()
     out_dir.mkdir(parents=True, exist_ok=True)
-    client = _gspread_client()
-    opened: dict[str, Any] = {}
-    index: list[dict[str, Any]] = []
-    started = datetime.now(timezone.utc)
-
-    for number, spec in enumerate(specs, start=1):
-        sheet_id = manifest.SPREADSHEETS[spec.sheet]
-        try:
-            if sheet_id not in opened:
-                opened[sheet_id] = client.open_by_key(sheet_id)
-            spreadsheet = opened[sheet_id]
-            ws = spreadsheet.worksheet(spec.tab)
-            values = _read_tab(ws)
-        except Exception as exc:
-            print(f"snapshot failed on {spec.key}: {exc}", file=sys.stderr)
-            return 1
-
-        if spec.header_mode == "absent":
-            header: list[str] = []
-            rows = [list(row) for row in values]
-        elif values:
-            header = list(values[0])
-            rows = [list(row) for row in values[1:]]
+    index = []
+    for entry in summary["tabs"]:
+        spec = manifest.TAB_BY_KEY.get(f"{entry['sheet']}/{entry['tab']}")
+        if args.sheet and entry["sheet"] != args.sheet:
+            continue
+        if args.tab and entry["tab"] != args.tab:
+            continue
+        csv_path = archive / entry["file"]
+        rows = list(csv.reader(csv_path.open(newline="", encoding="utf-8")))
+        if entry.get("header_mode") == "absent":
+            header, data = [], rows
         else:
-            header, rows = [], []
-
-        wanted = [name for name in spec.required_headers if name]
-        lowered = {name.strip().lower() for name in header}
-        missing = [name for name in wanted if name.strip().lower() not in lowered]
-        if spec.is_importable and spec.header_mode == "present" and missing:
-            print(
-                f"header mismatch on {spec.key}: missing {missing}; saw {header[:8]}",
-                file=sys.stderr,
-            )
-            return 1
-
+            header, data = (rows[0] if rows else []), rows[1:]
         payload = {
-            "spreadsheet_title": spreadsheet.title,
-            "sheet_id": sheet_id,
-            "sheet": spec.sheet,
-            "tab": spec.tab,
-            "header_mode": spec.header_mode,
+            "spreadsheet_title": entry.get("spreadsheet_title", ""),
+            "sheet_id": entry.get("spreadsheet_id", ""),
+            "sheet": entry["sheet"],
+            "tab": entry["tab"],
+            "header_mode": entry.get("header_mode", "present"),
             "header": header,
-            "rows": rows,
+            "rows": data,
             "fetched_at": datetime.now(timezone.utc).isoformat(),
         }
-        stem = f"{spec.sheet}__{spec.tab}".replace("/", "_")
+        stem = f"{entry['sheet']}__{entry['tab']}".replace("/", "_")
         jsonl_path = out_dir / f"{stem}.jsonl"
-        csv_path = out_dir / f"{stem}.csv"
+        csv_out = out_dir / f"{stem}.csv"
         line = json.dumps(payload, ensure_ascii=False)
         jsonl_path.write_text(line + "\n", encoding="utf-8")
-        _write_csv(csv_path, header, rows)
-        digest = hashlib.sha256(line.encode("utf-8")).hexdigest()
+        _write_csv(csv_out, header, data)
         index.append(
             {
-                "spreadsheet_title": spreadsheet.title,
-                "spreadsheet_id": sheet_id,
-                "sheet": spec.sheet,
-                "tab": spec.tab,
-                "header_mode": spec.header_mode,
-                "rows": len(rows),
-                "skip": spec.skip,
+                "spreadsheet_title": entry.get("spreadsheet_title", ""),
+                "spreadsheet_id": entry.get("spreadsheet_id", ""),
+                "sheet": entry["sheet"],
+                "tab": entry["tab"],
+                "header_mode": entry.get("header_mode", "present"),
+                "rows": len(data),
+                "skip": spec.skip if spec else entry.get("skip"),
                 "jsonl": jsonl_path.name,
-                "csv": csv_path.name,
-                "sha256": digest,
+                "csv": csv_out.name,
+                "sha256": hashlib.sha256(line.encode("utf-8")).hexdigest(),
             }
         )
-        print(
-            f"tab {number}/{len(specs)} {spec.key}: {len(rows)} rows"
-            + (f" (skip: {spec.skip})" if spec.skip else ""),
-            file=sys.stderr,
-        )
-        time.sleep(1)
-
-    summary = {
-        "snapshot": out_dir.name,
-        "started_at": started.isoformat(),
-        "finished_at": datetime.now(timezone.utc).isoformat(),
-        "tabs": index,
-    }
-    (out_dir / "manifest.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        print(f"{entry['sheet']}/{entry['tab']}: {len(data)} rows -> {csv_out.name}")
+    (out_dir / "manifest.json").write_text(
+        json.dumps(
+            {
+                "snapshot": out_dir.name,
+                "source_archive": str(archive),
+                "finished_at": datetime.now(timezone.utc).isoformat(),
+                "tabs": index,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     print(f"snapshot: {out_dir} ({len(index)} tabs)")
     return 0
 
@@ -1030,7 +958,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_all(args: argparse.Namespace) -> int:
-    rc = cmd_snapshot(argparse.Namespace(sheet=None, tab=None, out=None))
+    rc = cmd_snapshot(argparse.Namespace(sheet=None, tab=None, out=None, archive=None))
     if rc:
         return rc
     return cmd_load(argparse.Namespace(entity=None, apply=args.apply, limit=None, prune=False,
@@ -1045,6 +973,7 @@ def build_parser() -> argparse.ArgumentParser:
     snapshot.add_argument("--sheet")
     snapshot.add_argument("--tab")
     snapshot.add_argument("--out")
+    snapshot.add_argument("--archive")
     snapshot.set_defaults(func=cmd_snapshot)
 
     load = sub.add_parser("load", help="transform the latest snapshot into MongoDB")

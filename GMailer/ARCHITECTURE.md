@@ -6,7 +6,7 @@ This document provides an overview of the system architecture for the Seattle Gi
 
 ## Overview
 
-The application automates outreach to nonprofit organizations by sending personalized emails using recipient and ledger data from MongoDB. Google Sheets remains only as a read-only review mirror (and, until PRD 30, as a deprecated shadow-diff input). It runs as a script and uses environment variables for configuration and secrets.
+The application automates outreach to nonprofit organizations by sending personalized emails using recipient and ledger data from MongoDB. Google Sheets remains only as a read-only review mirror. It runs as a script and uses environment variables for configuration and secrets.
 
 ---
 

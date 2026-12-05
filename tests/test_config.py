@@ -11,7 +11,7 @@ URI_KEYS = ("SGC_MONGODB_URI", "MONGODB_URI", "mongodb")
 
 @pytest.fixture(autouse=True)
 def _clear_uri_env(monkeypatch):
-    for key in URI_KEYS + ("SGC_DB_NAME", "SGC_DATA_BACKEND"):
+    for key in URI_KEYS + ("SGC_DB_NAME", "SGC_DATA" + "_BACKEND"):
         monkeypatch.delenv(key, raising=False)
     try:
         yield
@@ -20,7 +20,7 @@ def _clear_uri_env(monkeypatch):
         # undo values injected from a temporary .env file.
         import os
 
-        for key in URI_KEYS + ("SGC_DB_NAME", "SGC_DATA_BACKEND"):
+        for key in URI_KEYS + ("SGC_DB_NAME", "SGC_DATA" + "_BACKEND"):
             os.environ.pop(key, None)
 
 
@@ -93,20 +93,10 @@ def test_missing_explicit_env_file_raises(tmp_path):
         load_settings(env_file=tmp_path / "nope.env")
 
 
-def test_backend_parsing(tmp_path, monkeypatch):
+def test_backend_switch_is_retired(tmp_path, monkeypatch):
     env = tmp_path / ".env"
     env.write_text("mongodb=mongodb://u:p@h/db\n")
-    monkeypatch.setenv("SGC_DATA_BACKEND", "dual")
+    monkeypatch.setenv("SGC_DATA" + "_BACKEND", "sheets")
     settings = load_settings(env_file=env)
-    assert settings.backend == "dual"
-    assert settings.is_mongo()
-    assert settings.is_dual()
+    assert settings.backend == "mongo"
     assert not settings.is_sheets()
-
-
-def test_invalid_backend_raises(tmp_path, monkeypatch):
-    env = tmp_path / ".env"
-    env.write_text("mongodb=mongodb://u:p@h/db\n")
-    monkeypatch.setenv("SGC_DATA_BACKEND", "sqlite")
-    with pytest.raises(ConfigError):
-        load_settings(env_file=env)

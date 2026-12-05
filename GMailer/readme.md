@@ -1,12 +1,12 @@
 # Seattle GiveCamp Nonprofit Email Outreach
 
-An automated email outreach system for Seattle GiveCamp that sends personalized HTML emails to nonprofit organizations using data from Google Sheets, with built-in tracking and filtering capabilities.
+An automated email outreach system for Seattle GiveCamp that sends personalized HTML emails to nonprofit organizations using MongoDB for recipients and the outreach ledger, with built-in tracking and filtering capabilities.
 
 ## 🎯 Overview
 
 This Python-based automation tool helps Seattle GiveCamp organizers efficiently reach out to nonprofit organizations. It:
 
-- Reads nonprofit contact data from Google Sheets
+- Reads nonprofit contact data from MongoDB (`organizations` / `people`)
 - Sends personalized HTML email campaigns with inline images
 - Tracks outreach activity automatically
 - Filters out previously contacted organizations
@@ -19,7 +19,7 @@ This Python-based automation tool helps Seattle GiveCamp organizers efficiently 
 
 | Feature | Description |
 |---------|-------------|
-| **Google Sheets Integration** | Pulls contact data and logs outreach automatically |
+| **MongoDB ledger** | Resolves recipients and records every send in `outreach` |
 | **Template-Based Emails** | HTML email templates with customizable content |
 | **Smart Filtering** | Excludes PTA/PTSA organizations and previously contacted nonprofits |
 | **Multi-Profile Support** | Separate configurations for volunteers, sponsors, students, etc. |
@@ -32,14 +32,14 @@ This Python-based automation tool helps Seattle GiveCamp organizers efficiently 
 ## 🔧 Prerequisites
 
 - **Python 3.10+**
-- **Google Service Account** with Google Sheets API access
+- **MongoDB** (`SGC_MONGODB_URI`) with the `sgc` database
 - **Gmail account** with App Password enabled
-- **Google Sheet** with nonprofit contact information
+- **MongoDB collections** `organizations` / `people` / `outreach` / `suppressions`
 
 ### Python Dependencies
 
 ```bash
-pip install gspread google-auth python-dotenv
+pip install pymongo python-dotenv
 ```
 
 Or install from requirements.txt:
@@ -65,7 +65,7 @@ Create a Google Service Account and download the JSON credentials file:
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
 2. Create a new project or select existing
-3. Enable Google Sheets API
+3. Run `python -m sgc.cli schema apply` once against the database
 4. Create a Service Account
 5. Download the JSON key file
 6. Rename it to `seattlegivecamp-1373-0bf9a18afc34.json` (or your preferred name)
@@ -151,7 +151,7 @@ GMailer/
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `GOOGLE_SHEET_URL` | Yes | - | Full URL of your Google Sheet |
+| `SGC_MONGODB_URI` | Yes | - | Atlas connection string (see `../.env.example`) |
 | `GOOGLE_SHEET_NAME` | Yes | - | Name of the worksheet with contact data |
 | `OUTREACH_TRACKING_TAB` | Yes | - | Name of worksheet for logging sent emails |
 | `EMAIL_SUBJECT` | Yes | - | Subject line for emails |
@@ -163,7 +163,10 @@ GMailer/
 | `DELAY_BETWEEN_EMAILS` | No | 300 | Seconds between emails (5 minutes) |
 | `FILTER` | No | TRUE | Apply name-based filtering (PTA/religious/etc.) |
 
-### Google Sheet Structure
+### Data model
+
+Recipients come from `organizations` / `people`; every send is a document in `outreach` with an RFC-822
+`Message-ID`; bounces create `suppressions`. See `docs/mongo-migration/02-target-schema.md`.
 
 Your **Charities** sheet should have at minimum:
 - `Name` column - Organization name
@@ -182,7 +185,7 @@ Your **Outreach Tracking** sheet should have:
 - **Use Gmail App Passwords**, not your regular Gmail password
 - **Keep service account JSON secure** - treat it like a password
 - **Rotate credentials** periodically
-- **Limit Google Sheet access** to only necessary users
+- **Limit Atlas database-user permissions** to the `sgc` database
 
 See [AGENTS.md](AGENTS.md) for detailed agent credential information.
 
@@ -242,8 +245,8 @@ To view or modify the filter list, edit the `stop_words` array in `send_org_emai
 | Issue | Solution |
 |-------|----------|
 | **Authentication failed** | Check your Gmail App Password is correct and 2FA is enabled |
-| **Google Sheets API error** | Verify service account has access to the sheet (Share with service account email) |
-| **Module not found** | Run `pip install gspread google-auth python-dotenv` |
+| **MongoDB auth error** | Verify `SGC_MONGODB_URI` and the Atlas database user |
+| **Module not found** | Run `pip install pymongo python-dotenv` |
 | **No emails sent** | Check FILTER setting and Outreach Tracking sheet for existing contacts |
 | **Emails in spam** | Increase DELAY_BETWEEN_EMAILS and verify sender reputation |
 
@@ -256,7 +259,7 @@ To view or modify the filter list, edit the `stop_words` array in `send_org_emai
 
 ### Granting Sheet Access to Service Account
 
-1. Open your Google Sheet
+1. Run `python -m sgc.cli channel list` (or `stats`)
 2. Click "Share"
 3. Add the service account email (found in the JSON file's `client_email` field)
 4. Give "Editor" permissions

@@ -10,7 +10,7 @@ from GMailer import clean_bounces, send_org_emails
 from sgc.repo import campaigns, organizations, suppressions
 
 
-def test_send_dry_run_does_not_use_gspread(test_db, monkeypatch):
+def test_send_dry_run_does_not_touch_sheets(test_db, monkeypatch):
     campaigns.upsert_campaign(
         {
             "slug": "canary-2026",
@@ -23,14 +23,8 @@ def test_send_dry_run_does_not_use_gspread(test_db, monkeypatch):
     )
     organizations.upsert_org("nonprofit", "Canary", emails=["canary@example.test"])
 
-    import gspread
-
-    def blow_up(*args, **kwargs):
-        raise AssertionError("gspread must not be called from a Mongo dry-run")
-
-    monkeypatch.setattr(gspread, "service_account", blow_up)
     rc = send_org_emails.main(
-        ["default", "--campaign", "canary-2026", "--limit", "1", "--dry-run", "--backend", "mongo"]
+        ["default", "--campaign", "canary-2026", "--limit", "1", "--dry-run"]
     )
     assert rc == 0
 

@@ -43,27 +43,22 @@ Numbered files in this directory are the plan for the 2026 volunteer-recruitment
 
 ## Database: Google Sheets → MongoDB (2026-12)
 
-> Replaces the **7 spreadsheets / 24 tabs / ~13,000 rows** that were acting as our database. Full analysis,
-> target schema and plan: [`docs/mongo-migration/`](../mongo-migration/README.md).
-> End state: **MongoDB is the source of truth**, and Google Sheets is retired to a read-only review mirror.
->
-> Status: 📝 **draft — ready to execute** (nothing implemented yet). PRD 24 must land first; 26–29 are
-> independent after 25.
+> Replaces the 7 spreadsheets / 24 tabs that were acting as our database. Analysis, schema and plan:
+> [`docs/mongo-migration/`](../mongo-migration/README.md). Sheets are retired to a read-only mirror.
 
-| # | File | Status | What it covers | Effort |
-|---|------|--------|----------------|--------|
-| 24 | `24-mongo-foundation.md` | 📝 | `sgc/` package — config, connection, 9-collection schema + indexes + validators, CLI, tests. **Phase 0 gates on fixing the Atlas credentials**, which currently fail auth | 2–3 d |
-| 25 | `25-mongo-etl-import.md` | 📝 | Repeatable import of all 24 tabs with per-row provenance, duplicate merge rules, and a PASS/FAIL reconciliation report | 3–4 d |
-| 26 | `26-mailer-and-outreach-ledger.md` | 📝 | GMailer + `email_monitor` onto `outreach`/`suppressions`: Message-ID ledger, crash-safe claims, bounce = suppression not row deletion. **Requires a shadow diff before any real send** | 2–3 d |
-| 27 | `27-volunteer-campaign-mongo.md` | 📝 | Channel registry with explicit `priority`, Mongo-authoritative copy, atomic send claim, aggregated reporting | 2–3 d |
-| 28 | `28-consulting-sponsors-forms-mongo.md` | 📝 | Consulting firms + sponsor prospects + `forms`; removes the destructive `normalize --sheet` and the mixed email/URL column | 2 d |
-| 29 | `29-venues-mongo.md` | 📝 | Venue pipeline without `ws.clear()`; human-owned fields survive re-scrapes. *(Venue program closed — low risk)* | 1–1.5 d |
-| 30 | `30-cutover-and-sheets-retirement.md` | 📝 | Freeze → archive CSVs → delta import → delete legacy `gspread` paths → read-only Sheet mirror → docs | 1.5–2 d |
+| # | File | Status | What it covers |
+|---|------|--------|----------------|
+| 24 | `24-mongo-foundation.md` | ✅ | `sgc/` package, config, 9-collection schema, indexes, CLI, tests |
+| 25 | `25-mongo-etl-import.md` | ✅ | Repeatable import of all 24 tabs with provenance + reconciliation |
+| 26 | `26-mailer-and-outreach-ledger.md` | ✅ | Mailer + `email_monitor` on `outreach`/`suppressions`; bounce = suppression, not deletion |
+| 27 | `27-volunteer-campaign-mongo.md` | ✅ | Channel registry, copy, atomic send queue, aggregated reporting |
+| 28 | `28-consulting-sponsors-forms-mongo.md` | ✅ | Consulting firms, sponsor prospects, application forms |
+| 29 | `29-venues-mongo.md` | ✅ | Venue pipeline without `ws.clear()` |
+| 30 | `30-cutover-and-sheets-retirement.md` | ✅ | Delta import, legacy deletion, read-only mirror, archive |
 
 ## Shared infrastructure (already built)
 
-- **Google Sheet** `Volunteer Channels` tab — channel registry with status + tracked links + copy.
-  *(Replaced by `channels` in MongoDB — PRD 27.)*
+- **`channels` collection** — channel registry with status, priority, tracked links and copy (PRD 27).
 - **Tracked links** — `https://givebutter.com/WlAKAi?utm_source=<platform>&utm_medium=<type>&utm_campaign=volunteer2026&utm_content=<channel>`.
 - **Copy generator** — `volunteer_campaign/copy_generator.py` (local LLM, Phi-4).
 - **Autopilot** — `volunteer_campaign/send_next.py` (Meetup DMs; rate-limited, logged-out detection, Telegram alert).
