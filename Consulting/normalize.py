@@ -13,6 +13,10 @@ import sys
 from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(HERE)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
 DATA = os.path.join(HERE, "data")
 REGISTRY = os.path.join(DATA, "registry.csv")
 
@@ -141,44 +145,74 @@ def build():
     return merged
 
 
-def upload_to_sheet(merged):
-    try:
-        import dotenv
-        import gspread
-        from google.oauth2.service_account import Credentials
-    except Exception as e:
-        print("upload skipped:", type(e).__name__)
-        return
+def push_to_mongo(merged):
+    """Upsert consulting firms into MongoDB without ever blanking verified data."""
+    from sgc.normalize import normalize_url, org_dedupe_key
+    from sgc.repo import organizations, runs
 
-    env = dotenv.dotenv_values(os.path.join(HERE, "..", "GMailer", ".env"))
-    sheet_url = env.get("GOOGLE_SHEET_URL", "")
-    acct = env.get("SERVICE_ACCOUNT_FILE", "")
-    if not sheet_url or not acct:
-        print("upload skipped: missing GOOGLE_SHEET_URL / SERVICE_ACCOUNT_FILE")
-        return
-    acct_path = acct if os.path.isabs(acct) else os.path.join(HERE, "..", "GMailer", acct)
-    creds = Credentials.from_service_account_file(
-        acct_path, scopes=["https://www.googleapis.com/auth/spreadsheets"]
-    )
-    gc = gspread.authorize(creds)
-    sh = gc.open_by_url(sheet_url)
+    run_id = runs.start_run("consulting_normalize", {"rows": len(merged)})
+    written = 0
+    errors = 0
     try:
-        ws = sh.worksheet("Consulting Companies")
-    except Exception:
-        ws = sh.add_worksheet("Consulting Companies", rows=1000, cols=len(COLUMNS))
-    data = [COLUMNS] + [
-        [e["company"], e["website"], "", "", e["clutch_url"], "",
-         e["source"], e["services"], "", "Seattle, WA",
-         "unresolved", "", TRACK + slug(e["company"]), e["notes"]]
-        for e in merged
-    ]
-    ws.clear()
-    # gspread in this venv: update(values, range_name, raw=True) — values FIRST.
-    ws.update(data, "A1", raw=True)
-    print(f"sheet 'Consulting Companies' updated with {len(merged)} rows")
+        for entry in merged:
+            name = entry["company"].strip()
+            if not name:
+                continue
+            website = normalize_url(entry.get("website", ""))
+            domain = norm_domain(website)
+            attributes = {
+                "source": entry.get("source", ""),
+                "services": entry.get("services", ""),
+                "tracked_link": TRACK + slug(name),
+                "clutch_url": entry.get("clutch_url", ""),
+                "dnb_url": entry.get("dnb_url", ""),
+                "company_size": entry.get("company_size", ""),
+            }
+            attributes = {key: value for key, value in attributes.items() if value}
+            email = (entry.get("email") or "").strip()
+            emails = []
+            if email:
+                emails.append(
+                    {
+                        "address": email,
+                        "status": entry.get("email_status") or "unverified",
+                        "source": "consulting-normalize",
+                    }
+                )
+            try:
+                org_id = organizations.upsert_org(
+                    "consulting_firm",
+                    name,
+                    domain=domain,
+                    city="Seattle, WA",
+                    emails=emails,
+                    attributes=attributes,
+                )
+                current = organizations.get_org(org_id) or {}
+                if not (current.get("notes") or []) and entry.get("notes"):
+                    organizations.add_note(org_id, entry["notes"], "normalize")
+                written += 1
+            except Exception as exc:  # noqa: BLE001 - one bad row must not abort the push
+                errors += 1
+                print(f"push failed for {name}: {exc}", file=sys.stderr)
+        runs.finish_run(
+            run_id, "ok" if not errors else "partial",
+            {"read": len(merged), "written": written, "errors": errors},
+        )
+    except Exception as exc:
+        runs.finish_run(run_id, "failed", {"written": written}, f"{type(exc).__name__}: {exc}")
+        raise
+    print(f"pushed {written} consulting firm(s) to MongoDB ({errors} error(s))")
 
 
 if __name__ == "__main__":
     merged = build()
     if "--sheet" in sys.argv:
-        upload_to_sheet(merged)
+        print(
+            "deprecated: --sheet would destructively rewrite a Google Sheet; "
+            "use --push for MongoDB",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    if "--push" in sys.argv:
+        push_to_mongo(merged)

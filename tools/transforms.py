@@ -327,6 +327,7 @@ def consulting_companies(snapshot: dict[str, Any], spec) -> list[dict[str, Any]]
                 "tracked_link": _row(row, header, "tracked_link"),
                 "clutch_url": _row(row, header, "clutch_url"),
                 "dnb_url": _row(row, header, "dnb_url"),
+                "email_status": email_status,
             },
             "pipeline": {"stage": "not_contacted"},
             "address": {"city": city},

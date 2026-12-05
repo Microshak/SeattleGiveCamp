@@ -295,6 +295,50 @@ def cmd_campaign(args: argparse.Namespace) -> int:
     return 0
 
 
+
+# ---------------------------------------------------------------------------
+# PRD 28: forms / organization note commands
+# ---------------------------------------------------------------------------
+
+
+def cmd_forms(args: argparse.Namespace) -> int:
+    from sgc.repo import forms as forms_repo
+
+    if args.forms_command == "list":
+        rows = forms_repo.list_forms(args.status)
+        if args.json:
+            print(_dump(rows))
+        else:
+            print(f"{len(rows)} form(s)")
+            for row in rows:
+                print(f"{row.get('status', ''):<12} {row.get('company', ''):<36} {row.get('url', '')}")
+        return 0
+    if args.forms_command == "add":
+        inserted = forms_repo.add_form(args.company, args.url)
+        if inserted is None:
+            print("form already exists (normalized URL match)", file=sys.stderr)
+            return 1
+        print(f"added form {inserted}")
+        return 0
+    return 2
+
+
+def cmd_org(args: argparse.Namespace) -> int:
+    from sgc.repo import organizations as orgs_repo
+
+    if args.org_command == "note":
+        org = orgs_repo.get_org(args.identifier) if ObjectId.is_valid(args.identifier) else None
+        if org is None:
+            org = orgs_repo.find_org_by_domain(args.identifier)
+        if org is None:
+            print(f"organization not found: {args.identifier}", file=sys.stderr)
+            return 1
+        orgs_repo.add_note(org["_id"], args.text, "cli")
+        print(f"note added to {org.get('name', args.identifier)}")
+        return 0
+    return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m sgc.cli", description=__doc__)
     parser.add_argument("--version", action="version", version=f"sgc {__version__}")
@@ -360,6 +404,24 @@ def build_parser() -> argparse.ArgumentParser:
     campaign_list.add_argument("--status")
     campaign_list.add_argument("--json", action="store_true")
     campaign_list.set_defaults(func=cmd_campaign)
+
+    forms = sub.add_parser("forms", help="sponsorship form commands")
+    forms_sub = forms.add_subparsers(dest="forms_command", required=True)
+    forms_list = forms_sub.add_parser("list", help="list forms")
+    forms_list.add_argument("--status")
+    forms_list.add_argument("--json", action="store_true")
+    forms_list.set_defaults(func=cmd_forms)
+    forms_add = forms_sub.add_parser("add", help="add a form (replacement for the Forms tab)")
+    forms_add.add_argument("--company", required=True)
+    forms_add.add_argument("--url", required=True)
+    forms_add.set_defaults(func=cmd_forms)
+
+    org = sub.add_parser("org", help="organization commands")
+    org_sub = org.add_subparsers(dest="org_command", required=True)
+    org_note = org_sub.add_parser("note", help="append a note to an organization")
+    org_note.add_argument("identifier", help="ObjectId or domain")
+    org_note.add_argument("text")
+    org_note.set_defaults(func=cmd_org)
     return parser
 
 

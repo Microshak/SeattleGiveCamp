@@ -3,10 +3,9 @@
 Seattle GiveCamp — Form Fillerouter (Sponsorship Form Agent)
 
 Orchestrates:
-  1. Read target companies from Google Sheet (Forms tab)
-  2. Dedup against Tracking tab (skip already-submitted)
-  3. For each company: navigate → find sponsorship form → fill via LLM → submit
-  4. Record successful submissions in Tracking tab
+  1. Read pending target forms from MongoDB (`forms.next_pending`)
+  2. For each company: navigate → find sponsorship form → fill via LLM → submit
+  3. Record every outcome in `forms.attempts` + an `outreach` event
   5. Log everything to SQLite
   6. Optionally email summary report
 
@@ -26,13 +25,13 @@ from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
-# Allow importing from sibling llm-server package
+# Allow importing from sibling llm-server package and the repo root.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from llm_server import ensure_llm_server
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "llm-server"))
 
 from config import Settings, load_settings
 from form_filler import FormFiller, FormResult
-from google_sheets import GoogleSheetsClient
+from targets_db import get_targets, record_submission
 from llm_client import LLMClient
 
 # ── Logging ──────────────────────────────────────────────────────────────
@@ -156,7 +155,7 @@ def main():
     parser.add_argument("--company", help="Process a single company by name (substring match)")
     parser.add_argument("--url", help="Process a single URL directly")
     parser.add_argument("--no-sheets", action="store_true",
-                        help="Skip Google Sheets (tracking/dedup)")
+                        help="deprecated: MongoDB is always used")
     parser.add_argument("--verbose", action="store_true",
                         help="Enable debug logging")
     args = parser.parse_args()
@@ -171,53 +170,42 @@ def main():
         logger.fatal("Config error: %s", e)
         sys.exit(1)
 
-    # ── Init components ─────────────────────────────────────────────────
-    ensure_llm_server(settings.llm_base_url.rstrip("/v1"))
-    llm = LLMClient(settings)
-    filler = FormFiller(settings, llm)
-    db = init_db(settings.log_db_path)
-
     # ── Determine targets ───────────────────────────────────────────────
-    sheets = None  # only used when reading from Google Sheets
     if args.url:
         targets = [("Direct URL", args.url)]
-    elif args.company:
-        sheets = GoogleSheetsClient(settings.google_sheet)
-        if sheets.connect():
-            all_targets = sheets.get_targets()
-            targets = [(t.name, t.url) for t in all_targets if args.company.lower() in t.name.lower()]
+    else:
+        all_targets = get_targets()
+        if args.company:
+            targets = [
+                (target.name, target.url)
+                for target in all_targets
+                if args.company.lower() in target.name.lower()
+            ]
             if not targets:
-                logger.error("No company matching '%s' found in Forms tab.", args.company)
+                logger.error("No company matching '%s' found in pending forms.", args.company)
                 sys.exit(1)
         else:
-            logger.error("Cannot connect to Google Sheets and no --url provided.")
-            sys.exit(1)
-    else:
-        sheets = GoogleSheetsClient(settings.google_sheet)
-        if not args.no_sheets and sheets.connect():
-            all_targets = sheets.get_targets()
-            tracked_urls = sheets.get_tracked_urls()
-
-            # Dedup
-            targets = []
-            skipped_count = 0
-            for t in all_targets:
-                if t.url in tracked_urls:
-                    logger.info("Skipping (already tracked): %s (%s)", t.name, t.url)
-                    skipped_count += 1
-                else:
-                    targets.append((t.name, t.url))
-
-            logger.info("Targets: %d pending, %d skipped (already tracked)",
-                         len(targets), skipped_count)
-        else:
-            logger.error("Cannot connect to Google Sheets and no targets specified.")
-            logger.error("Use --url to process a single URL, or fix Google Sheets config.")
-            sys.exit(1)
+            targets = [(target.name, target.url) for target in all_targets]
 
     if not targets:
         logger.info("No pending targets. All done!")
         return
+
+    logger.info("Targets: %d pending", len(targets))
+
+    if args.dry_run:
+        for name, url in targets:
+            logger.info("DRY RUN — would process: %s (%s)", name, url)
+        logger.info("DRY RUN complete — %d pending form(s), nothing written.", len(targets))
+        return
+
+    # ── Init components ─────────────────────────────────────────────────
+    from llm_server import ensure_llm_server
+
+    ensure_llm_server(settings.llm_base_url.rstrip("/v1"))
+    llm = LLMClient(settings)
+    filler = FormFiller(settings, llm)
+    db = init_db(settings.log_db_path)
 
     # ── Process each company ────────────────────────────────────────────
     results: list[FormResult] = []
@@ -225,24 +213,15 @@ def main():
     for i, (name, url) in enumerate(targets):
         logger.info("── [%d/%d] Processing: %s ──", i + 1, len(targets), name)
 
-        if args.dry_run:
-            logger.info("DRY RUN — would process: %s (%s)", name, url)
-            results.append(FormResult(
-                company_name=name, company_url=url,
-                success=False, status="dry_run",
-            ))
-            continue
-
         result = filler.process_company(name, url)
         results.append(result)
         log_submission(db, result)
 
-        # Record in Google Sheets if successful
-        if result.status == "submitted" and not args.no_sheets and sheets is not None:
-            try:
-                sheets.record_submission(name, url)
-            except Exception as e:
-                logger.error("Failed to record submission in sheets: %s", e)
+        # Every outcome is recorded; failures are no longer invisible.
+        try:
+            record_submission(name, url, result.status, result.error_message)
+        except Exception as exc:
+            logger.error("Failed to record submission in MongoDB: %s", exc)
 
         # Summary after each company
         logger.info("Result for %s: %s", name, result.status)

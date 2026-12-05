@@ -100,22 +100,6 @@ class Behavior:
 
 
 @dataclass
-class GoogleSheetConfig:
-    url: str
-    service_account_file: str
-    forms_tab: str
-    tracking_tab: str
-    forms_company_col: int
-    forms_url_col: int
-    forms_notes_col: int
-    tracking_company_col: int
-    tracking_agent_col: int
-    tracking_url_col: int
-    agent_name: str
-    dedup_on_column: int
-
-
-@dataclass
 class Prompts:
     system: str
     analyze_form: str
@@ -135,7 +119,8 @@ class Settings:
     social: dict
     sponsorship_deck_url: str
     behavior: Behavior
-    google_sheet: GoogleSheetConfig
+    campaign: str
+    audience: dict
     prompts: Prompts
 
     # ── From .env ───────────────────────────────────────────────────────
@@ -217,25 +202,9 @@ def load_settings() -> Settings:
         summary_email=behavior_data["summary_email"],
     )
 
-    # ── Google Sheet ────────────────────────────────────────────────────
-    gs = targets["google_sheet"]
-    ft = targets["forms_tab_layout"]
-    tt = targets["tracking_tab_layout"]
-    tk = targets["tracking"]
-    google_sheet = GoogleSheetConfig(
-        url=gs["url"],
-        service_account_file=str(PROJECT_ROOT / gs["service_account_file"]),
-        forms_tab=gs["forms_tab"],
-        tracking_tab=gs["tracking_tab"],
-        forms_company_col=ft["company_col"],
-        forms_url_col=ft["url_col"],
-        forms_notes_col=ft["notes_col"],
-        tracking_company_col=tt["company_col"],
-        tracking_agent_col=tt["agent_col"],
-        tracking_url_col=tt["url_col"],
-        agent_name=tk["agent_name"],
-        dedup_on_column=tk["dedup_on_column"],
-    )
+    # ── Form campaign (targets.yaml, PRD 28) ─────────────────────────────
+    campaign = str(targets.get("campaign") or "sponsor-forms-2026")
+    audience = targets.get("audience") or {"kind": "sponsor_prospect"}
 
     # ── Prompts ─────────────────────────────────────────────────────────
     prompts_obj = Prompts(
@@ -256,7 +225,8 @@ def load_settings() -> Settings:
         social=profile["social"],
         sponsorship_deck_url=profile["sponsorship_deck_url"],
         behavior=behavior,
-        google_sheet=google_sheet,
+        campaign=campaign,
+        audience=audience,
         prompts=prompts_obj,
     )
 

@@ -10,7 +10,8 @@ Outcome per firm:
   email_status = "verified-published"  (found on their own site)
   email_status = "unconfirmed"         (no published email; keep mx-candidate, form-only)
 
-Outputs: rewrites Consulting/data/registry.csv, then re-uploads to the Sheet.
+Outputs: rewrites Consulting/data/registry.csv and updates the matching
+``organizations[kind=consulting_firm]`` email status in MongoDB.
 """
 import csv
 import os
@@ -27,6 +28,9 @@ warnings.filterwarnings("ignore")
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(HERE)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 REGISTRY = os.path.join(HERE, "data", "registry.csv")
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"}
 
@@ -122,9 +126,62 @@ def main():
         w.writeheader()
         w.writerows(rows)
     from collections import Counter
-    c = Counter(r["email_status"] for r in rows)
-    print("status counts:", dict(c))
+    print("status counts:", dict(Counter(r["email_status"] for r in rows)))
+    update_mongo(rows)
     return rows
+
+
+def update_mongo(rows):
+    """Push the verified statuses into MongoDB; never deletes or blanks a firm."""
+    from sgc.normalize import normalize_email
+    from sgc.repo import organizations, runs
+
+    run_id = runs.start_run("consulting_normalize", {"step": "verify_emails", "rows": len(rows)})
+    updated = 0
+    errors = 0
+    try:
+        for row in rows:
+            email = normalize_email(row.get("email", ""))
+            status = row.get("email_status") or "unverified"
+            if status not in ("verified-published", "unconfirmed", "invalid", "unverified"):
+                status = "unverified"
+            domain = norm_domain(row.get("website", ""))
+            try:
+                org = None
+                if email:
+                    from sgc.db import get_db
+
+                    org = get_db()["organizations"].find_one(
+                        {"emails.address_normalized": email}, {"_id": 1}
+                    )
+                if org is None and domain:
+                    org = organizations.find_org_by_domain(domain)
+                if org is not None and email:
+                    organizations.set_email_status(org["_id"], email, status)
+                    updated += 1
+                elif domain:
+                    organizations.upsert_org(
+                        "consulting_firm",
+                        row.get("company", ""),
+                        domain=domain,
+                        city="Seattle, WA",
+                        emails=(
+                            [{"address": email, "status": status, "source": "verify_emails"}]
+                            if email
+                            else []
+                        ),
+                        attributes={"email_status": status},
+                    )
+                    updated += 1
+            except Exception as exc:  # noqa: BLE001
+                errors += 1
+                print(f"mongo update failed for {row.get('company')}: {exc}", file=sys.stderr)
+        runs.finish_run(run_id, "ok" if not errors else "partial",
+                        {"read": len(rows), "written": updated, "errors": errors})
+        print(f"mongo email statuses updated: {updated} ({errors} error(s))")
+    except Exception as exc:
+        runs.finish_run(run_id, "failed", {"written": updated}, f"{type(exc).__name__}: {exc}")
+        raise
 
 
 if __name__ == "__main__":
