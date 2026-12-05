@@ -75,8 +75,8 @@ Unfiltered idea backlog: `brainstorm.md`.
 
 | # | Strategy | Why it works | Status |
 | - | -------- | ------------ | ------ |
-| [22](docs/prds/22-venue-contact-discovery.md) | **Venue contact discovery** — SearXNG + scraping to find phones/emails | You can't call what you can't find | ✅ done — 69 of 80 venues have phones |
-| [23](docs/prds/23-venue-outreach-campaign.md) | **Call-first venue campaign** (+ email fallback for email-only rows) | Facilities decisions happen on the phone, not in a cold inbox | 🟡 launching — `Venues/call_list.md` + `call_script.md` |
+| [22](docs/prds/completed/22-venue-contact-discovery.md) | **Venue contact discovery** — SearXNG + scraping to find phones/emails | You can't call what you can't find | ✅ done — 69 of 80 venues have phones |
+| [23](docs/prds/completed/23-venue-outreach-campaign.md) | **Call-first venue campaign** (+ email fallback for email-only rows) | Facilities decisions happen on the phone, not in a cold inbox | 🟡 launching — `Venues/call_list.md` + `call_script.md` |
 
 ## 3. Cross-cutting mechanics (every channel gets these)
 
@@ -102,3 +102,18 @@ Unfiltered idea backlog: `brainstorm.md`.
 7. **Slack, grassroots boards, press** (PRDs #19–#21).
 8. **Sponsor/ERG cross-promo** (PRD #9) — once sponsors are locked.
 
+
+## 5. Data platform — Google Sheets → MongoDB (2026-12)
+
+Seven spreadsheets, 24 tabs and ~13,000 rows currently act as our database. They're being replaced with
+MongoDB; the end state is **Mongo as the source of truth** plus a **read-only Sheet mirror** for review.
+
+| What | Where |
+| ---- | ----- |
+| Why + exactly what's in the sheets today | [`docs/mongo-migration/01-current-state.md`](docs/mongo-migration/01-current-state.md) |
+| Collections, fields, indexes, sheet→collection mapping | [`docs/mongo-migration/02-target-schema.md`](docs/mongo-migration/02-target-schema.md) |
+| Phasing, safety model, verification gates | [`docs/mongo-migration/03-migration-plan.md`](docs/mongo-migration/03-migration-plan.md) |
+| The executable work | PRDs [24](docs/prds/24-mongo-foundation.md)–[30](docs/prds/30-cutover-and-sheets-retirement.md) |
+
+> ⚠️ **Credentials:** the cluster URI lives in the repo-root `.env` (gitignored). The current Atlas user does
+> not authenticate — PRD 24 Phase 0 is the gate that fixes it before any migration work starts.
