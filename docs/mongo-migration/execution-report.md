@@ -250,4 +250,5 @@ b8e9b0d PRD 24: sgc package, config, 9-collection schema, repo API, CLI, tests
 7c015ab PRD 28: consulting, sponsor prospects and forms on MongoDB
 3505c6e PRD 29: venue pipeline on MongoDB without sheet rewrites
 b9b247a PRD 30: cutover, archive, legacy Sheets removal, read-only mirror exporter
+8d1ecbd PRD 30: strict-validator fixes, final report and execution record
 ```

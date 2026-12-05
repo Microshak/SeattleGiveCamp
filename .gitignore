@@ -178,7 +178,7 @@ Fundraising/mail_service/token_cache.bin
 *.env
 .env.*
 # The root template is safe to commit (no secrets); actual .env files are not.
-!.env.example
+/.env.example
 *.bin
 token_cache.bin
 
