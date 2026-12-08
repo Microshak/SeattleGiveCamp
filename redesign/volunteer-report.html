@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer report · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item active" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Report</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Volunteer report <span class="pill" style="vertical-align:4px">2026</span></h1>
+    <p>Frozen at the 11 September 2026 snapshot until the new year starts. This is the reading half of the
+       section — the doing happens in <b>Websites &amp; listings</b> and <b>Communities</b>, which are their own
+       pages in the sidebar.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Open the old deck</button>
+    <button class="btn primary">Export PDF</button>
+  </div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>The target disagrees with itself.</b> This report was generated with a target of <b>100</b>, but
+  <code>README.md</code> and PRD&nbsp;0 both say <b>251</b>. The 251 is repeated in three places; the 100 appears
+  only in the generated file. The mockup uses 251 — the number needs to be corrected at the source.</div>
+</div>
+
+<div class="vtabs">
+  <input type="radio" name="vt" id="vt1" checked>
+  <input type="radio" name="vt" id="vt2">
+  <input type="radio" name="vt" id="vt3">
+  <input type="radio" name="vt" id="vt4">
+
+  <nav class="tabs">
+    <label for="vt1"><span class="tno">01</span>Overview</label>
+    <label for="vt2"><span class="tno">02</span>Email</label>
+    <label for="vt3"><span class="tno">03</span>Signups</label>
+    <label for="vt4"><span class="tno">04</span>Volunteer types</label>
+  </nav>
+
+  <div class="panels">
+
+    <!-- ================================================== 01 OVERVIEW -->
+    <div class="panel">
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="stat warn"><div class="k">Signed up</div><div class="v">38</div><div class="d">of a 251 target</div></div>
+        <div class="stat warn"><div class="k">Reached</div><div class="v">15%</div><div class="d">213 still to go</div></div>
+        <div class="stat teal"><div class="k">Emails sent</div><div class="v">3,899</div><div class="d">across 6 audiences</div></div>
+        <div class="stat "><div class="k">Channels</div><div class="v">26</div><div class="d">12 done · 7 drafted</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-b">
+          <div style="display:flex;justify-content:space-between;font-size:12.6px;margin-bottom:6px">
+            <span><b style="color:var(--navy-2);font-size:15px">38</b> volunteers</span>
+            <span style="color:var(--muted)">target 251</span>
+          </div>
+          <div class="bar" style="height:8px"><i class="warn" style="width:15.1%"></i></div>
+          <div style="font-size:11.4px;color:var(--faint);margin-top:6px">15.1% — 213 to go</div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>Where we are</h2><div class="grow"></div><span class="hint">2026 snapshot</span></div>
+          <div class="card-b">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Channels posted or sent</span><b style="font-family:var(--mono)">12 / 26</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Channels drafted, ready to fire</span><b style="font-family:var(--mono);color:#e3b48f">7</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Rejected by a community</span><b style="font-family:var(--mono);color:#e49393">2</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Emails sent</span><b style="font-family:var(--mono)">3,899</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px"><span>Nonprofits still uncontacted</span><b style="font-family:var(--mono)">2,804</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>What's next</h2><div class="grow"></div><span class="hint">highest leverage</span></div>
+          <div class="card-b tight">
+            <a class="need" href="volunteer-lists.html"><div class="n amber">128</div>
+              <div class="t"><b>Volunteer list never emailed</b><span>The list exists and is paired with a template — it was never sent</span></div>
+              <div class="arrow">→</div></a>
+            <a class="need" href="volunteer-listings.html"><div class="n red">1</div>
+              <div class="t"><b>GeekWire listing stuck</b><span>Marked posted, but the log says a CAPTCHA stopped it</span></div>
+              <div class="arrow">→</div></a>
+            <a class="need" href="volunteer-communities.html"><div class="n blue">7</div>
+              <div class="t"><b>Seven channels drafted and idle</b><span>4 Discord, 2 Meetup, 1 Reddit</span></div>
+              <div class="arrow">→</div></a>
+            <a class="need" href="nonprofits.html"><div class="n teal">2,804</div>
+              <div class="t"><b>Nonprofits never contacted</b><span>The other 44% of the list</span></div>
+              <div class="arrow">→</div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">This tab replaces the hero slides of the old deck. The deck is still linked above,
+        because a slide deck is the right artefact for showing a board — it is the wrong artefact for doing anything.</div>
+    </div>
+
+    <!-- ====================================================== 02 EMAIL -->
+    <div class="panel">
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="stat teal"><div class="k">Emails sent</div><div class="v">3,899</div><div class="d">across 6 audiences</div></div>
+        <div class="stat "><div class="k">Audiences</div><div class="v">6</div><div class="d">5 sent · 1 never</div></div>
+        <div class="stat "><div class="k">Largest send</div><div class="v">3,613</div><div class="d">nonprofits</div></div>
+        <div class="stat bad"><div class="k">Never sent</div><div class="v">128</div><div class="d">the volunteer list</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-h"><h2>Sent by audience</h2><div class="grow"></div><span class="hint">contacts vs sent</span></div>
+        <div class="card-b tight">
+          <div class="tablewrap standalone" style="border:0">
+            <table class="data">
+              <thead><tr><th>Audience</th><th class="num">Contacts</th><th class="num">Sent</th><th style="width:34%">Coverage</th><th>Note</th></tr></thead>
+              <tbody>
+                <tr><td class="strong">Nonprofits</td><td class="num">6,417</td><td class="num">3,613</td>
+                  <td><div class="bar" style="margin:0"><i style="width:56.3%"></i></div></td>
+                  <td class="dim">2,804 never contacted</td></tr>
+                <tr><td class="strong">Alumni</td><td class="num">245</td><td class="num">267</td>
+                  <td><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div></td>
+                  <td class="dim" style="color:#e3b48f">sent exceeds contacts by 22</td></tr>
+                <tr><td class="strong">Student Groups</td><td class="num">7</td><td class="num">7</td>
+                  <td><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div></td>
+                  <td class="dim">complete</td></tr>
+                <tr><td class="strong">College</td><td class="num">6</td><td class="num">6</td>
+                  <td><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div></td>
+                  <td class="dim">complete</td></tr>
+                <tr><td class="strong">University career centers</td><td class="num">6</td><td class="num">6</td>
+                  <td><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div></td>
+                  <td class="dim">complete</td></tr>
+                <tr style="background:#4d4019"><td class="strong">Volunteers</td><td class="num">128</td><td class="num">0</td>
+                  <td><div class="bar" style="margin:0"><i style="width:0%"></i></div></td>
+                  <td><span class="chip st-amber"><span class="d"></span>ready to send</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-f">3,899 total. The one row at zero is the whole opportunity.</div>
+      </div>
+
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>The Alumni anomaly</h2></div>
+          <div class="card-b">
+            <p style="font-size:12.7px;color:var(--ink-2);line-height:1.6">267 sent to a list of 245. That is
+              physically impossible unless the same person is in the list twice, or the list was rebuilt after the
+              send and lost 22 people.</p>
+            <p style="font-size:12.7px;color:var(--muted);line-height:1.6;margin-top:9px">The ledger would explain
+              it in one query: <code>outreach</code> counts distinct <code>email_normalized</code> per campaign. The
+              deck cannot, because it was generated from a CSV export.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>What this tab can't tell you</h2></div>
+          <div class="card-b">
+            <div class="check"><div class="box"></div><div class="lbl">Opens<small>no tracking pixel, and no plan to add one</small></div></div>
+            <div class="check"><div class="box"></div><div class="lbl">Bounces<small>suppressions is still empty after 3,918 sends</small></div></div>
+            <div class="check"><div class="box"></div><div class="lbl">Replies<small>all 3,918 ledger rows say <code>sent</code> and nothing else</small></div></div>
+            <div class="check done"><div class="box"></div><div class="lbl">Volume per audience<small>the one thing this tab is actually good for</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================== 03 SIGNUPS -->
+    <div class="panel">
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="stat warn"><div class="k">Signed up</div><div class="v">38</div><div class="d">cumulative</div></div>
+        <div class="stat "><div class="k">Days of data</div><div class="v">113</div><div class="d">22 May → 11 Sep</div></div>
+        <div class="stat teal"><div class="k">Best day</div><div class="v">+4</div><div class="d">two of them</div></div>
+        <div class="stat "><div class="k">Days with a signup</div><div class="v">19</div><div class="d">of 113</div></div>
+      </div>
+
+      <div class="chartbox">
+        <svg viewBox="0 0 640 170" role="img" aria-label="Cumulative volunteer signups, May to September 2026"><line x1="34" y1="150.0" x2="632" y2="150.0" stroke="#e8eef6"/><text x="27" y="153.5" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">0</text><line x1="34" y1="115.5" x2="632" y2="115.5" stroke="#e8eef6"/><text x="27" y="119.0" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">10</text><line x1="34" y1="81.0" x2="632" y2="81.0" stroke="#e8eef6"/><text x="27" y="84.5" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">20</text><line x1="34" y1="46.5" x2="632" y2="46.5" stroke="#e8eef6"/><text x="27" y="50.0" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">30</text><line x1="34" y1="12.0" x2="632" y2="12.0" stroke="#e8eef6"/><text x="27" y="15.5" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">40</text><polygon points="34,150 34.0,146.5 39.3,146.5 44.7,146.5 50.0,146.5 55.4,146.5 60.7,146.5 66.0,146.5 71.4,146.5 76.7,146.5 82.1,146.5 87.4,146.5 92.7,146.5 98.1,146.5 103.4,146.5 108.8,139.7 114.1,139.7 119.4,139.7 124.8,139.7 130.1,139.7 135.4,139.7 140.8,139.7 146.1,139.7 151.5,139.7 156.8,139.7 162.1,139.7 167.5,139.7 172.8,139.7 178.2,139.7 183.5,139.7 188.8,139.7 194.2,139.7 199.5,139.7 204.9,139.7 210.2,139.7 215.5,139.7 220.9,139.7 226.2,139.7 231.6,139.7 236.9,139.7 242.2,139.7 247.6,136.2 252.9,136.2 258.2,136.2 263.6,136.2 268.9,136.2 274.3,132.8 279.6,132.8 284.9,132.8 290.3,132.8 295.6,132.8 301.0,132.8 306.3,129.3 311.6,129.3 317.0,129.3 322.3,129.3 327.7,129.3 333.0,129.3 338.3,129.3 343.7,129.3 349.0,129.3 354.4,129.3 359.7,122.4 365.0,122.4 370.4,115.5 375.7,115.5 381.1,115.5 386.4,115.5 391.7,115.5 397.1,115.5 402.4,112.0 407.8,112.0 413.1,112.0 418.4,112.0 423.8,112.0 429.1,112.0 434.4,112.0 439.8,112.0 445.1,108.6 450.5,105.2 455.8,105.2 461.1,105.2 466.5,101.7 471.8,101.7 477.2,101.7 482.5,98.2 487.8,98.2 493.2,98.2 498.5,98.2 503.9,91.3 509.2,77.5 514.5,77.5 519.9,77.5 525.2,77.5 530.6,77.5 535.9,70.7 541.2,70.7 546.6,70.7 551.9,70.7 557.2,70.7 562.6,67.2 567.9,67.2 573.3,63.8 578.6,60.3 583.9,56.8 589.3,56.8 594.6,56.8 600.0,53.4 605.3,50.0 610.6,46.5 616.0,32.7 621.3,32.7 626.7,22.3 632.0,18.9 632.0,150" fill="#0d9488" opacity="0.10"/><polyline points="34.0,146.5 39.3,146.5 44.7,146.5 50.0,146.5 55.4,146.5 60.7,146.5 66.0,146.5 71.4,146.5 76.7,146.5 82.1,146.5 87.4,146.5 92.7,146.5 98.1,146.5 103.4,146.5 108.8,139.7 114.1,139.7 119.4,139.7 124.8,139.7 130.1,139.7 135.4,139.7 140.8,139.7 146.1,139.7 151.5,139.7 156.8,139.7 162.1,139.7 167.5,139.7 172.8,139.7 178.2,139.7 183.5,139.7 188.8,139.7 194.2,139.7 199.5,139.7 204.9,139.7 210.2,139.7 215.5,139.7 220.9,139.7 226.2,139.7 231.6,139.7 236.9,139.7 242.2,139.7 247.6,136.2 252.9,136.2 258.2,136.2 263.6,136.2 268.9,136.2 274.3,132.8 279.6,132.8 284.9,132.8 290.3,132.8 295.6,132.8 301.0,132.8 306.3,129.3 311.6,129.3 317.0,129.3 322.3,129.3 327.7,129.3 333.0,129.3 338.3,129.3 343.7,129.3 349.0,129.3 354.4,129.3 359.7,122.4 365.0,122.4 370.4,115.5 375.7,115.5 381.1,115.5 386.4,115.5 391.7,115.5 397.1,115.5 402.4,112.0 407.8,112.0 413.1,112.0 418.4,112.0 423.8,112.0 429.1,112.0 434.4,112.0 439.8,112.0 445.1,108.6 450.5,105.2 455.8,105.2 461.1,105.2 466.5,101.7 471.8,101.7 477.2,101.7 482.5,98.2 487.8,98.2 493.2,98.2 498.5,98.2 503.9,91.3 509.2,77.5 514.5,77.5 519.9,77.5 525.2,77.5 530.6,77.5 535.9,70.7 541.2,70.7 546.6,70.7 551.9,70.7 557.2,70.7 562.6,67.2 567.9,67.2 573.3,63.8 578.6,60.3 583.9,56.8 589.3,56.8 594.6,56.8 600.0,53.4 605.3,50.0 610.6,46.5 616.0,32.7 621.3,32.7 626.7,22.3 632.0,18.9" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round"/><circle cx="34.0" cy="146.5" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="92.7" cy="146.5" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="151.5" cy="139.7" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="210.2" cy="139.7" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="268.9" cy="136.2" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="327.7" cy="129.3" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="386.4" cy="115.5" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="445.1" cy="108.6" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="503.9" cy="91.3" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="562.6" cy="67.2" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="621.3" cy="32.7" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/><circle cx="632.0" cy="18.9" r="4" fill="#0d9488"/><text x="626.0" y="9.899999999999999" font-size="10.5" fill="#0f766e" text-anchor="end" font-weight="700" font-family="monospace">38</text></svg>
+        <div class="chartaxis">
+          <span>22 May</span><span>1 Jul</span><span>1 Aug</span><span>11 Sep</span>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px;align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>What the shape says</h2></div>
+          <div class="card-b">
+            <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">The line is flat for six weeks, then steps
+              up in discrete bursts — 8 in late July, 17 in mid-August, then 34 in the first week of September. That
+              is a channel-driven curve, not an organic one.</p>
+            <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">Six of the eight jumps line
+              up with a send or a post. Which means the next send is the cheapest way to move the line, and 213 more
+              people is roughly twenty such jumps.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>The arithmetic</h2></div>
+          <div class="card-b">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>38 today</span><b style="font-family:var(--mono)">38</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Target</span><b style="font-family:var(--mono)">251</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Remaining</span><b style="font-family:var(--mono);color:#e3b48f">213</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px"><span>Best single day</span><b style="font-family:var(--mono)">+4</b></div>
+            <div class="note warn" style="margin-top:12px">
+              <span class="i">⚠</span>
+              <div>At the current rate of 38 over 113 days, 213 more takes well over a year. The rate has to change,
+                not the target.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-note">Rendered from the same 113-point series as the old deck — but as inline SVG, so it
+        draws offline, prints, and does not need a CDN.</div>
+    </div>
+
+    <!-- =========================================== 04 VOLUNTEER TYPES -->
+    <div class="panel">
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="stat "><div class="k">Total volunteers</div><div class="v">38</div><div class="d">deduped by email</div></div>
+        <div class="stat teal"><div class="k">Technical</div><div class="v">25</div><div class="d">66% of signups</div></div>
+        <div class="stat bad"><div class="k">Designers</div><div class="v">3</div><div class="d">the gap</div></div>
+        <div class="stat warn"><div class="k">Project managers</div><div class="v">6</div><div class="d">16%</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-h"><h2>By ticket type</h2><div class="grow"></div><span class="hint">38 unique people</span></div>
+        <div class="card-b">
+          <div class="tbar"><div class="tn">Technical Volunteer</div><div class="tt"><i style="width:100%;background:#9ce6e0"></i></div><div class="tv">25</div></div>
+          <div class="tbar"><div class="tn">Project Manager</div><div class="tt"><i style="width:24%;background:#7791dd"></i></div><div class="tv">6</div></div>
+          <div class="tbar"><div class="tn">Non-technical Volunteer</div><div class="tt"><i style="width:16%;background:#9b71dc"></i></div><div class="tv">4</div></div>
+          <div class="tbar"><div class="tn">Designer</div><div class="tt"><i style="width:12%;background:#e1a288"></i></div><div class="tv">3</div></div>
+        </div>
+        <div class="card-f">Bars share one scale — 25 is the maximum.</div>
+      </div>
+
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>What it means for teams</h2></div>
+          <div class="card-b">
+            <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">A team needs one PM and one designer for
+              four or five developers. At 25 developers the supply supports about five teams — but there are only 3
+              designers and 6 PMs, so <b>the designers bind first</b>.</p>
+            <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">That is the entire case for
+              PRDs 14 and 12 — professional design orgs and design departments — in one line.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>At the target</h2><div class="grow"></div><span class="hint">projected</span></div>
+          <div class="card-b">
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.7px"><span>Developers at 251</span><b style="font-family:var(--mono)">~165</b></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.7px"><span>Designers needed (1 per team)</span><b style="font-family:var(--mono)">~30</b></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.7px;border-top:1px solid var(--line-2);margin-top:4px"><span>Designers at today's ratio</span><b style="font-family:var(--mono);color:#e49393">~20</b></div>
+            <div class="note info" style="margin-top:12px">
+              <span class="i">ℹ</span>
+              <div>The mix has to shift, not just the total. A 251-signup campaign that produces 220 developers is
+                not the same event.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

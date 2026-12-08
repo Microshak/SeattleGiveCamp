@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seattle GiveCamp — Systems Review &amp; Console Architecture</title>
+<style>
+  :root{
+    --navy:#10294f; --ink:#12233c; --muted:#5b6b80; --blue:#1d4ed8;
+    --sky:#0369a1; --teal:#0d9488; --amber:#ea580c; --red:#b91c1c;
+    --green:#15803d; --purple:#6d28d9; --line:#d6e0ec; --line-2:#e8eef6;
+    --bg:#f7f9fc; --card:#ffffff; --code:#0f2233;
+    --mono:"DejaVu Sans Mono","Liberation Mono",Consolas,monospace;
+    --sans:"Liberation Sans","Helvetica Neue",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans); background:var(--bg); color:var(--ink);
+    line-height:1.62; font-size:16px; -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- layout ---------- */
+  .shell{display:grid; grid-template-columns:288px minmax(0,1fr); max-width:1560px; margin:0 auto;}
+  nav.toc{
+    position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+    padding:26px 20px 60px; border-right:1px solid var(--line);
+    background:linear-gradient(180deg,#0d2038 0%,#10294f 55%,#12325e 100%);
+    color:#c9d8ea;
+  }
+  nav.toc .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  nav.toc .mark{
+    width:30px;height:30px;border-radius:8px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--sky),var(--teal));
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;
+  }
+  nav.toc .brand b{color:#fff;font-size:15px;letter-spacing:.02em;display:block;line-height:1.2}
+  nav.toc .brand span{font-size:11px;color:#8aa6c6;text-transform:uppercase;letter-spacing:.11em}
+  nav.toc .ver{
+    display:inline-block;margin:14px 0 16px;padding:3px 9px;border-radius:999px;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
+    font-size:11px;letter-spacing:.06em;color:#a9c2dd;font-family:var(--mono);
+  }
+  nav.toc ol{list-style:none;counter-reset:toc}
+  nav.toc ol li{counter-increment:toc}
+  nav.toc a{
+    display:block;padding:5px 10px 5px 30px;border-radius:6px;color:#b9cce3;
+    text-decoration:none;font-size:13.5px;position:relative;transition:.14s;
+  }
+  nav.toc a::before{
+    content:counter(toc,decimal-leading-zero);position:absolute;left:9px;
+    font-family:var(--mono);font-size:10.5px;color:#63809f;top:8px;
+  }
+  nav.toc a:hover{background:rgba(255,255,255,.08);color:#fff}
+  nav.toc a.sub{padding-left:38px;font-size:12.8px;color:#9db4cf}
+  nav.toc a.sub::before{content:"–";left:24px;color:#4d6480}
+  nav.toc .grp{
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5f7c9c;
+    padding:16px 10px 6px;font-weight:700;
+  }
+
+  main{padding:48px 56px 120px;max-width:1010px;min-width:0}
+  section{margin-bottom:58px;scroll-margin-top:22px}
+  h1{font-size:38px;line-height:1.14;letter-spacing:-.022em;color:var(--navy);font-weight:800}
+  h2{
+    font-size:25px;line-height:1.22;color:var(--navy);letter-spacing:-.014em;
+    margin:0 0 6px;font-weight:800;display:flex;align-items:baseline;gap:12px;
+  }
+  h2 .n{
+    font-family:var(--mono);font-size:13px;color:#fff;background:var(--navy);
+    padding:2px 7px;border-radius:5px;flex:0 0 auto;letter-spacing:.03em;
+  }
+  h3{font-size:18px;color:var(--navy);margin:30px 0 10px;font-weight:700;letter-spacing:-.008em}
+  h4{font-size:14.5px;margin:20px 0 7px;color:var(--ink);font-weight:700}
+  p{margin:0 0 13px;max-width:78ch}
+  .lede{font-size:17.5px;color:#33475f;max-width:74ch;margin-bottom:22px}
+  hr.sep{border:0;border-top:1px solid var(--line);margin:34px 0}
+
+  /* ---------- code ---------- */
+  code{
+    font-family:var(--mono);font-size:.86em;background:#eaf0f8;color:#153e6b;
+    padding:1.5px 5px;border-radius:4px;white-space:normal;
+    overflow-wrap:break-word;word-break:break-word;
+  }
+  td code,th code{white-space:nowrap}
+  pre{
+    background:var(--code);color:#d6e4f0;padding:16px 18px;border-radius:10px;
+    overflow-x:auto;font-family:var(--mono);font-size:12.6px;line-height:1.62;
+    margin:12px 0 18px;border:1px solid #1c3550;
+  }
+  pre .c{color:#6f8ba6}
+  pre .k{color:#7dd3fc}
+  pre .s{color:#86efac}
+  pre .d{color:#fbbf24}
+
+  /* ---------- cards & callouts ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin:14px 0 18px;
+  }
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:15px 17px;border-top:3px solid var(--sky);
+  }
+  .kpi .v{font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.02em;font-family:var(--mono)}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .kpi.warn{border-top-color:var(--amber)} .kpi.warn .v{color:var(--amber)}
+  .kpi.bad{border-top-color:var(--red)} .kpi.bad .v{color:var(--red)}
+  .kpi.good{border-top-color:var(--green)} .kpi.good .v{color:var(--green)}
+
+  .callout{
+    border-radius:10px;padding:15px 18px 15px 48px;margin:16px 0;position:relative;
+    font-size:14.8px;line-height:1.6;border:1px solid;
+  }
+  .callout::before{
+    position:absolute;left:16px;top:13px;font-size:18px;line-height:1;
+  }
+  .callout p:last-child{margin-bottom:0}
+  .callout b{font-weight:700}
+  .danger{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+  .danger::before{content:"⛔"}
+  .warn{background:#fffbeb;border-color:#fde68a;color:#78350f}
+  .warn::before{content:"⚠️"}
+  .info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a5f}
+  .info::before{content:"ℹ️"}
+  .ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+  .ok::before{content:"✅"}
+  .idea{background:#f5f3ff;border-color:#ddd6fe;color:#4c1d95}
+  .idea::before{content:"💡"}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:14px 0 20px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  table{width:100%;border-collapse:collapse;font-size:13.6px}
+  th{
+    text-align:left;padding:10px 13px;background:#eef4fb;color:var(--navy);
+    font-weight:700;font-size:11.6px;text-transform:uppercase;letter-spacing:.075em;
+    border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:10px 13px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fafcff}
+  td code{font-size:11.9px}
+
+  /* ---------- status chips ---------- */
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:999px;
+    font-size:11.2px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;
+    white-space:nowrap;border:1px solid;
+  }
+  .chip::before{font-size:9px;line-height:1}
+  .c-ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}.c-ok::before{content:"●"}
+  .c-partial{background:#fffbeb;color:#92400e;border-color:#fcd34d}.c-partial::before{content:"◐"}
+  .c-broken{background:#fef2f2;color:#991b1b;border-color:#fca5a5}.c-broken::before{content:"✕"}
+  .c-dead{background:#f1f5f9;color:#475569;border-color:#cbd5e1}.c-dead::before{content:"◻"}
+  .c-never{background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff}.c-never::before{content:"○"}
+
+  /* ---------- folder blocks ---------- */
+  .folder{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    margin:14px 0;overflow:hidden;
+  }
+  .folder > .head{
+    display:flex;align-items:center;gap:12px;padding:13px 18px;
+    background:#f4f8fd;border-bottom:1px solid var(--line-2);flex-wrap:wrap;
+  }
+  .folder > .head .path{
+    font-family:var(--mono);font-size:14px;font-weight:700;color:var(--navy);
+  }
+  .folder > .head .role{font-size:13px;color:var(--muted);flex:1 1 220px;min-width:0}
+  .folder > .body{padding:15px 18px 17px}
+  .folder .body > :last-child{margin-bottom:0}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:4px 14px;font-size:13.7px;margin-bottom:10px}
+  .kv dt{color:var(--muted);font-size:11.4px;text-transform:uppercase;letter-spacing:.07em;padding-top:3px;font-weight:700}
+  .kv dd{min-width:0}
+  .kv dd code{white-space:normal;word-break:break-word}
+
+  details.ev{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  details.ev summary{
+    cursor:pointer;font-size:12.4px;font-weight:700;color:var(--blue);
+    text-transform:uppercase;letter-spacing:.07em;list-style:none;
+  }
+  details.ev summary::-webkit-details-marker{display:none}
+  details.ev summary::before{content:"▸ ";display:inline-block;transition:.15s}
+  details.ev[open] summary::before{transform:rotate(90deg)}
+  details.ev ul{margin:10px 0 0 18px;font-size:13.5px;color:#33475f}
+  details.ev ul li{margin-bottom:6px}
+  details.ev ul li code{font-size:11.8px}
+
+  /* ---------- diagrams ---------- */
+  .layers{display:flex;flex-direction:column;gap:9px;margin:20px 0 24px}
+  .layer{
+    display:grid;grid-template-columns:150px 1fr;gap:0;border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;background:var(--card);
+  }
+  .layer .tag{
+    padding:13px 14px;font-size:11.3px;font-weight:800;text-transform:uppercase;
+    letter-spacing:.09em;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  }
+  .layer .tag small{font-weight:500;font-size:10px;opacity:.8;letter-spacing:.04em;text-transform:none}
+  .layer .box{padding:12px 15px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .layer .box .node{
+    font-family:var(--mono);font-size:12.2px;padding:5px 10px;border-radius:6px;
+    background:#eef4fb;border:1px solid #d3e2f2;color:#1b3f66;white-space:nowrap;
+  }
+  .layer .box .node.hot{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+  .layer .box .node.new{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+  .layer .box .node.gone{background:#f8fafc;border-color:#e2e8f0;color:#94a3b8;text-decoration:line-through}
+
+  .flow{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 20px;
+    font-size:12.5px;font-family:var(--mono);
+  }
+  .flow .st{
+    padding:6px 11px;border-radius:6px;background:#eef4fb;border:1px solid #d3e2f2;color:#1b3f66;
+  }
+  .flow .st.good{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+  .flow .st.bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+  .flow .st.pend{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+  .flow .ar{color:#94a3b8;font-size:15px}
+
+  /* tree */
+  .tree{
+    background:var(--code);color:#c3d6e8;padding:18px 20px;border-radius:10px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.75;overflow-x:auto;
+    margin:14px 0 20px;border:1px solid #1c3550;
+  }
+  .tree .d{color:#7dd3fc;font-weight:700}
+  .tree .n{color:#86efac}
+  .tree .x{color:#64748b}
+  span.x{color:var(--muted);font-size:.92em}
+  .tree .m{color:#fbbf24}
+
+  /* misc */
+  .pill-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+  .pill{
+    font-size:12px;padding:4px 10px;border-radius:999px;background:#fff;
+    border:1px solid var(--line);color:#33475f;
+  }
+  .pill b{color:var(--navy)}
+  ul.clean{margin:0 0 14px 20px}
+  ul.clean li{margin-bottom:7px;font-size:14.7px}
+  ol.clean{margin:0 0 14px 22px}
+  ol.clean li{margin-bottom:8px;font-size:14.7px}
+  .tag-new{font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--teal);color:#fff;padding:2px 6px;border-radius:4px}
+  .tag-del{font-size:10px;font-weight:800;letter-spacing:.08em;background:#94a3b8;color:#fff;padding:2px 6px;border-radius:4px}
+
+  .q{counter-reset:q;list-style:none}
+  .q li{
+    counter-increment:q;position:relative;padding-left:38px;margin-bottom:15px;font-size:14.8px;
+  }
+  .q li::before{
+    content:"Q" counter(q);position:absolute;left:0;top:0;font-family:var(--mono);
+    font-size:11px;font-weight:700;color:#fff;background:var(--purple);
+    padding:2px 6px;border-radius:4px;
+  }
+
+  .cover{
+    background:linear-gradient(135deg,#0d2038 0%,#14365f 48%,#0b4f6c 100%);
+    color:#fff;border-radius:16px;padding:42px 44px;margin-bottom:40px;position:relative;overflow:hidden;
+  }
+  .cover::after{
+    content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;
+    border-radius:50%;background:radial-gradient(circle,rgba(13,148,136,.34),transparent 68%);
+  }
+  .cover .eyebrow{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:#7fc4d8;font-weight:700;margin-bottom:13px}
+  .cover h1{color:#fff;font-size:41px;margin-bottom:14px}
+  .cover .sub{color:#c2d6ea;font-size:17px;max-width:66ch;line-height:1.6}
+  .cover .meta{display:flex;flex-wrap:wrap;gap:20px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.17);font-size:12.6px;color:#9db8d4}
+  .cover .meta b{color:#fff;display:block;font-size:13.4px;margin-top:1px}
+
+  @media (max-width:1080px){
+    .shell{grid-template-columns:1fr}
+    nav.toc{position:static;height:auto;border-right:0}
+    nav.toc ol{display:none}
+    main{padding:32px 22px 90px}
+    .cover{padding:30px 26px}
+    .cover h1{font-size:31px}
+    .layer{grid-template-columns:1fr}
+  }
+  @media print{
+    body{background:#fff}
+    nav.toc{display:none}
+    .shell{display:block;max-width:none}
+    main{padding:0;max-width:none}
+    section{page-break-inside:avoid}
+    .folder,table,.card,.callout{page-break-inside:avoid}
+    h2{page-break-after:avoid}
+  }
+/* ---- prototype gallery (mockup links) ---- */
+  .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:12px;margin:18px 0 22px}
+  .shot2{
+    display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;text-decoration:none;color:inherit;transition:.15s;
+  }
+  .shot2:hover{border-color:#b9cbe0;box-shadow:0 6px 18px rgba(16,41,79,.10);transform:translateY(-2px);text-decoration:none}
+  .shot2 b{display:block;font-size:14.5px;color:var(--navy);margin-bottom:4px;letter-spacing:-.005em}
+  .shot2 span{font-size:12.9px;color:var(--muted);line-height:1.55;display:block}
+  .shot2 .n{font-family:var(--mono);font-size:10.5px;color:#94a3b8;display:block;margin-bottom:6px;letter-spacing:.06em}
+</style>
+</head>
+
+<body>
+<div class="shell">
+
+<nav class="toc">
+  <div class="brand">
+    <div class="mark">SG</div>
+    <div>
+      <b>Seattle GiveCamp</b>
+      <span>Systems Review</span>
+    </div>
+  </div>
+  <div class="ver">rev 5 · 2026-12-07</div>
+
+  <div class="grp">Assessment</div>
+  <ol>
+    <li><a href="#tldr">The short version</a></li>
+    <li><a href="#what-it-is">What this system is</a></li>
+    <li><a href="#inventory">Folder-by-folder</a></li>
+    <li><a href="#reality">Reality check</a></li>
+    <li><a href="#root-causes">How it got this way</a></li>
+  </ol>
+
+  <div class="grp">Design</div>
+  <ol>
+    <li><a href="#target">Target architecture</a></li>
+    <li><a href="#stackshak">Shared AI platform</a></li>
+    <li><a href="#console">The console</a></li>
+    <li><a href="#prototype">The design prototype</a></li>
+    <li><a href="#data">Data model</a></li>
+  </ol>
+
+  <div class="grp">Execution</div>
+  <ol>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#risks">Risks</a></li>
+    <li><a href="#questions">Questions</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<div class="cover">
+  <div class="eyebrow">Architecture review · rev 5 · no code changed</div>
+  <h1>Seattle GiveCamp —<br>the back office</h1>
+  <p class="sub">
+    A read of 21 folders, 4 databases and roughly 90 scripts, grouped by what they actually do — then a design
+    for one local operations console that runs the relationships: volunteers, sponsors, venues, nonprofits and
+    donors. The public site stays on WordPress where it belongs.
+  </p>
+  <div class="meta">
+    <div><b>21</b> folders reviewed</div>
+    <div><b>~90</b> entrypoints</div>
+    <div><b>9</b> Mongo collections</div>
+    <div><b>7,342</b> orgs · <b>3,918</b> sends</div>
+    <div><b>123</b> tests</div>
+    <div><b>4</b> of 8 subsystems unhealthy</div>
+    <div><b>28</b> design screens</div>
+  </div>
+</div>
+
+<div class="callout info">
+  <p><b>Scope, settled.</b> There is no public website in this project. WordPress owns the public face and
+  someone else runs it; GiveButter takes the money; <b>this is the back office</b> — one console on your machine,
+  no authentication, used by you and a few other GiveCamp admins. Sections 8–9 describe it, and
+  <b>nine clickable mockups</b> ship alongside this document.</p>
+</div>
+
+<!-- ============================================================ -->
+<section id="tldr">
+<h2><span class="n">01</span>The short version</h2>
+
+<p class="lede">
+  You don't need a rewrite. You need to finish three things that are already half-built — the pipeline model,
+  the facts file, and the send state machine — and delete about 60% of the tree. The console then falls out of
+  those three.
+</p>
+
+<div class="callout danger">
+  <p><b>Do this first, today.</b> <code>Notes.md</code> is tracked in git and contains a plaintext password
+  (<code>Givecamp@26</code>) for <code>Michael@SeattleGiveCamp.org</code>. The GitHub repo is <b>public</b>.
+  Rotate that credential before anything else here matters. Same pattern on StackShak:
+  <code>Skills/google-calendar/client_secret.json</code> and <code>token.json</code> sit on disk untracked, in a
+  public repo — one <code>git add -A</code> from leaking OAuth tokens.</p>
+</div>
+
+<div class="grid g3" style="margin:22px 0 26px">
+  <div class="kpi good"><div class="v">3,918</div><div class="l">sends recorded in the outreach ledger</div></div>
+  <div class="kpi good"><div class="v">7,342</div><div class="l">organizations in MongoDB</div></div>
+  <div class="kpi bad"><div class="v">68</div><div class="l">venue calls behind, of 69</div></div>
+</div>
+
+<h3>The five things that matter</h3>
+
+<ol class="clean">
+  <li><b>The data platform is real and it works.</b> <code>sgc/</code> plus MongoDB replaced seven spreadsheets
+  and 13,026 rows. It has 30 indexes, a unique-index claim lock for sends, and 123 tests. This is the most
+  valuable asset in the repo and the correct foundation for a console. Keep it.</li>
+
+  <li><b>Everything AI is broken, silently.</b> Five separate LLM clients, three different model names, all
+  pointed at <code>localhost:8080</code> — which is owned by StackShak's <i>vision</i> container, requires an API
+  key, and returns <code>401</code> to every caller. The GGUF <code>llm.sh</code> wants lives on a drive that no
+  longer exists. Nothing crashes loudly; everything degrades to a fallback. That is why the email monitor
+  "never worked".</li>
+
+  <li><b>Facts are copied, not referenced.</b> The event date and venue are hardcoded into 19 of 26 live channel
+  copies, 10 email templates, a YAML profile, six knowledge-base files, a deck and a flyer. Those 19 copies still
+  advertise <b>Microsoft Building 122</b> — lost in September — and <b>October 16, 2026</b>, seven weeks past.</li>
+
+  <li><b>The pipeline model already exists and is half-empty.</b> <code>sgc/enums.py</code> defines per-kind
+  <code>PIPELINE_STAGES</code> and there is a <code>(kind, pipeline.stage)</code> index. But three of six kinds
+  have empty tuples, the stages are outreach-shaped rather than lifecycle-shaped, and there is no
+  <code>donor</code> role. Finishing that enum is hours, not weeks — and it is what turns five modules into one
+  screen.</li>
+
+  <li><b>There is no service layer, which is why there is no console today.</b> Business logic lives
+  <i>inside</i> command-line scripts. <code>send_org_emails.py</code> knows SMTP, Mongo, filtering and HTML at
+  once. You cannot call that from a web request. Extracting that seam <i>is</i> the work.</li>
+</ol>
+
+<div class="callout idea">
+  <p><b>The architecture in one sentence.</b> One domain kernel over MongoDB; thin API and worker processes on
+  top of it; one local console where every relationship is a pipeline with a stage and a next action; and every
+  AI, browser, search and notification capability moved out of this repo into StackShak, reached through one
+  adapter.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="what-it-is">
+<h2><span class="n">02</span>What this system is</h2>
+
+<p class="lede">
+  It is not a website and it is not one application. It is a back-office system serving five programs that share
+  a contact list, a message and a send ledger.
+</p>
+
+<h3>Three systems, one event</h3>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>System</th><th>Owns</th><th>Owner</th><th>This project's relationship</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>WordPress</b></td>
+        <td>The public site — who we are, the event page, blog, press, the call to action.</td>
+        <td>Someone else on the team</td>
+        <td><b>Supplies it with truth.</b> One static <code>facts.json</code> so the date and venue never drift
+        between the site and your emails.</td>
+      </tr>
+      <tr>
+        <td><b>GiveButter</b></td>
+        <td>Taking money — donations, sponsorships, registrations. The till.</td>
+        <td>You</td>
+        <td><b>Imports from it.</b> Donations, donors and signups arrive by API or export and are reconciled in
+        the console.</td>
+      </tr>
+      <tr>
+        <td><b>This project</b></td>
+        <td>The back office — campaigns, inbox, volunteers, nonprofits, sponsors, donors, venues, reporting.</td>
+        <td>You</td>
+        <td><b>System of record</b> for everything except payment capture and public content.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <p><b>The reframe that keeps the scope sane.</b> WordPress is the shop window, GiveButter is the till, and this
+  is the office behind the counter. That means no public routes, no SEO, no marketing pages, no login screen, and
+  no volunteer accounts. Every screen is local; the only things leaving the machine are emails, social posts,
+  and one small JSON file.</p>
+</div>
+
+<h3>Five programs, five pipelines</h3>
+
+<p>
+  Name the jobs before judging the structure. Every one of them reduces to the same primitive: <b>a person or
+  organization, at a stage, with a next action and a history.</b>
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Program</th><th>Stages</th><th>What "stuck" looks like</th><th>Exists today?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Volunteers</b></td>
+        <td>invited → registered → assigned → attended → alumni</td>
+        <td>Registered but never assigned to a team</td>
+        <td><span class="chip c-broken">no</span></td>
+      </tr>
+      <tr>
+        <td><b>Sponsors</b></td>
+        <td>research → contacted → replied → committed → fulfilled → renewed</td>
+        <td>Committed, but the logo never arrived</td>
+        <td><span class="chip c-partial">half</span></td>
+      </tr>
+      <tr>
+        <td><b>Venues</b></td>
+        <td>new → contacted → visit scheduled → confirmed</td>
+        <td>Called once, never called back, still on the list</td>
+        <td><span class="chip c-ok">good</span></td>
+      </tr>
+      <tr>
+        <td><b>Nonprofits</b></td>
+        <td>applied → reviewing → accepted → scoped → matched → delivered</td>
+        <td>Accepted the application, never defined the build</td>
+        <td><span class="chip c-broken">no</span></td>
+      </tr>
+      <tr>
+        <td><b>Donors</b></td>
+        <td>first gift → acknowledged → thanked → repeat / lapsed</td>
+        <td>Gave once, never thanked by name, now lapsed</td>
+        <td><span class="chip c-broken">no</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>The shared spine</h3>
+<p>
+  Underneath, all five are the same four records: <b>an organization, a person, a message, and a record that the
+  message was sent</b>. That is exactly what the <code>sgc</code> schema models — <code>organizations</code>,
+  <code>people</code>, <code>campaigns</code>, <code>channels</code>, <code>outreach</code>,
+  <code>suppressions</code>. Everything else in the repo is a <i>delivery mechanism</i> for that spine: SMTP,
+  IMAP, Meetup, Reddit, a browser filling a form, a telephone.
+</p>
+
+<div class="tree">
+<span class="d">SeattleGiveCamp/</span>
+├── <span class="n">sgc/</span>              <span class="x">Mongo kernel — schema, repos, CLI          [GOOD, KEEP]</span>
+├── <span class="n">tools/</span>            <span class="x">Sheets→Mongo ETL, archive, mirror export    [GOOD, RETIRE]</span>
+├── <span class="n">tests/</span>            <span class="x">123 tests, 80 run offline                   [GOOD, KEEP]</span>
+├── <span class="n">GMailer/</span>          <span class="x">campaign SMTP sender + 10 templates          [WORKS]</span>
+├── <span class="n">email_monitor/</span>    <span class="x">IMAP → LLM → reply/escalate (LangGraph)      [BROKEN]</span>
+├── <span class="n">Venues/</span>           <span class="x">venue contact discovery + call list          [WORKS]</span>
+├── <span class="n">Consulting/</span>       <span class="x">Clutch scrape → email resolve → registry     [PARTIAL]</span>
+├── <span class="n">volunteer_campaign/</span> <span class="x">Meetup/Reddit autopilot, copy, reports      [WORKS]</span>
+├── <span class="n">FormFillerouter/</span>  <span class="x">Playwright AI form filler                    [NEVER RUN]</span>
+├── <span class="n">Fundraising/</span>      <span class="x">kb docs, spider, MS-Graph demo, grants       [MIXED/DEAD]</span>
+├── <span class="n">telegram-mcp/</span>     <span class="x">send-only Telegram MCP server                [WORKS]</span>
+├── <span class="n">linkedin/</span>         <span class="x">Selenium contact scraper                     [ABANDONED]</span>
+├── <span class="n">llm-server/</span>       <span class="x">subprocess launcher for llama.cpp            [BROKEN]</span>
+├── <span class="n">models</span> → <span class="x">symlink to a drive that no longer exists      [DANGLING]</span>
+├── <span class="n">docs/</span>             <span class="x">PRD index (24 dead links) + this review</span>
+├── <span class="n">redesign/</span>         <span class="x">nine mockup screens for the console          [NEW]</span>
+├── <span class="n">migration/ · archive/</span> <span class="x">18 MB of snapshots · 24 CSVs, 13,026 rows  [DONE]</span>
+└── <span class="x">debug.html, image.png, Notes.md (has a password), SECRET.md, Daily.md</span>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="inventory">
+<h2><span class="n">03</span>Folder-by-folder</h2>
+
+<p class="lede">
+  What each folder does, how you run it, and whether it works — decided by evidence, not by its own README.
+</p>
+
+<div class="pill-row">
+  <span class="pill"><b>Legend</b></span>
+  <span class="chip c-ok">working</span>
+  <span class="chip c-partial">partial</span>
+  <span class="chip c-broken">broken</span>
+  <span class="chip c-never">never run</span>
+  <span class="chip c-dead">abandoned</span>
+</div>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Folder</th><th>What it does</th><th>How you run it</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>sgc/</code></td>
+        <td>The domain kernel: 9 collections, 30 indexes, validators, normalisation, repositories, admin CLI</td>
+        <td><code>python -m sgc.cli &lt;cmd&gt;</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>tools/</code></td>
+        <td>Sheets→Mongo ETL with provenance and verification, plus the read-only mirror exporter</td>
+        <td><code>python tools/migrate_sheets.py verify</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>tests/</code></td>
+        <td>123 tests; 80 pure/offline, the rest against a live <code>sgc_test</code> database</td>
+        <td><code>pytest</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>GMailer/</code></td>
+        <td>Campaign emailer: resolves an audience, filters contacted/suppressed, renders HTML, sends at a 600&nbsp;s floor, writes the ledger</td>
+        <td><code>python send_org_emails.py venue --dry-run</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>Venues/</code></td>
+        <td>Six-step venue pipeline: export → resolve URLs → scrape contacts → normalise → call list → push</td>
+        <td><code>python Venues/venue_contacts.py all --llm</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>volunteer_campaign/</code></td>
+        <td>Meetup/Reddit autopilot over a Mongo queue, 12-hour rate limit, Telegram alert on logout</td>
+        <td><code>python3 send_next.py</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>telegram-mcp/</code></td>
+        <td>A one-tool MCP server that sends a Telegram message</td>
+        <td>stdio, from <code>.vscode/mcp.json</code></td>
+        <td><span class="chip c-ok">working</span></td>
+      </tr>
+      <tr>
+        <td><code>email_monitor/</code></td>
+        <td>Gmail IMAP → LLM classify → KB answer → reply or escalate to Telegram, on LangGraph</td>
+        <td><code>python -m email_monitor.main</code></td>
+        <td><span class="chip c-broken">broken</span></td>
+      </tr>
+      <tr>
+        <td><code>llm-server/</code></td>
+        <td>Spawns llama.cpp on demand and waits 60 s for it</td>
+        <td><code>bash llm.sh</code></td>
+        <td><span class="chip c-broken">broken</span></td>
+      </tr>
+      <tr>
+        <td><code>Consulting/</code></td>
+        <td>Clutch scrape → dedupe → push → MX-guess emails → verify against published pages</td>
+        <td><code>python clutch.py</code>, then three more</td>
+        <td><span class="chip c-partial">partial</span></td>
+      </tr>
+      <tr>
+        <td><code>FormFillerouter/</code></td>
+        <td>Playwright + LLM agent that finds a sponsorship form, fills it, submits it, logs the attempt</td>
+        <td><code>python main.py --dry-run</code></td>
+        <td><span class="chip c-never">never run</span></td>
+      </tr>
+      <tr>
+        <td><code>Fundraising/</code></td>
+        <td>Grant collateral and a six-file knowledge base (good) plus a dead spider and a dead MS-Graph demo</td>
+        <td>—</td>
+        <td><span class="chip c-dead">mixed</span></td>
+      </tr>
+      <tr>
+        <td><code>linkedin/</code></td>
+        <td>Selenium scraper for contacts, plus a DM bot</td>
+        <td><code>python linkedin_chat.py</code></td>
+        <td><span class="chip c-dead">abandoned</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Four folders worth explaining</h3>
+
+<div class="folder">
+  <div class="head">
+    <span class="path">email_monitor/</span>
+    <span class="role">The experiment that got abandoned</span>
+    <span class="chip c-broken">broken</span>
+  </div>
+  <div class="body">
+    <p style="font-size:14.4px">
+      It <i>did</i> run: SQLite holds <b>574 threads and 534 response rows</b> of real conversations. It cannot
+      run today, and it fails quietly rather than loudly.
+    </p>
+    <details class="ev" open>
+      <summary>Five independent failures</summary>
+      <ul>
+        <li><b>The knowledge base is empty.</b> <code>config.py</code> points <code>kb_dir</code> at
+        <code>email_monitor/kb/</code>, which does not exist. The real documents are in
+        <code>Fundraising/kb/</code>. Milvus's manifest lists <code>"data_files": []</code> — zero vectors.</li>
+        <li><b>The LLM returns 401.</b> <code>LLM_BASE_URL</code> is StackShak's vision container, which expects
+        <code>Bearer $VISION_API_KEY</code>; the classifier sends <code>api_key="not-needed"</code>. The error is
+        caught and becomes <code>intent="unclear", confidence=0</code>, so <b>every email escalates</b>.</li>
+        <li><b>The volunteer roster is missing.</b> <code>volunteer_csv</code> points at a file that does not
+        exist, so every dropout request gets "not found".</li>
+        <li><b>The docs describe code that isn't there.</b> <code>ARCHITECTURE.md</code> claims LangGraph
+        <code>interrupt()</code> and a <code>SqliteSaver</code>; the source says <code>"no interrupt"</code> and
+        uses <code>InMemorySaver</code>. Escalation is fire-and-forget and state dies on restart.</li>
+        <li><b>Two modules are dead weight.</b> <code>scheduler.py</code> has no importer and no
+        <code>__main__</code>; <code>router.py</code> survives only because <code>telegram_bot.py</code> imports
+        one formatting helper from it.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div class="folder">
+  <div class="head">
+    <span class="path">llm-server/ &nbsp;+&nbsp; models →</span>
+    <span class="role">The root cause of every AI feature failing</span>
+    <span class="chip c-broken">broken</span>
+  </div>
+  <div class="body">
+    <details class="ev" open>
+      <summary>Four independent reasons it cannot work</summary>
+      <ul>
+        <li><b>The model file is gone.</b> <code>models</code> is a symlink into
+        <code>/media/microshak/Data2</code>, which does not exist. <code>readlink -f</code> fails.</li>
+        <li><b>The port is taken.</b> <code>0.0.0.0:8080</code> is the <code>qwen3-vl-32b</code> vision container,
+        which requires an API key. <code>curl :8080/v1/models</code> returns <code>Invalid API Key</code>.</li>
+        <li><b>Every caller sends the wrong key</b> — all five pass <code>api_key="not-needed"</code>.</li>
+        <li><b>The GPU is full.</b> 10.5 GB of 12 GB is held by the vision model; a 30B GGUF cannot load beside it.</li>
+      </ul>
+    </details>
+    <div class="callout warn" style="margin:14px 0 0">
+      <p><b>And the model identity disagrees across three files:</b> <code>llm.sh</code> says
+      <code>qwen3-coder-30b</code>; <code>email_monitor/config.py</code> says <code>qwen3.5-35b-a3b</code>;
+      <code>email_monitor/.env</code> says <code>Phi-4-14B-Q4_K_M</code>. Nothing answers "which model does this
+      org run?"</p>
+    </div>
+  </div>
+</div>
+
+<div class="folder">
+  <div class="head">
+    <span class="path">GMailer/</span>
+    <span class="role">The only thing with a real track record</span>
+    <span class="chip c-ok">working</span>
+  </div>
+  <div class="body">
+    <p style="font-size:14.4px;margin-bottom:10px">
+      <b>3,918 sends across 28 recorded runs.</b> It resolves recipients from Mongo, applies suppressions and
+      stop-words, claims each send with a unique <code>event_key</code>, sends, then confirms.
+    </p>
+    <details class="ev">
+      <summary>What is wrong with it</summary>
+      <ul>
+        <li>Campaigns are chosen by <b>which <code>.env</code> file you source</b> — twelve of them. The
+        <code>campaigns</code> collection already holds all 11 campaigns.</li>
+        <li><code>readme.md</code> says <code>pip install -r requirements.txt</code>; <b>there is no
+        requirements.txt</b>.</li>
+        <li>Bounce handling lives in <code>clean_bounces.py</code>, a second IMAP implementation independent of
+        the email monitor's — and <code>suppressions</code> is empty.</li>
+        <li>All ten templates hardcode the lost venue.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div class="folder">
+  <div class="head">
+    <span class="path">Venues/</span>
+    <span class="role">The most time-critical program in the repo</span>
+    <span class="chip c-ok">working</span>
+  </div>
+  <div class="body">
+    <p style="font-size:14.4px;margin-bottom:10px">
+      <b>80 venues, 69 with verified phone numbers, 19 with email</b>, and a generated call list of 69 entries.
+      The pipeline is SearXNG URL resolution (with Bing/Brave/Mojeek/Nominatim fallbacks), robots-aware scraping
+      of facilities pages before contact pages, then a phone-prioritised call sheet.
+    </p>
+    <details class="ev">
+      <summary>Two gaps</summary>
+      <ul>
+        <li><b>Only 1 of 80 venues has been contacted.</b> The list has been ready since 5 December. The
+        bottleneck is dialling, not data.</li>
+        <li>The SearXNG <code>docker-compose.yml</code> was deleted from this repo, so the README's start command
+        now fails. It works only because a SearXNG happens to run on <code>:8888</code> from StackShak.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<h3>Repository hygiene</h3>
+<div class="tw">
+  <table>
+    <thead><tr><th>Item</th><th>Reality</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><code>Notes.md</code></td><td>Tracked. Contains an email address and its plaintext password.</td><td><span class="chip c-broken">leak</span></td></tr>
+      <tr><td><code>debug.html</code></td><td>Tracked, 1.9 MB — a saved browser page.</td><td><span class="chip c-dead">delete</span></td></tr>
+      <tr><td><code>image.png</code></td><td>Tracked, 630 KB, unreferenced.</td><td><span class="chip c-dead">delete</span></td></tr>
+      <tr><td><code>linkedin/search_debug.html</code></td><td>Tracked, 1.2 MB debug dump.</td><td><span class="chip c-dead">delete</span></td></tr>
+      <tr><td><code>sponsorship-spider/raw/*.html</code></td><td>Tracked, 3.4 MB saved GeekWire page.</td><td><span class="chip c-dead">delete</span></td></tr>
+      <tr><td><code>volunteer_campaign/.profiles/</code></td><td>A full Chromium profile inside the working tree.</td><td><span class="chip c-partial">move to cache</span></td></tr>
+      <tr><td>15 <code>.env</code> files</td><td>Twelve are GMailer campaign profiles, not secrets.</td><td><span class="chip c-partial">replace with data</span></td></tr>
+      <tr><td><code>migration/</code>, <code>archive/</code></td><td>18 MB of snapshots and 13,026 CSV rows for a migration that finished.</td><td><span class="chip c-partial">cold storage</span></td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="reality">
+<h2><span class="n">04</span>Reality check</h2>
+
+<p class="lede">One row per subsystem, with the artefact that decided the verdict.</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Subsystem</th><th>Verdict</th><th>Evidence</th><th>Keep?</th></tr></thead>
+    <tbody>
+      <tr><td><code>sgc/</code> kernel</td><td><span class="chip c-ok">working</span></td><td>9 collections live, 30 indexes, <code>event_key</code> claim lock, 80 offline tests green</td><td><b>Foundation</b></td></tr>
+      <tr><td><code>tools/</code> ETL</td><td><span class="chip c-ok">working</span></td><td><code>verify</code> PASS on 20 tabs; double load byte-identical</td><td>Keep, then retire</td></tr>
+      <tr><td><code>GMailer/</code></td><td><span class="chip c-ok">working</span></td><td>3,918 ledger rows, 28 runs</td><td>Keep logic, restructure</td></tr>
+      <tr><td><code>Venues/</code></td><td><span class="chip c-ok">working</span></td><td>80 venues, 69 phones, generated call list</td><td><b>Most urgent</b></td></tr>
+      <tr><td><code>volunteer_campaign/</code></td><td><span class="chip c-ok">working</span></td><td><code>SENT</code>/<code>POSTED</code> log lines match Mongo</td><td>Keep logic</td></tr>
+      <tr><td><code>telegram-mcp/</code></td><td><span class="chip c-ok">working</span></td><td>Imports clean, tool registered</td><td><b>Move to StackShak</b></td></tr>
+      <tr><td><code>email_monitor/</code></td><td><span class="chip c-broken">broken</span></td><td>574 threads of history; 0 KB vectors, missing CSV, LLM 401 → 100% escalation</td><td>Harvest, rewrite</td></tr>
+      <tr><td><code>llm-server/</code></td><td><span class="chip c-broken">broken</span></td><td>Model path on a missing drive; port owned by a keyed vision server</td><td><b>Delete → StackShak</b></td></tr>
+      <tr><td><code>Consulting/</code></td><td><span class="chip c-partial">partial</span></td><td>107 firms with emails in Mongo, 0 in the CSV, 0 sends</td><td>Keep discovery</td></tr>
+      <tr><td><code>FormFillerouter/</code></td><td><span class="chip c-never">never run</span></td><td>13 pending forms, 0 attempts, empty <code>targets.yaml</code></td><td>Optional</td></tr>
+      <tr><td><code>sponsorship-spider/</code></td><td><span class="chip c-dead">dormant</span></td><td>No output CSVs; superseded</td><td>Delete</td></tr>
+      <tr><td><code>Fundraising/mail_service</code></td><td><span class="chip c-dead">abandoned</span></td><td>No Graph credentials; demo <code>__main__</code>; duplicate file</td><td>Delete</td></tr>
+      <tr><td><code>Fundraising/kb/</code></td><td><span class="chip c-dead">orphaned</span></td><td>8.4 KB of good content, nothing reads it</td><td><b>Promote to facts</b></td></tr>
+      <tr><td><code>linkedin/</code></td><td><span class="chip c-dead">abandoned</span></td><td><code>selenium</code> missing; script continues after auth failure</td><td>Delete</td></tr>
+      <tr><td><code>docs/prds/</code></td><td><span class="chip c-broken">broken index</span></td><td>24 of 31 linked files deleted in <code>75ef736</code></td><td>Rebuild index</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout danger">
+  <p><b>One silent failure deserves its own line: <code>suppressions</code> has 0 rows after 3,918 sends.</b>
+  No bounce or unsubscribe has ever been recorded. Either the bounce scan never ran or it failed quietly. That
+  is a deliverability and reputation risk, and it means the "no one gets contacted twice" promise is currently
+  unverifiable.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="root-causes">
+<h2><span class="n">05</span>How it got this way</h2>
+
+<p class="lede">
+  Not a criticism — this is the normal shape of a system built by one person against a deadline, where every new
+  channel became a new script. Naming the causes tells you what the redesign has to fix.
+</p>
+
+<div class="grid g2">
+  <div class="card">
+    <h4 style="margin-top:0">R1 · Facts are copied, not referenced</h4>
+    <p style="margin-bottom:0;font-size:14.4px">The date, venue, EIN and tiers live in a YAML profile, six markdown
+    files, ten templates, 26 Mongo channel copies, a deck and a flyer. Every copy drifts. <b>Result: 19 of 26 live
+    copies advertise a venue you lost and a date seven weeks past.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R2 · The AI dependency is a side effect</h4>
+    <p style="margin-bottom:0;font-size:14.4px">Five clients each try to start a model, over one port, with three
+    names, and an API key none of them send. When it breaks, every caller falls back silently. <b>Result: three
+    features degrade to no-ops and nobody notices.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R3 · No service layer</h4>
+    <p style="margin-bottom:0;font-size:14.4px">Logic lives inside CLIs. <code>send_org_emails.py</code> speaks
+    SMTP, Mongo, filtering and HTML at once. <b>Result: you cannot build a console on this without rewriting it,
+    because there is nothing to call.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R4 · Campaign config is environment variables</h4>
+    <p style="margin-bottom:0;font-size:14.4px">Adding a campaign means editing a shell script and a
+    <code>.env</code>. Meanwhile <code>campaigns</code> exists in Mongo with 11 rows. <b>Result: 12 profiles no
+    one can list, compare or version.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R5 · Dead code is never removed</h4>
+    <p style="margin-bottom:0;font-size:14.4px"><code>scheduler.py</code>, <code>router.py</code>,
+    <code>mail_service/</code>, <code>linkedin/</code>, <code>sponsorship-spider/</code>, <code>debug.html</code>.
+    <b>Result: every reader — human or model — spends time deciding what is live, and sometimes guesses
+    wrong.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R6 · Status lives in prose, and the prose drifts</h4>
+    <p style="margin-bottom:0;font-size:14.4px">"GeekWire submitted ✅" when a CAPTCHA stopped it. "EIN is a
+    placeholder" when it is real. "Run <code>docker compose</code> in <code>Venues/searxng</code>" when that file
+    was deleted. <b>Result: the documentation actively misleads.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R7 · Duplication by convenience</h4>
+    <p style="margin-bottom:0;font-size:14.4px">3 SMTP senders, 3 bounce parsers, 4 scrapers, 5 LLM clients, 3
+    copies of an <code>EMAIL_RE</code>, 2 implementations of one merge helper. <b>Result: a bug fixed in one place
+    stays broken in two others.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">R8 · It runs on a laptop</h4>
+    <p style="margin-bottom:0;font-size:14.4px">Everything is <code>python script.py</code>, with a persistent
+    Chrome on CDP 9222 and browser profiles inside the repo. Nothing survives a reboot, nothing is scheduled.
+    <b>Result: the instinct to make it a service is correct.</b></p>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="target">
+<h2><span class="n">06</span>Target architecture</h2>
+
+<p class="lede">
+  One kernel. Thin edges. One local console, built on a single pipeline model. Every AI, browser, search and
+  notification capability lives outside this repo, behind one adapter.
+</p>
+
+<h3>6.1 · Principles</h3>
+<ol class="clean">
+  <li><b>MongoDB stays the hub.</b> It works, it has the data, the schema is sound and the claim lock is the right
+  concurrency model.</li>
+  <li><b>Logic moves down, interfaces move up.</b> Business rules belong in a services layer that knows nothing
+  about SMTP, HTTP or a terminal. The CLI, the API and the workers become three thin shells over the same calls.</li>
+  <li><b>Facts live in exactly one file.</b> Templates and copy render <i>from</i> facts, so a venue change happens
+  once.</li>
+  <li><b>Nothing AI runs in this repo.</b> No model weights, no subprocess launchers, no per-feature client code.
+  One adapter, one base URL, one key.</li>
+  <li><b>Human approval is state, not a flag.</b> <code>--dry-run</code> becomes a row in an outbox that you move
+  to <code>approved</code>.</li>
+  <li><b>If it isn't running as a service, it isn't done.</b> systemd units with health checks and run history,
+  not a terminal window.</li>
+</ol>
+
+<h3>6.2 · The layers</h3>
+
+<div class="layers">
+  <div class="layer">
+    <div class="tag" style="background:#0d2038">Interfaces<small>thin shells</small></div>
+    <div class="box">
+      <span class="node">Console (local)</span>
+      <span class="node">HTTP API</span>
+      <span class="node">CLI (kept)</span>
+      <span class="node">Workers</span>
+      <span class="node">facts.json → WordPress</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#12325e">Application<small>use-cases</small></div>
+    <div class="box">
+      <span class="node new">send_campaign</span>
+      <span class="node new">process_inbound</span>
+      <span class="node new">import_givebutter</span>
+      <span class="node new">discover_contacts</span>
+      <span class="node new">generate_copy</span>
+      <span class="node new">render_letter</span>
+      <span class="node new">report_attribution</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#155e75">Domain<small>rules &amp; facts</small></div>
+    <div class="box">
+      <span class="node new">facts.yaml</span>
+      <span class="node new">pipeline stages</span>
+      <span class="node new">send state machine</span>
+      <span class="node new">templates</span>
+      <span class="node new">suppression policy</span>
+      <span class="node new">attribution</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#0f766e">Data<small>persistence</small></div>
+    <div class="box">
+      <span class="node">sgc kernel</span>
+      <span class="node">MongoDB</span>
+      <span class="node">object store (assets)</span>
+      <span class="node gone">SQLite thread store</span>
+      <span class="node gone">Milvus Lite</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#6d28d9">Adapters<small>outside world</small></div>
+    <div class="box">
+      <span class="node">smtp / imap</span>
+      <span class="node hot">llm → StackShak</span>
+      <span class="node hot">notify → StackShak</span>
+      <span class="node hot">browser → StackShak</span>
+      <span class="node hot">search → StackShak</span>
+      <span class="node">givebutter</span>
+      <span class="node">wordpress</span>
+    </div>
+  </div>
+</div>
+
+<h3>6.3 · Repository layout</h3>
+
+<div class="tree">
+<span class="d">seattlegivecamp/</span>
+├── <span class="d">packages/</span>
+│   ├── <span class="n">kernel/</span>        <span class="x">← sgc/ today. Schema, repos, normalise, config.</span>
+│   ├── <span class="n">services/</span>      <span class="x">← NEW. Use-cases. The only place business rules live.</span>
+│   ├── <span class="n">adapters/</span>      <span class="x">← NEW. smtp, imap, llm, browser, givebutter, wordpress</span>
+│   └── <span class="n">facts/</span>         <span class="x">← NEW. facts.yaml + Jinja templates that render from it</span>
+├── <span class="d">apps/</span>
+│   ├── <span class="n">api/</span>           <span class="x">← NEW. FastAPI. Routes + jobs. No auth; loopback bind.</span>
+│   ├── <span class="n">console/</span>       <span class="x">← NEW. The authenticated-free local operations console.</span>
+│   ├── <span class="n">workers/</span>       <span class="x">← NEW. inbound, outbound, ingest, discovery</span>
+│   └── <span class="n">cli/</span>           <span class="x">← sgc/cli.py today, rewritten as a thin shell</span>
+├── <span class="d">ops/</span>
+│   ├── systemd/          <span class="x">unit + timer files, install.sh</span>
+│   └── README.md         <span class="x">THE truth table: what runs, where, on what port</span>
+├── <span class="d">docs/</span>
+│   ├── architecture/     <span class="x">this document</span>
+│   └── prds/             <span class="x">rebuilt index, only real files</span>
+├── <span class="m">redesign/</span>       <span class="x">← the nine mockups, kept as design reference</span>
+├── <span class="m">facts.yaml</span>      <span class="x">← the single source of org truth</span>
+└── <span class="m">.env</span>            <span class="x">← secrets only. Campaigns move to Mongo.</span>
+</div>
+
+<div class="callout info">
+  <p><b>Why a monorepo, not four repos?</b> One person maintains this under deadline pressure. Four repos means
+  four CI setups, four version pins and four places to forget. One repo with hard folder boundaries and a CI check
+  that forbids <code>apps/*</code> from importing each other gives the same discipline for a fraction of the
+  overhead. Split later if you ever hire a team.</p>
+</div>
+
+<h3>6.4 · The send state machine</h3>
+
+<p>
+  Nearly every operational problem here collapses into one missing abstraction: <b>a message has no lifecycle.</b>
+  Today "has this been sent?" is answered by which <code>.env</code> you sourced, a row in <code>outreach</code>,
+  a checkbox in a markdown file, and your memory.
+</p>
+<p>
+  You already have the hard part — <code>outreach.event_key</code> is a unique index, so claiming a send is
+  atomic. Promote that into an explicit state machine on a <code>messages</code> collection:
+</p>
+
+<div class="flow">
+  <span class="st">draft</span><span class="ar">→</span>
+  <span class="st pend">needs_review</span><span class="ar">→</span>
+  <span class="st good">approved</span><span class="ar">→</span>
+  <span class="st">queued</span><span class="ar">→</span>
+  <span class="st">sending</span><span class="ar">→</span>
+  <span class="st good">sent</span>
+</div>
+<div class="flow">
+  <span class="st bad">rejected</span>&nbsp;·&nbsp;
+  <span class="st bad">failed → retry | dead</span>&nbsp;·&nbsp;
+  <span class="st">replied</span><span class="ar">→</span>
+  <span class="st">bounced</span><span class="ar">→</span>
+  <span class="st bad">suppressed</span>
+</div>
+
+<ul class="clean">
+  <li><b>The Outbox</b> is "all messages in <code>needs_review</code>". That is the human gate, made real and
+  countable.</li>
+  <li><b>The dashboard</b> is a count over states. "Did we send it?" becomes a query.</li>
+  <li><b>Suppressions</b> stop being separate policy — a bounce transitions the message and writes the
+  suppression in the same operation.</li>
+  <li><b>Retries</b> are safe because the claim is idempotent.</li>
+  <li><b>Attribution</b> joins sent messages to imported signups.</li>
+</ul>
+
+<h3>6.5 · Facts as code</h3>
+
+<p>
+  Promote <code>FormFillerouter/givecamp_profile.yaml</code> — already the best facts file you have — into a single
+  <code>facts.yaml</code> at the repo root, and render every template, letter, deck and channel copy from it.
+</p>
+
+<pre><span class="c"># facts.yaml — the ONLY place these values exist</span>
+<span class="k">event</span>:
+  <span class="k">year</span>: 2027
+  <span class="k">dates</span>: { start: 2027-10-15, end: 2027-10-17 }   <span class="c"># ← decide this</span>
+  <span class="k">venue</span>: null                                     <span class="c"># ← null until confirmed</span>
+  <span class="k">venue_status</span>: searching
+<span class="k">org</span>:
+  <span class="k">name</span>: Seattle GiveCamp
+  <span class="k">ein</span>: <span class="s">"47-2723225"</span>
+  <span class="k">status501c3</span>: true
+<span class="k">links</span>:
+  <span class="k">signup</span>: https://givebutter.com/WlAKAi
+  <span class="k">utm_campaign</span>: volunteer2027
+<span class="k">sponsorship</span>:
+  <span class="k">tiers</span>: [{name: Platinum, amount: 5000}, {name: Gold, amount: 2500},
+          {name: Silver, amount: 1000}, {name: Bronze, amount: 500}]</pre>
+
+<div class="callout ok">
+  <p><b><code>venue: null</code> is the whole point.</b> Today the venue is a string copied into 19 channel copies
+  and 10 templates, so "no venue yet" is unrepresentable and the old one silently survives. With a null state,
+  the system <i>cannot</i> emit stale venue copy, and WordPress renders "venue announced soon" instead of a
+  building you lost.</p>
+</div>
+
+<h3>6.6 · Inbound, redesigned</h3>
+
+<p>
+  The email monitor is a good idea wrapped in too much machinery. Its real job is four steps; the current
+  implementation uses a graph engine, a checkpointer, a vector database, a tracing stack and a Telegram relay.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Today</th><th>Proposed</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>LangGraph, 20 nodes, <code>InMemorySaver</code></td><td>A plain worker loop over <code>inbox_messages</code></td><td>The graph is linear in practice, and the checkpointer it advertises isn't wired.</td></tr>
+      <tr><td>Milvus + SentenceTransformers</td><td>Put all six KB files in the prompt</td><td><b>They total 8.4 KB.</b> That fits a 32 K context thirty times over. A vector DB for eight kilobytes is pure operational weight.</td></tr>
+      <tr><td>Arize Phoenix + OTel + a container</td><td><code>runs</code> records + one structured log</td><td>Phoenix silently drops spans when the container is down — false assurance.</td></tr>
+      <tr><td>Telegram <code>interrupt()</code> to pause the graph</td><td>Draft lands in the Inbox; one Telegram ping with a link</td><td>Approving in the console is better than replying to a bot, and it leaves an audit trail.</td></tr>
+      <tr><td>SQLite <code>thread_store.db</code> (574 threads)</td><td><code>inbox_threads</code> / <code>inbox_messages</code></td><td>A laptop SQLite file cannot serve a console request.</td></tr>
+      <tr><td>Reply sent straight from the classifier</td><td>Reply becomes a message in the same outbox</td><td>One send path, one suppression policy, one audit trail.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <p><b>Retire the implementation, keep the knowledge.</b> Export the 574 threads and 534 response rows into Mongo
+  first — that is real evidence of what inbound looks like. Keep the intent taxonomy (dropout / sponsor / event /
+  media / general) and the spam pattern list. Drop the graph, the vector store and the tracing stack.</p>
+</div>
+
+<h3>6.7 · What gets deleted</h3>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Path</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>linkedin/</code></td><td>Unrunnable, buggy, no credentials</td></tr>
+      <tr><td><code>Fundraising/mail_service/</code></td><td>MS Graph prototype with no credentials, plus a duplicate copy</td></tr>
+      <tr><td><code>Fundraising/sponsorship-spider/</code></td><td>Superseded by Consulting + Venues; no outputs</td></tr>
+      <tr><td><code>email_monitor/scheduler.py</code>, <code>router.py</code></td><td>Dead modules; harvest one helper first</td></tr>
+      <tr><td><code>email_monitor/mail_service/</code></td><td>Nested duplicate SQLite + Milvus files</td></tr>
+      <tr><td><code>llm-server/</code>, <code>models</code> symlink</td><td>Moving to StackShak; the symlink is already dangling</td></tr>
+      <tr><td><code>telegram-mcp/</code></td><td>Content-free; belongs in StackShak's MCP catalog</td></tr>
+      <tr><td><code>debug.html</code>, <code>image.png</code>, <code>Daily.md</code>, <code>SECRET.md</code>, <code>Notes.md</code></td><td>Junk — 2.5 MB of it, some containing credentials</td></tr>
+      <tr><td>10 of the 12 GMailer <code>.env.*</code> profiles</td><td>Campaign config becomes a Mongo row</td></tr>
+      <tr><td><code>migration/snapshots/</code>, <code>archive/</code> CSVs</td><td>To cold storage; keep the manifests</td></tr>
+      <tr><td><code>tools/migrate_sheets.py</code></td><td>After one release of grace — the migration is done</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="stackshak">
+<h2><span class="n">07</span>Shared AI platform — StackShak</h2>
+
+<p class="lede">
+  Your instinct is right: AI, MCPs and tools should not live inside a nonprofit's event repo. StackShak is
+  already the right shape — it just isn't finished.
+</p>
+
+<h3>7.1 · What exists</h3>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Piece</th><th>What it is</th><th>Port</th><th>How it runs</th></tr></thead>
+    <tbody>
+      <tr><td><b>Launcher</b></td><td>Zero-dependency Node app: app registry, discovery, knowledge graph, TLS origin</td><td><code>9000</code> / <code>9001</code></td><td><code>stackshak-launcher.service</code> (user)</td></tr>
+      <tr><td><b>Agent</b></td><td>FastAPI + LangChain chat agent, plugins, voice, code runs</td><td><code>9010</code></td><td><code>stackshak-agent.service</code> (user)</td></tr>
+      <tr><td><b>MCP · TTS</b></td><td>Kokoro-82M speech, Streamable HTTP MCP</td><td><code>3001</code></td><td>Docker, project <code>mcp</code></td></tr>
+      <tr><td><b>MCP · STT</b></td><td>Nemotron streaming transcription (WebSocket, not MCP)</td><td><code>3004</code></td><td>Docker</td></tr>
+      <tr><td><b>Vision</b></td><td>Qwen3-VL-32B, OpenAI-compatible, <b>requires an API key</b></td><td><code>8080</code></td><td>Docker</td></tr>
+      <tr><td><b>Search</b></td><td>SearXNG + Valkey</td><td><code>8888</code></td><td>Docker</td></tr>
+      <tr><td><b>Models</b></td><td>25 GB: Qwen3-VL-32B (19.8 GB) + mmproj, HF hub cache (4.8 GB)</td><td>—</td><td><code>/media/microshak/Data3</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  It also has a real convention worth protecting: <code>stackshak-*</code> user units installed by an
+  <code>install.sh</code> that templates paths with <code>sed</code>, <code>loginctl enable-linger</code> so services
+  survive logout, and loopback-only internal ports behind one public TLS origin.
+</p>
+
+<h3>7.2 · What is missing</h3>
+
+<div class="grid g2">
+  <div class="card"><h4 style="margin-top:0">No text-generation service</h4><p style="margin-bottom:0;font-size:14.4px">A vision model and nothing else. Chat goes to the remote DeepSeek API with no local fallback — which is why every project invented its own llama.cpp launcher.</p></div>
+  <div class="card"><h4 style="margin-top:0">No embeddings service</h4><p style="margin-bottom:0;font-size:14.4px">Anyone wanting retrieval embeds locally and keeps their own vector store. Duplicated downloads, duplicated indexes.</p></div>
+  <div class="card"><h4 style="margin-top:0">No notification service</h4><p style="margin-bottom:0;font-size:14.4px">Telegram is reimplemented here twice, plus once in the launcher's plugins. Three copies of one bot token.</p></div>
+  <div class="card"><h4 style="margin-top:0">No job runner</h4><p style="margin-bottom:0;font-size:14.4px">The only timer is TLS renewal. There is no way to say "poll every 5 minutes" without writing another daemon.</p></div>
+  <div class="card"><h4 style="margin-top:0">No MCP catalog</h4><p style="margin-bottom:0;font-size:14.4px">MCP servers are registered only in the launcher's <code>plugins.json</code>. Nothing outside the agent can discover them; endpoints are hardcoded in Python.</p></div>
+  <div class="card"><h4 style="margin-top:0">No port table, no top-level doc</h4><p style="margin-bottom:0;font-size:14.4px">Conventions live in a launcher-scoped <code>AGENTS.md</code>. That is exactly how <code>8080</code> got double-booked.</p></div>
+</div>
+
+<h3>7.3 · Proposed services</h3>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Service</th><th>Port</th><th>Unit</th><th>What it provides</th></tr></thead>
+    <tbody>
+      <tr><td><b>llm-gateway</b> <span class="tag-new">new</span></td><td><code>8090</code></td><td><code>stackshak-llm.service</code></td><td>OpenAI-compatible front door with <b>stable aliases</b> — <code>fast</code>, <code>smart</code>, <code>embed</code>, <code>vision</code>. Backends change behind it; callers never do.</td></tr>
+      <tr><td><b>llm-text</b> <span class="tag-new">new</span></td><td><code>8091</code></td><td><code>stackshak-llm-text.service</code></td><td>One small resident text model for classify/extract/summarise. CPU-only by design.</td></tr>
+      <tr><td><b>embed</b> <span class="tag-new">new</span></td><td><code>8092</code></td><td><code>stackshak-embed.service</code></td><td>One embedding model, one dimension, one endpoint.</td></tr>
+      <tr><td><b>notify</b> <span class="tag-new">new</span></td><td><code>8093</code></td><td><code>stackshak-notify.service</code></td><td><code>POST /notify {channel, severity, title, body, link}</code> → Telegram, email. Owns the bot token so no project needs it.</td></tr>
+      <tr><td><b>jobs</b> <span class="tag-new">new</span></td><td><code>8094</code></td><td><code>stackshak-jobs.service</code></td><td>Cron + one-shot runner with history, retries and dead-letter.</td></tr>
+      <tr><td><b>mcp-catalog</b> <span class="tag-new">new</span></td><td><code>8095</code></td><td><code>stackshak-mcp-catalog.service</code></td><td>Stack-wide registry of MCP servers any app or agent can discover.</td></tr>
+      <tr><td><b>mcp-telegram</b></td><td><code>3005</code></td><td><code>stackshak-mcp-telegram.service</code></td><td><code>telegram-mcp/</code> moves here, generalised.</td></tr>
+      <tr><td><b>mcp-chrome-devtools</b> <span class="tag-new">new</span></td><td><code>3006</code></td><td><code>stackshak-mcp-chrome.service</code></td><td>Starts a <b>real Chrome</b> with a remote-debugging port and exposes it over CDP. Persistent profiles, so logins survive between runs.</td></tr>
+      <tr><td><b>vision</b></td><td><code>8080</code></td><td><code>stackshak-vision.service</code></td><td>Existing container, wrapped in a unit so it obeys the same contract and start ordering.</td></tr>
+      <tr><td><b>search</b></td><td><code>8888</code></td><td><code>stackshak-search.service</code></td><td>Existing SearXNG, wrapped and documented.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <p><b>The port collision, resolved.</b> This repo assumes <code>8080</code> is a text LLM. StackShak's vision
+  container owns <code>8080</code> and requires a key. Moving every consumer to <code>8090</code> — a gateway with
+  named aliases — makes the collision impossible to repeat.</p>
+</div>
+
+<h3>7.4 · The GPU constraint</h3>
+
+<div class="grid g3" style="margin-bottom:16px">
+  <div class="kpi bad"><div class="v">10.5 / 12 GB</div><div class="l">VRAM held by Qwen3-VL-32B</div></div>
+  <div class="kpi warn"><div class="v">~2 tok/s</div><div class="l">vision throughput — most layers on CPU</div></div>
+  <div class="kpi"><div class="v">1</div><div class="l">concurrent request slot</div></div>
+</div>
+
+<ol class="clean">
+  <li><b>Small text model on CPU.</b> A 4B-class instruct model at Q4 needs ~2.5 GB and no VRAM. At 5–8 tok/s on
+  CPU it is ample for classification, slot extraction and short drafts — everything the email monitor actually
+  needed. It never contends with vision.</li>
+  <li><b>Remote for quality.</b> Long-form sponsor copy and grant prose go to the DeepSeek API you already use.</li>
+  <li><b>Vision on demand.</b> Keep the 32B-VL for OCR, screenshot reading and form understanding — the only
+  thing it is genuinely needed for.</li>
+  <li><b>Aliases, not model names, in code.</b> Applications ask for <code>fast</code> or <code>smart</code>.
+  Swapping a backend becomes gateway config, not a five-file edit.</li>
+</ol>
+
+<h3>7.5 · "Startup as a service"</h3>
+
+<p>
+  StackShak already has the bones: templated units, a <code>sed</code>-based installer, <code>enable --now</code>,
+  and <code>loginctl enable-linger</code>. The gap is that it is bespoke per service. Generalise it:
+</p>
+
+<pre><span class="c"># StackShak/services/install.sh — one pattern for every service</span>
+./services/install.sh llm-gateway      <span class="c"># template unit, install env, enable, restart</span>
+./services/install.sh notify
+./services/install.sh mcp-browser
+./services/status.sh                   <span class="c"># every unit + port + health, one table</span></pre>
+
+<p>Each service directory holds exactly four things:</p>
+
+<div class="tree">
+<span class="d">services/notify/</span>
+├── <span class="n">notify.service.tmpl</span>   <span class="x">unit template with __SERVICE_DIR__ placeholders</span>
+├── <span class="n">.env.example</span>          <span class="x">committed, no secrets, mode 644</span>
+├── <span class="n">.env</span>                  <span class="x">real secrets, mode 600, gitignored</span>
+└── <span class="n">main.py</span>               <span class="x">/healthz + the service itself</span>
+</div>
+
+<p>Non-negotiables for every unit, because their absence is what breaks things today:</p>
+<ul class="clean">
+  <li><code>Restart=on-failure</code> and <code>RestartSec</code> — no service dies silently.</li>
+  <li><code>RequiresMountsFor=/media/microshak/Data3</code> — the launcher has it; the cert timer does not, so
+  timers can fire before the data mount exists.</li>
+  <li><code>After=</code> / <code>Wants=</code> where there is a real dependency.</li>
+  <li>A <code>GET /healthz</code> on every service, probed by the launcher. That is what makes a green light
+  mean something.</li>
+</ul>
+
+<div class="callout danger">
+  <p><b>Fix before adding anything.</b> <code>Skills/google-calendar/{client_secret.json,token.json}</code> sit on
+  disk, untracked, in a <b>public</b> repo. <code>Skills/</code> is not gitignored. A single
+  <code>git add -A</code> publishes OAuth credentials and a refresh token.</p>
+</div>
+
+<h3>7.6 · What this repo keeps</h3>
+
+<pre><span class="c"># .env — the entire AI configuration of the application</span>
+LLM_BASE_URL=http://127.0.0.1:8090/v1
+EMBED_BASE_URL=http://127.0.0.1:8092/v1
+NOTIFY_URL=http://127.0.0.1:8093
+BROWSER_URL=http://127.0.0.1:3006
+SEARCH_URL=http://127.0.0.1:8888
+
+<span class="c"># and one file:</span>
+<span class="c">#   packages/adapters/llm.py   ~80 lines, retries and JSON repair handled once</span></pre>
+
+<p>
+  No weights. No <code>llama.sh</code>. No subprocess launching. No per-feature client code. If StackShak is down,
+  one adapter raises one clear error instead of five features degrading quietly.
+</p>
+
+<h3>7.7 · The first real job: posting a listing</h3>
+
+<p>
+  This is the clearest test of the whole arrangement, because it needs four shared services at once and it is
+  something you do by hand today. "Post Seattle GiveCamp to Eventbrite" decomposes into:
+</p>
+
+<div class="layers">
+  <div class="layer">
+    <div class="tag" style="background:#12325e">Console<small>the click</small></div>
+    <div class="box"><span class="node">“Post now” on a channel row</span></div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#6d28d9">jobs<small>:8094</small></div>
+    <div class="box"><span class="node hot">enqueue post_listing</span><span class="node">retries</span><span class="node">history</span></div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#155e75">chrome<small>:3006</small></div>
+    <div class="box"><span class="node hot">real Chrome over CDP</span><span class="node">fills the form</span><span class="node">screenshots each step</span></div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#0f766e">llm<small>:8090</small></div>
+    <div class="box"><span class="node hot">gateway · alias “fast”</span><span class="node">drafts the body from facts.yaml</span></div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#0d2038">Result<small>back in the console</small></div>
+    <div class="box"><span class="node new">live URL stored on the channel</span><span class="node new">status written by the run</span><span class="node new">screenshot as evidence</span></div>
+  </div>
+</div>
+
+<p>
+  The important design decision is the <b>human pause</b>. The job stops where judgement is required — a sign-in, a
+  CAPTCHA, a cover-image choice, a moderator's rule about where you may post — shows you a screenshot, and waits.
+  You are not supervising a robot; you are approving a step in a process that has already done the tedious 80%.
+</p>
+
+<div class="callout ok">
+  <p><b>Real Chrome over CDP, not a headless driver.</b> This is not a new idea in this repo —
+  <code>Consulting/browser.py</code> already exists for exactly this reason, and its docstring calls it
+  “the chrome-devtools-mcp technique”: launch real Chrome with a remote-debugging port and attach over CDP.
+  Automation-flagged browsers trip Cloudflare and get refused at Google sign-in; a normal Chrome with a
+  persistent profile does neither. That is why <code>clutch.py</code> can scrape at all.</p>
+</div>
+
+<div class="callout info">
+  <p><b>Bonus: the profile is the session.</b> Sign in to Eventbrite once and Chrome keeps the cookie, so the
+  next season's first run goes straight through. That is also why the human pause is cheap — it happens roughly
+  once per site, not once per job.</p>
+</div>
+
+<div class="callout ok">
+  <p><b>Status comes from the run, not from a dropdown.</b> The current deck says the GeekWire listing is
+  <code>posted</code>; the log line from the actual attempt says
+  <code>[RESULT] CAPTCHA challenge present — stopped, report to Mike</code>. Both are sitting in the repo and they
+  disagree. A status field a human sets will always drift. A status written by the job that did the work — with a
+  screenshot, a timestamp and a live URL — cannot.</p>
+</div>
+
+<div class="callout info">
+  <p><b>Why this belongs in StackShak and not here.</b> A browser service, an LLM gateway and a job runner are not
+  Seattle GiveCamp concepts. GiveCamp needs exactly one thing from them: a way to say "run this and tell me what
+  happened." Everything else — the site, the form fields, the copy — stays in the console. That is the difference
+  between an integration and a dependency.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="console">
+<h2><span class="n">08</span>The console</h2>
+
+<p class="lede">
+  One local application. No public route, no marketing page, no login screen. Every screen answers a question you
+  currently answer by opening a <code>.env</code> file, a CSV, or the GiveButter dashboard.
+</p>
+
+<h3>8.1 · The navigation is the product</h3>
+
+<div class="tree">
+<span class="d">Console</span>
+<span class="d">├─ Volunteers</span>          <span class="x">see 8.3</span>
+│  ├─ Roster               <span class="x">every volunteer, editable like a spreadsheet</span>
+│  ├─ Campaigns            <span class="x">list + template + interval — the thing you run</span>
+│  ├─ Websites &amp; listings <span class="x">actionable tiles — click one and it posts</span>
+│  ├─ Communities          <span class="x">Reddit, Meetup, Discord — post or get the steps</span>
+│  └─ Report               <span class="x">the reading half: overview, email, signups, types</span>
+<span class="d">├─ Nonprofits</span>          <span class="x">the 6,417 and everything sent to them — see 8.3</span>
+│  ├─ Roster               <span class="x">every nonprofit, editable like the volunteer roster</span>
+│  ├─ Campaigns            <span class="x">list + template + interval, same object as Volunteers</span>
+│  ├─ Notes                <span class="x">provenance: where the list came from, and its caveats</span>
+<span class="d">├─ Money</span>
+│  ├─ Campaigns            <span class="x">appeals: donor list + ask + interval + goal</span>
+│  ├─ Sponsors             <span class="x">prospects, agreements, benefits owed</span>
+│  └─ Grants               <span class="x">tiles by due month — and the form fills itself</span>
+<span class="d">├─ Event</span>
+│  └─ Venues               <span class="x">call list, outcomes, requirements</span>
+<span class="d">└─ Settings</span>
+   ├─ Facts                 <span class="x">date, venue, EIN, tiers, links — THE source of truth</span>
+   ├─ Integrations          <span class="x">every outside system, and whether it answers</span>
+   └─ Data                  <span class="x">backups, exports, change log</span>
+</div>
+
+<div class="callout info">
+  <p><b>The Outreach group is gone, and so is Channels.</b> Both were symptoms of the same problem: email was
+  treated as its own department rather than as what each programme does. Now every section owns its own campaigns
+  — Volunteers, Nonprofits, Money. The 26-channel registry did not disappear; it surfaces where it belongs, as
+  <b>Websites &amp; listings</b> and <b>Communities</b> under Volunteers.</p>
+</div>
+
+<div class="callout info">
+  <p><b>Event owns one screen: Venues.</b> Logistics and Schedule — catering, AV, parking, the weekend
+  run-of-show — come out for the same reason applications did: <b>somebody else runs the event itself</b>, and
+  the one thing this console needs from it is the venue call list, because a venue is a phone call the console
+  tracks. The standalone <b>Reports</b> item is gone too; each section reads its own numbers (the volunteer
+  report, campaign results, grant outcomes) rather than aggregating into a screen nobody has a reason to open.
+  <b>Jobs</b> goes the same way: a global “what ran” list is a log file with a sidebar entry. The run history
+  lives on the campaign or integration that produced it — the queue tab already shows the steps, and
+  <b>Test all</b> on Integrations writes its result against the row it tested.</p>
+</div>
+
+<div class="callout warn">
+  <p><b>There is no Today screen either.</b> A cross-section dashboard is the right idea for an operations
+  console and the wrong first build: it aggregates four sections that each still need their own working loop.
+  The information it would show already exists on the campaign tiles — state, coverage, pace, what is overdue —
+  so the campaign list is the landing screen. A dashboard can come back once there are four campaigns running
+  and a reason to look at them side by side.</p>
+</div>
+
+<div class="callout warn">
+  <p><b>Outbox and Inbox are deferred.</b> Neither exists in this design, on purpose. The approval gate did not
+  need its own screen: it lives inside the campaign, as the <code>needs review → approved</code> step of the
+  state strip and the <b>Approve &amp; start</b> button on the campaign's Queue tab. Replies are simply not
+  modelled yet — that is what the email monitor was trying to be, and it can come back as a screen of its own
+  once there is inbound volume worth triaging. Until then, adding an empty Inbox would be a placeholder
+  pretending to be a feature.</p>
+</div>
+
+<h3>8.2 · One relationship record, five pipelines</h3>
+
+<p>
+  Here is what makes this scope cheap instead of expensive. <b>Every module you want is the same shape.</b> A
+  volunteer, a sponsor, a venue, a nonprofit and a donor are all "someone we have a relationship with, at a
+  particular stage, with a next thing to do." You are not building five modules. You are building <b>one pipeline
+  engine</b> with five stage-sets.
+</p>
+
+<div class="callout ok">
+  <p><b>You already built most of this and stopped.</b> <code>sgc/enums.py</code> defines
+  <code>PIPELINE_STAGES</code> with a per-kind tuple, and <code>schema.py</code> has
+  <code>organizations.pipeline.stage</code> with a <code>(kind, pipeline.stage)</code> index. It is only
+  half-finished: <b>three of six kinds — nonprofit, college, student_group — have empty tuples</b>, and the stages
+  that exist are <i>outreach</i>-shaped (<code>contacted</code>, <code>replied</code>) rather than
+  <i>lifecycle</i>-shaped (<code>assigned</code>, <code>attended</code>). Finishing that enum is hours of work,
+  and it is the difference between five bespoke screens and one good one.</p>
+</div>
+
+<p>
+  Two gaps fall straight out of it: <code>PEOPLE_ROLES</code> is <code>volunteer, alumni, sponsor_contact,
+  venue_contact, student_club_contact</code> with <b>no <code>donor</code></b> — and <code>nonprofit</code> having
+  an empty stage tuple is literally why "the nonprofit pipeline doesn't exist": the schema cannot record a stage
+  for it.
+</p>
+
+<h4>The payoff: the Today screen</h4>
+<p>
+  Once every relationship has a <code>stage</code> plus a <code>next_action</code> and a <code>due</code>, the
+  home screen writes itself — and it is the reason to build a console rather than a 21st script:
+</p>
+
+<div class="flow">
+  <span class="st bad">3 venue calls overdue</span>
+  <span class="st pend">12 volunteers unassigned</span>
+  <span class="st pend">2 sponsors committed, logo missing</span>
+  <span class="st bad">1 grant report due in 9 days</span>
+  <span class="st">5 replies waiting</span>
+  <span class="st">4 donations to acknowledge</span>
+</div>
+
+<p style="margin-bottom:0">
+  That is a morning's work, in one place, across every relationship you own. No spreadsheet gives you it, and no
+  amount of <code>--dry-run</code> flags will either.
+</p>
+
+<h3>8.3 · Campaigns: a list, a template, an interval</h3>
+
+<p>
+  The unit of work is a <b>campaign</b>, not a list and not a template. A list on its own is a CSV; a template on
+  its own is HTML. Neither sends anything. A campaign binds the three things that actually make a send happen:
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Binding</th><th>What you pick</th><th>The <code>.env</code> variable it replaces</th></tr></thead>
+    <tbody>
+      <tr><td><b>Audience</b></td><td>A list — 128 volunteers, 268 alumni, 34 designers</td><td><code>GOOGLE_SHEET_URL</code> + <code>GOOGLE_SHEET_NAME</code></td></tr>
+      <tr><td><b>Message</b></td><td>A template and its subject line</td><td><code>EMAIL_HTML_FILE</code> + <code>EMAIL_SUBJECT</code></td></tr>
+      <tr><td><b>Delivery</b></td><td>Interval, daily window, start date</td><td><code>DELAY_BETWEEN_EMAILS</code></td></tr>
+      <tr><td><b>Options</b></td><td>Stop-word filtering, attachment, sender</td><td><code>FILTER</code> · <code>ATTACHMENT_FILE</code> · <code>SENDER_EMAIL</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  That is not a loose analogy — <code>.env.university</code> literally contains those keys. One file per campaign,
+  one row per file, twelve of them. The migration is: read each file into a row.
+
+  <b>And the UI has to show them as one unit.</b> A campaign tile is not a title with two loose references under
+  it — it is the list and the template drawn as a single joined block, with the connector between them, and the
+  same strip carried onto the campaign page so the audience is visible while you edit the message. If they look
+  like three separate things, they will drift apart again.
+</p>
+
+<div class="callout ok">
+  <p><b>The interval was already per-campaign, and nobody could see it.</b> <code>.env.university</code> sets
+  <code>DELAY_BETWEEN_EMAILS=600</code>; <code>.env.alumn</code> sets <code>1160</code>. The alumni campaign has
+  always run at nearly twenty minutes between sends and the university one at ten. The setting existed — it just
+  lived in a file, so comparing two campaigns meant opening two files. As a field it is visible on one screen,
+  and the time-to-send estimate updates before you commit.</p>
+</div>
+
+<p>
+  At 600 seconds, 128 volunteers take <b>21 hours</b> and 3,613 nonprofits take <b>25 days</b> — which is why the
+  pace has to be a per-audience decision rather than a constant.
+</p>
+
+<div class="callout ok">
+  <p><b>You already have the machine.</b> <code>send_org_emails.py</code> claims each recipient with a unique
+  <code>event_key</code>, sends, then confirms on the same document. That is the pipeline — it just reads its
+  three inputs from environment variables and hardcodes its pace. A campaign is the same pipeline with the three
+  inputs as data and the pace as a field.</p>
+</div>
+
+<p>
+  So lists and templates stop being sidebar destinations. They remain objects — a list can be reused across
+  campaigns, and one template can serve several lists — but you reach them <i>through</i> a campaign, which is the
+  only place where the combination means anything.
+</p>
+
+<h4>Volunteers and nonprofits: the same shape</h4>
+
+<p>
+  This is the part that never had a home, so it is worth naming precisely. Today a volunteer mailing is built by
+  hand from three pieces that live in three different places: a <b>CSV</b> of addresses, an <b>HTML file</b>, and a
+  <b><code>.env</code> profile</b> that binds one to the other. You edit the HTML in a text editor, edit the CSV in
+  a spreadsheet, and pick the profile by which file you happen to source.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Today</th><th>What it actually is</th><th>Problem</th></tr></thead>
+    <tbody>
+      <tr><td><code>GMailer/data/total 2026 volunteers.deduped.csv</code></td><td>29 rows · <code>First name,Last name,Email</code></td><td rowspan="3">Three files, two different header shapes, no shared key — so nobody can say who appears in more than one.</td></tr>
+      <tr><td><code>GMailer/data/total 2025 volunteers.deduped.csv</code></td><td>128 rows · same headers</td></tr>
+      <tr><td><code>GMailer/alumn.deduped.csv</code></td><td>268 rows · <code>Name,Email</code></td></tr>
+      <tr><td><code>GMailer/email/*.html</code></td><td>10 templates, each a full standalone document with its own header, footer and button styles</td><td>Changing the footer means ten edits; every one hardcodes the lost venue.</td></tr>
+      <tr><td><code>GMailer/.env.*</code></td><td>12 profiles — one per template — binding recipient list, template path and subject</td><td>Campaign configuration as shell variables. <b>You used one of them.</b></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <p><b>The twelve profiles are the clearest evidence of the design problem.</b> Twelve <code>.env</code> files
+  existed to express "this list, this template, this subject" — and in practice one was used. That combination is
+  not a configuration system; it is a filing convention that drifted. The three things it was trying to say belong
+  in data, not in environment variables.</p>
+</div>
+
+<p>The console splits it into three objects with one relationship between them:</p>
+
+<div class="layers">
+  <div class="layer">
+    <div class="tag" style="background:#0f766e">Roster<small>people</small></div>
+    <div class="box">
+      <span class="node">268 people, one row each</span>
+      <span class="node">editable in place</span>
+      <span class="node">soft delete</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#155e75">Lists<small>subsets</small></div>
+    <div class="box">
+      <span class="node new">2026 volunteers · 29</span>
+      <span class="node new">2025 volunteers · 128</span>
+      <span class="node new">Alumni · 268</span>
+      <span class="node">Designers &amp; PMs · 34</span>
+      <span class="node">Returning leads · 9</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="tag" style="background:#6d28d9">Templates<small>the words</small></div>
+    <div class="box">
+      <span class="node">HTML, editable in the browser</span>
+      <span class="node">subject line</span>
+      <span class="node">merge fields</span>
+      <span class="node">paired with one or more lists</span>
+    </div>
+  </div>
+</div>
+
+<h4>The four rules that make it work</h4>
+<ol class="clean">
+  <li><b>Lists are views, not copies.</b> Membership is a pointer to a roster person. Editing an email address on
+  the roster changes it in every list at once — the exact failure the three CSVs could not avoid.</li>
+  <li><b>Removing someone from a list never touches the roster.</b> Their send history, replies and notes survive.</li>
+  <li><b>One template, many lists — and one list, one template.</b> "Alumni — annual invite" can go to both
+  <i>2025 volunteers</i> and <i>Alumni</i>. That pairing is a field, not a file name.</li>
+  <li><b>Lists are lists, not queries.</b> There is no condition builder — no “first year = 2025”, no filter
+  language to learn. A list holds the people or organisations you can see, and you edit membership directly.
+  A derived list, like the 2,804 never contacted, records where it came from and when it was built: auditable
+  without becoming a query, and nobody can accidentally widen an audience by changing a dropdown.</li>
+</ol>
+
+<h4>Editing the template</h4>
+<p>
+  The HTML stays HTML — you already have ten working emails and you know how to edit them. What changes is that
+  the editor lives in the browser next to a live preview, and the template renders against merge fields rather
+  than hardcoded copy:
+</p>
+
+<div class="grid g2">
+  <div class="card">
+    <h4 style="margin-top:0">Merge fields</h4>
+    <p style="margin-bottom:8px;font-size:14.2px"><code>{{first_name}}</code> · <code>{{event_dates}}</code> ·
+    <code>{{venue_line}}</code> · <code>{{signup_link}}</code> · <code>{{unsubscribe_url}}</code> ·
+    <code>{{org.ein}}</code></p>
+    <p style="margin-bottom:0;font-size:14.2px"><code>{{venue_line}}</code> is the one that matters: it reads
+    <code>facts.yaml</code>, so while no venue is confirmed it renders "venue announced soon". <b>A template
+    cannot print the lost building even if you forget to update it.</b></p>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">Checks before a template can be used</h4>
+    <ul class="clean" style="margin-bottom:0">
+      <li>Uses <code>{{venue_line}}</code> and <code>{{event_dates}}</code> — no hardcoded facts</li>
+      <li>Unsubscribe link present</li>
+      <li>Plain-text alternative exists</li>
+      <li>Paired list non-empty</li>
+    </ul>
+  </div>
+</div>
+
+<h4>The same shape for nonprofits</h4>
+
+<p>
+  Nonprofits are the same three objects with a different record type, so this is a configuration of the module
+  rather than a second module. The differences are worth naming because they change the templates:
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th></th><th>Volunteers</th><th>Nonprofits</th></tr></thead>
+    <tbody>
+      <tr><td><b>Record</b></td><td><code>people</code> — 268</td><td><code>organizations</code> kind=nonprofit — <b>6,417</b></td></tr>
+      <tr><td><b>Where it came from</b></td><td>Three CSVs exported from GiveButter and past rosters</td><td>IRS Exempt Organizations export, filtered to WA (6,193) and OR (224)</td></tr>
+      <tr><td><b>Greeting</b></td><td>A person: <code>{{first_name}}</code></td><td>An organisation — <b>there is no contact name in the data</b>, only a filing address</td></tr>
+      <tr><td><b>Contact quality</b></td><td>Email captured at signup, so verified</td><td>Email taken from an IRS filing, <b>never verified</b></td></tr>
+      <tr><td><b>Status field</b></td><td>Pipeline stage only</td><td>A real IRS status: Active 6,088 · Delinquent 200 · Merged 129</td></tr>
+      <tr><td><b>Contacted</b></td><td>41 of 268</td><td><b>3,613 of 6,417</b> — 56%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  So a list has to hold pointers to <i>either</i> a person or an organisation, and nothing else about it changes.
+  That generality is the whole payoff of building one engine: the nonprofit section is the volunteer section with
+  a different column set and its own templates — and, as of this revision, its own campaigns built exactly the
+  same way.
+</p>
+
+<div class="callout danger">
+  <p><b>The strongest evidence for named campaigns, and it is sitting in the repo.</b> The 2026 nonprofit
+  programme ran from a file called <code>.env.volunteer</code>. It carried:</p>
+  <pre style="margin:10px 0 0"><span class="k">GOOGLE_SHEET_NAME</span>="Filtered Charities"        <span class="c"># the 6,417 nonprofits</span>
+<span class="k">EMAIL_SUBJECT</span>="…accepting applications from non-profits"
+<span class="k">EMAIL_HTML_FILE</span>="email.html"
+<span class="k">DELAY_BETWEEN_EMAILS</span>=1300                    <span class="c"># 21 min, not 10</span></pre>
+  <p style="margin:10px 0 0">Meanwhile the file called <code>.env.v1d</code> is the actual volunteer campaign, and
+  <code>.env.alumn</code> is alumni. <b>The name on the file tells you nothing about what it does</b> — which is
+  exactly the failure mode a campaign row with a name and an audience fixes. And at 1,300 seconds, sending to
+  3,613 organizations takes <b>54 days</b>.</p>
+</div>
+
+<h4>Notes: where the list came from</h4>
+<p>
+  The nonprofit list has provenance the volunteer list does not: it was filtered from an IRS export, deduplicated
+  on <code>charity_id</code> then domain then normalised name, and carries three postal addresses per record.
+  That context currently lives in a spreadsheet comment, a sentence in a README and your memory.
+</p>
+<p>
+  The console gives it a page next to the list it describes: an editable notes document with the build steps, what
+  each IRS status actually means, the known gaps, and the open questions — plus a sources table showing every
+  import with its row count and date. This is not a nice-to-have: "we think this came from the IRS export" is a
+  different claim from "6,417 rows imported on 5 December, and here is the hash."
+</p>
+
+<div class="callout warn">
+  <p><b>Two findings that only become visible once the list has a home.</b> <b>(1)</b> The 200 <i>Delinquent</i>
+  and 129 <i>Merged</i> records were inside the same sheet as everyone else, so 156 of the 3,613 contacted
+  addresses were always going to bounce or complain — a list rule fixes that before a send rather than after a
+  bounce report. <b>(2)</b> The ledger's 3,613 nonprofit sends match the old "Outreach Tracking" tab row for row,
+  but <code>org_kind</code> is blank on 3,899 of 3,918 ledger rows, so nothing could join a send back to the
+  organisation it went to.</p>
+</div>
+
+<div class="callout info">
+  <p><b>No applications, no projects.</b> The nonprofit programme takes project submissions, scores them and
+  assigns teams to deliverables — and none of that belongs in this console, because <b>someone else runs it</b>.
+  Building intake and project tracking here would duplicate a process that already has an owner and a home. The
+  console's job ends where the application is submitted: it is what gets the nonprofit to the form, and what
+  records that it was asked.</p>
+</div>
+
+<h4>And donors, the same way again</h4>
+
+<p>
+  Money campaigns are the third instance of the same object, and by now it is clear it is one object rather than
+  three. A donor appeal binds:
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Binding</th><th>Volunteers</th><th>Nonprofits</th><th>Donors</th></tr></thead>
+    <tbody>
+      <tr><td><b>Audience</b></td><td>2026 volunteers — 128</td><td>Not yet contacted — 2,804</td><td>Lapsed donors — 412</td></tr>
+      <tr><td><b>Message</b></td><td>Volunteer info &amp; schedule</td><td>Nonprofit invite (2027)</td><td>Year-end appeal</td></tr>
+      <tr><td><b>Pace</b></td><td>600 s · 21 h</td><td>1,300 s · 42 d</td><td>120 s · 14 h</td></tr>
+      <tr><td><b>Adds</b></td><td>—</td><td>provenance on the list, IRS status</td><td><b>goal</b>, <b>tracked donate link</b>, “asked recently” suppression</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  Three things are genuinely new for money, and two of them already exist as concepts elsewhere:
+</p>
+
+<ol class="clean">
+  <li><b>A goal.</b> One number, so the campaign tile shows raised-against-goal rather than just sent-against-list.</li>
+  <li><b>Attribution.</b> The same tracked-link mechanism the recruitment channels already use — one
+  <code>utm_campaign</code> per appeal, so two appeals running at once stay separable and gifts land against the
+  right one when the GiveButter import runs.</li>
+  <li><b>An extra suppression reason.</b> “Asked in the last 90 days” uses the send ledger you already have. It is
+  what stops the same donor being asked in September, October <i>and</i> December — the failure mode a spreadsheet
+  cannot catch.</li>
+</ol>
+
+<div class="callout warn">
+  <p><b>Honest status: there is no donor data yet.</b> <code>people.roles</code> covers volunteer, alumni,
+  sponsor contact and venue contact but <b>not <code>donor</code></b>, <code>donations</code> does not exist, and
+  <code>CAMPAIGN_KINDS</code> has no <code>donor_appeal</code>. The money campaign screens are the design; they
+  become real with the GiveButter import in Phase 4. I have flagged the numbers on those screens as illustrative
+  rather than measured.</p>
+</div>
+
+<div class="callout info">
+  <p><b>Sending is deliberately not part of this pass.</b> The lists and the templates are the thing that was
+  missing; the send path already works today in <code>GMailer</code> and will be rebuilt on the
+  <code>messages</code> state machine in Phase 2. Getting "who is on the list" and "what does the email say"
+  right first means the rebuild has something correct to send.</p>
+</div>
+
+<h4>The assistant, on every screen</h4>
+
+<p>
+  One assistant, reachable from a floating button in the bottom-right corner of every screen — a chat that pops
+  open over whatever you are doing and closes back to it. It is <b>scoped by where you are</b>
+  rather than by what it can reach — opened in Campaigns it knows the campaigns, the lists and the templates;
+  opened in Grants it knows the funders and the forms. That is the same reason each section owns its own
+  campaigns: a single omnipotent box that can touch everything is harder to trust than five narrow ones.
+</p>
+
+<p>
+  The example worth designing against: <i>“make me a new campaign, but copy the 2026 template and volunteers.”</i>
+  That is four writes — create, copy a list, copy a template, set a pace — and a chatbot that simply performs them
+  is unusable, because you cannot see what it did until it has done it. So the assistant answers with a
+  <b>plan</b>: each change on its own line, with what it will create and what it will leave alone, and one button.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>The plan says</th><th>Why that line exists</th></tr></thead>
+    <tbody>
+      <tr><td><b>Copy, not link</b></td><td>Editing the 2027 campaign must never change the 2026 one. Copies are stated, not implied.</td></tr>
+      <tr><td><b>Draft state, nothing queued</b></td><td>The assistant can build a campaign; only you can start one.</td></tr>
+      <tr><td><b>128 people, 20h 20m</b></td><td>The consequence of the pace is shown before you accept it, not after the first send.</td></tr>
+      <tr><td><b>Undo</b></td><td>Every applied plan is reversible as a unit — four changes go back together, not one at a time.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <p><b>Delete has to say what survives.</b> A campaign is a binding, not a container: deleting “Student groups”
+  removes the campaign and its 7 send records and <b>keeps the list</b> (7 people) <b>and the template</b>, because
+  another campaign may use them. The confirmation says exactly that, with counts. Rename behaves the same way —
+  renaming the campaign does not rename the list, because they were never the same object.</p>
+</div>
+
+<div class="callout danger">
+  <p><b>It never sends.</b> The assistant can create, copy, rename, fill and draft. Approving a send and pressing
+  submit on a grant form are human-only, in every section, with no setting to change that. This is the same line
+  the browser tiles draw: the automation does the typing, a human does the deciding.</p>
+</div>
+
+<h3>8.4 · The WordPress boundary</h3>
+
+<p>
+  The public site is someone else's system, so the only question is: <b>how does WordPress learn the truth?</b> If
+  it learns by hand, you have recreated the Building 122 problem in a second place — the site says one date and
+  your emails say another.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Option</th><th>How</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><b>A · Manual</b></td><td>Email the changes to whoever runs the site.</td><td><span class="chip c-broken">rejected</span> — this is how the venues drifted apart.</td></tr>
+      <tr><td><b>B · Facts file</b></td><td>Console writes a static <code>facts.json</code>; one <code>rsync</code> puts it on the WP host; the site fetches it as a file.</td><td><span class="chip c-ok">recommended</span> — no inbound exposure, no credentials, cache-friendly.</td></tr>
+      <tr><td><b>C · Two-way</b></td><td>Console also pushes press posts into WordPress over its REST API.</td><td><span class="chip c-partial">later</span> — useful once press is a real channel, but it needs WP credentials.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<pre><span class="c"># written by the console on every facts change · published by one line of sync</span>
+<span class="k">dist/</span>facts.json
+
+{
+  <span class="k">"event"</span>: {
+    <span class="k">"name"</span>: <span class="s">"Seattle GiveCamp 2027"</span>,
+    <span class="k">"dates"</span>: { <span class="k">"start"</span>: <span class="s">"2027-10-15"</span>, <span class="k">"end"</span>: <span class="s">"2027-10-17"</span> },
+    <span class="k">"venue"</span>: <span class="k">null</span>,                  <span class="c"># null ⇒ "venue announced soon"</span>
+    <span class="k">"venue_status"</span>: <span class="s">"searching"</span>
+  },
+  <span class="k">"links"</span>: {
+    <span class="k">"volunteer_signup"</span>: <span class="s">"https://givebutter.com/WlAKAi"</span>,
+    <span class="k">"nonprofit_apply"</span>: <span class="s">"https://seattlegivecamp.org/nonprofits/apply"</span>
+  },
+  <span class="k">"updated_at"</span>: <span class="s">"2027-01-04T18:22:07Z"</span>
+}</pre>
+
+<div class="callout info">
+  <p><b>If you cannot touch the WordPress host</b>, the fallback is a single-path tunnel — Cloudflare Tunnel or
+  Tailscale Funnel mapped to <code>/facts.json</code> only, everything else 404. That is the one case where
+  something here is reachable from outside, so it should serve exactly one static file.</p>
+</div>
+
+<p><b>One consequence to plan for:</b> if WordPress is the only public page, every tracked link lands there, not
+here. Attribution becomes an <b>import-and-match</b> problem — reconciling UTM landing sessions and GiveButter
+signups after the fact — instead of capturing a source on a form you control. That is more work, and it argues for
+getting the GiveButter import right early.</p>
+
+<h3>8.5 · Ingestion — where data actually comes from</h3>
+
+<p>
+  With no forms of your own, nothing arrives by magic. Five sources, five adapters, one interaction log. Build
+  this before any screen that displays the data.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Source</th><th>What arrives</th><th>Mechanism</th><th>Cadence</th></tr></thead>
+    <tbody>
+      <tr><td><b>GiveButter</b></td><td>Donations, donors, volunteer registrations, sponsorship payments</td><td>API or webhook if your plan exposes them; otherwise CSV import</td><td>hourly / daily</td></tr>
+      <tr><td><b>WordPress forms</b></td><td>Nonprofit applications, volunteer interest, sponsor inquiries</td><td>WP REST pull, or a form-plugin webhook to the console</td><td>on submit</td></tr>
+      <tr><td><b>Gmail</b></td><td>Replies, bounces, sponsor questions, media requests</td><td>IMAP poll → classify → Inbox</td><td>5 minutes</td></tr>
+      <tr><td><b>Manual</b></td><td>Venue calls, in-person conversations, board introductions</td><td>Console forms — not a script</td><td>ad hoc</td></tr>
+      <tr><td><b>Legacy files</b></td><td>26 channel copies, roster CSVs, archived sheets</td><td>One-time importers</td><td>once</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout info">
+  <p><b>The honest ratio: this product is about 70% ingestion and outreach, 30% data entry.</b> Every screen you
+  can picture is downstream of a pipeline that fills it. Building screens first produces a beautiful empty
+  dashboard.</p>
+</div>
+
+<h3>8.6 · Money — the biggest net-new piece</h3>
+
+<p>
+  You already have a payment processor. Do not rebuild it. The console's job is the part GiveButter does not do:
+  <b>the relationship and the paperwork</b>.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Entity</th><th>Tracks</th><th>Why it earns its place</th></tr></thead>
+    <tbody>
+      <tr><td><code>donations</code></td><td>amount, date, fund, campaign, source, method, status, <code>acknowledged_at</code></td><td>The ledger — one row per gift whether it came from GiveButter, a cheque or an invoice.</td></tr>
+      <tr><td><code>donors</code></td><td>Rollup over <code>people</code>: lifetime giving, first/last gift, lapsed flag</td><td>Re-asking last year's donors is the cheapest money you can raise. There is no donor record today.</td></tr>
+      <tr><td><code>sponsorship_agreements</code></td><td>Tier, amount, benefits promised, invoice status, payment status, assets received</td><td><b>This is where sponsors fall through</b> — you cash the cheque, then forget the logo on the shirt.</td></tr>
+      <tr><td><code>grants</code></td><td>Funder, amount, status, due date, required fields, report obligations</td><td>Shown as tiles grouped by due month, and the one place a form filler earns its keep — see below. The TEEEM mid-year report is due <b>2027-02-28</b>, final <b>2027-06-30</b>; today they are two checkboxes in markdown.</td></tr>
+      <tr><td><code>acknowledgments</code></td><td>Generated letter, sent date, method</td><td>US 501(c)(3) rules require written substantiation at $250+, with the EIN and a no-goods-or-services statement. One click from a donation row.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h4>Grants: cards by month, and the form fills itself</h4>
+
+<p>
+  Grants are the one money screen that should not be a table. Deadlines cluster — nothing in April, four things in
+  the same fortnight in January — and a sorted list hides that. <b>Tiles grouped by the month the application is
+  due</b> make the crunch visible while there is still time to act on it, and put the two TEEEM <i>reports</i> in
+  the same calendar as the applications, so money already committed cannot be forgotten behind new money.
+</p>
+
+<p>
+  Each tile carries what decides whether it is worth doing this week: funder, purpose, amount, how many fields and
+  documents the form wants, and the days remaining. Then the action, which is the point of the screen:
+</p>
+
+<div class="callout ok">
+  <p><b>The browser fills the form; you press submit.</b> The tile opens the funder's portal in the instrumented
+  Chrome, types the answers from <code>facts.yaml</code> (legal name, EIN 47-2723225, address, 501(c)(3) date) and
+  from the ledger (6,417 organisations reached, 3,613 contacted, 268 volunteers), attaches the documents, and then
+  <b>stops before the submit button</b>. You read the filled form, fix whatever it disagrees with, and submit it
+  yourself. This is the same mechanism as the listing tiles: the automation does the typing, a human does the
+  deciding — and because it is a real browser, a captcha or a cookie wall is something you are sitting in front
+  of rather than something that silently fails.</p>
+</div>
+
+<p>
+  The long answers — mission statement, project narrative, budget — do not belong in a form-filler. They live once
+  in a grant profile, and every form draws from it. That is what keeps application twenty from being a rewrite of
+  application one.
+</p>
+
+<div class="flow">
+  <span class="st">arrives</span><span class="ar">→</span>
+  <span class="st">matched to donor</span><span class="ar">→</span>
+  <span class="st">fund designated</span><span class="ar">→</span>
+  <span class="st pend">receipt generated</span><span class="ar">→</span>
+  <span class="st good">acknowledged</span><span class="ar">→</span>
+  <span class="st good">reconciled</span><span class="ar">→</span>
+  <span class="st">reported</span>
+</div>
+
+<div class="callout warn">
+  <p><b>Explicitly out of scope, so it doesn't creep.</b> No general ledger, no accounts payable, no payroll, no
+  tax filing, no replacement for GiveButter's checkout. If you later need real accounting, export from here into
+  whatever your treasurer uses. The console is the operational record, not the books.</p>
+</div>
+
+<h3>8.7 · Stack — Python throughout</h3>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Layer</th><th>Choice</th><th>In the venv today?</th></tr></thead>
+    <tbody>
+      <tr><td>Web framework</td><td>FastAPI <code>0.137.0</code></td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Templates</td><td>Jinja2 <code>3.1.6</code></td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>ASGI server</td><td>uvicorn <code>0.49.0</code></td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Validation</td><td>Pydantic <code>2.13.4</code> · forms via <code>python-multipart</code></td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Database</td><td>pymongo <code>4.18.3</code> on the existing <code>sgc</code> repos — <b>no ODM</b></td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Interactivity</td><td><b>HTMX</b> — one ~14 KB static file, no package manager</td><td><span class="chip c-partial">drop-in</span></td></tr>
+      <tr><td>Styling</td><td>Plain CSS with custom properties (the mockups prove it)</td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Auth</td><td><b>None.</b> Loopback bind, <code>Host</code>-header check, no login screen</td><td><span class="chip c-ok">free</span></td></tr>
+      <tr><td>Background work</td><td>Plain Python loops in systemd units, Mongo as the queue — <b>no Celery, no Redis</b></td><td><span class="chip c-ok">stdlib</span></td></tr>
+      <tr><td>PDF letters + deck</td><td><b>Chrome <code>Page.printToPDF</code> over CDP</b> on the same Jinja templates</td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Browser automation</td><td><b>Real Chrome over CDP</b> (<code>chrome-devtools-mcp</code>) — the pattern already in <code>Consulting/browser.py</code></td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>CSV / Excel</td><td><code>csv</code> stdlib · <code>openpyxl</code> for sponsor sheets</td><td><span class="chip c-partial">1 package</span></td></tr>
+      <tr><td>Tests</td><td>pytest — 123 already written</td><td><span class="chip c-ok">yes</span></td></tr>
+      <tr><td>Packaging &amp; lint</td><td><code>uv</code> 0.13 · <code>ruff</code> 0.11 · <code>pyproject.toml</code></td><td><span class="chip c-ok">yes</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout ok">
+  <p><b>One new dependency for the entire console: <code>openpyxl</code>.</b> Everything else is already in the
+  venv. No auth library, no Celery, no Redis, no Node, no ORM, no Alembic, no Docker image, no front-end build.
+  That is not a compromise — it is what a single-user local tool should look like.</p>
+</div>
+
+<h4>What this deliberately rules out</h4>
+<ul class="clean">
+  <li><b>No Node toolchain.</b> No <code>package.json</code>, no lockfile, no <code>node_modules</code>, no build
+  step.</li>
+  <li><b>No Celery or Redis.</b> The unique index on <code>outreach.event_key</code> <i>is</i> a work queue. A
+  worker is a loop that claims and acknowledges, run by systemd.</li>
+  <li><b>No ODM.</b> The <code>sgc</code> repos, 30 indexes and validators are written and tested.</li>
+  <li><b>No migrations framework.</b> <code>sgc/schema.py</code> applies validators idempotently.</li>
+  <li><b>No SPA.</b> Server-rendered HTML with HTMX fragment swaps.</li>
+</ul>
+
+<h4>Where Python is weaker, and the answer</h4>
+<p>
+  <b>Rich interaction</b> — HTMX covers 90% of it; the rest (dragging a volunteer between teams) is one ~10 KB
+  vanilla JS file. "No build step" is not the same as "no JavaScript". <b>Design polish</b> — not needed here; this
+  is a tool for four people who care whether the venue got called. Spend the saved time on ingestion.
+</p>
+
+<div class="callout idea">
+  <p><b>Bonus: the AI side is Python too.</b> StackShak's agent is FastAPI, so the console talks to the LLM
+  gateway and notification service with the same <code>httpx</code> client, the same Pydantic models and the same
+  test fixtures. There is no language boundary anywhere in this system.</p>
+</div>
+
+<p style="margin-bottom:0">
+  <b>One environment note.</b> The box has only <b>Python 3.10.12</b> system-wide, but <code>uv</code> is present,
+  so <code>uv python install 3.12</code> fetches a modern interpreter without touching the system one. Move in
+  Phase 2 — it also lets you drop the legacy stack that currently pins you.
+</p>
+
+<h4>Settings → Integrations: the screen that should have existed first</h4>
+
+<p>
+  Sixteen external systems touch this console, and until now the only place that fact lived was a scatter of
+  <code>.env</code> files, a README and your memory. Three of them are broken right now: the local LLM points at
+  a disk that is not mounted, the reply classifier has no knowledge base to search, and the LinkedIn poster needs
+  a browser driver that was never installed. All three fail <i>inside a script you only notice after it has run</i>.
+</p>
+
+<p>
+  The screen answers three questions per row, and the middle one is the useful one:
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Column</th><th>Question</th><th>Why it is on the screen</th></tr></thead>
+    <tbody>
+      <tr><td><b>What is it</b></td><td>Which system, doing which job, in one line</td><td>So nobody has to remember that <code>email_monitor</code> is the reply classifier.</td></tr>
+      <tr><td><b>What it needs</b></td><td>The credential or precondition it depends on</td><td>“App password, 12 <code>.env</code> files” is what you rotate when it leaks. “Needs <code>kb/</code>” is why it has never answered.</td></tr>
+      <tr><td><b>Is it working</b></td><td>Connected · needs attention · broken · not configured</td><td>A coloured state, not a log line. <b>Test all</b> re-runs every check and writes the result to the run log.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout danger">
+  <p><b>The honest column.</b> Twelve <code>.env</code> files hold this console's secrets in plain text, inside a
+  <b>public repository</b> — that is how the GiveCamp mailbox password ended up in <code>Notes.md</code>. So the
+  Gmail row cannot show an unqualified green tick. Until credentials move to a keyring, “connected” means “a
+  secret is sitting in a text file”, and the screen should say so rather than hiding it behind a colour.</p>
+</div>
+
+<h4>Backups, and asking the database questions</h4>
+
+<p>
+  The kernel is a local MongoDB with <b>9 collections, 30 indexes, 3,918 send records</b> and the only evidence
+  that 3,613 organizations were contacted. Today it has no copy on any other disk. That is the one piece of this
+  design that is not optional. <b>The console backs up; it does not restore</b> — see the last row below.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Concern</th><th>Decision</th><th>Why not the obvious alternative</th></tr></thead>
+    <tbody>
+      <tr><td><b>Copy</b></td><td><code>mongodump --gzip</code>, run when you press the button</td><td>Not a <code>cp</code> of the data directory. No timer, no cron, nothing in the background that can silently stop working.</td></tr>
+      <tr><td><b>Destination</b></td><td><code>/media/microshak/Data3/sgc-backups</code> — a different physical disk</td><td>A backup beside the database on the same disk survives a mistake, not a failure.</td></tr>
+      <tr><td><b>Retention</b></td><td><b>Three archives.</b> Each push deletes the fourth</td><td>A manual backup you never prune becomes a disk you never reclaim. Three is enough to cover “I broke it just now” and small enough to stay visible.</td></tr>
+      <tr><td><b>Check</b></td><td>The dump exits zero and the archive opens</td><td>Enough to know the file is not truncated. The screen stops there.</td></tr>
+      <tr><td><b>Restore</b></td><td><b>Not in the console.</b> A terminal command, by hand, with the database stopped</td><td>No restore button, no scratch database, no swap step — nothing on the screen can overwrite live data, which is the guardrail.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  For querying, there are two doors and they both open one way. The app keeps its own write connection to
+  <code>sgc</code>; everything else — this console's Data screen, an agent, Claude Desktop — asks questions through
+  a <b>read-only</b> door:
+</p>
+
+<ol class="clean">
+  <li><b>An MCP server, <code>sgc-mongo</code>.</b> Tools: <code>list_collections</code>, <code>describe</code>,
+  <code>find</code>, <code>aggregate</code>, <code>count</code>. Capped at 500 documents and 10 seconds, with
+  <code>$out</code> and <code>$merge</code> rejected. It lives in StackShak, not this repo, so every agent in the
+  house uses the same door.</li>
+  <li><b>A skill on top of it.</b> You ask “how many Oregon nonprofits have never been contacted?” and get
+  <i>141 of 224</i> — with the aggregation it ran shown underneath. Natural language in, an auditable query out,
+  never a number with no provenance.</li>
+</ol>
+
+<div class="callout danger">
+  <p><b>The restriction is in the database, not in the prompt.</b> The MCP server connects as <code>sgc_ro</code>,
+  a user with <code>read</code> on <code>sgc</code> and nothing else. A write-capable connection plus a confident
+  language model is one hallucinated <code>deleteMany</code> away from an incident — and “please don't delete
+  anything” in a system prompt is not a permission model. Every query is also logged with its shape and duration,
+  because “where did this number come from” deserves an answer three weeks later.</p>
+</div>
+
+<h3>8.8 · Access and deployment</h3>
+
+<p>
+  No authentication. It is your machine, the data is yours, and a login screen would only be a speed bump you
+  click past forty times a day. That deletes the users table, session middleware, password hashing, TOTP and
+  password reset — and it is the right call.
+</p>
+
+<pre><span class="c"># the entire access model</span>
+uvicorn app.main:app --host <span class="s">127.0.0.1</span> --port <span class="s">8100</span></pre>
+
+<div class="grid g2">
+  <div class="card" style="border-left:4px solid var(--teal)">
+    <h4 style="margin-top:0">Why this is safe enough</h4>
+    <ul class="clean" style="margin-bottom:0">
+      <li><b>Loopback only.</b> <code>127.0.0.1</code>, never <code>0.0.0.0</code> — the default must be the safe
+      one, so a misconfigured unit cannot expose it.</li>
+      <li><b>No hostname.</b> Nothing in DNS points here and no port is forwarded.</li>
+      <li><b>The OS is the login.</b> If a few other GiveCamp members need it, they reach it over
+      <code>ssh -L 8100:127.0.0.1:8100</code> or Tailscale.</li>
+    </ul>
+  </div>
+  <div class="card" style="border-left:4px solid var(--amber)">
+    <h4 style="margin-top:0">The one hardening step worth taking</h4>
+    <p style="font-size:14.4px">A localhost service is still reachable <i>from your own browser</i>, so any page
+    you visit can try to POST to it, and DNS rebinding can make it look same-origin. Five lines close that:</p>
+    <ul class="clean" style="margin-bottom:0">
+      <li>Reject a <code>Host</code> that isn't <code>127.0.0.1:8100</code> or <code>localhost:8100</code>.</li>
+      <li>Send no CORS headers at all.</li>
+      <li><code>POST</code> for every mutation; no state change on <code>GET</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<p><b>Deployment — no Caddy, no TLS, no tunnel.</b> systemd runs the app and its workers directly:</p>
+
+<pre>sgc-web.service         <span class="c">uvicorn · 127.0.0.1:8100 · the console</span>
+sgc-worker-inbound      <span class="c">IMAP → inbox</span>
+sgc-worker-outbound     <span class="c">send queue</span>
+sgc-worker-ingest       <span class="c">GiveButter / WordPress</span>
+sgc-worker-discovery    <span class="c">venues, prospects</span>
+sgc-report.timer        <span class="c">nightly rollups</span></pre>
+
+<div class="callout warn">
+  <p><b>Without auth, your two guardrails are the approval gate and your backups.</b> The Outbox still stands
+  between a mistake and 3,918 recipients — that is a workflow feature, not an auth feature, and it earns its keep
+  for a single user. And because nothing protects you from yourself, soft-delete everything and keep a tested
+  Mongo backup. A wrong bulk action is far likelier than an intruder.</p>
+</div>
+
+<div class="callout info">
+  <p><b>PII note.</b> This machine will hold volunteer and donor records for several hundred people. Keep
+  full-disk encryption on, keep <code>.env</code> and all exports out of the public repo, and never log an email
+  body or phone number at <code>INFO</code>. The repo being public is the one thing that does not change just
+  because the app is local.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="prototype">
+<h2><span class="n">09</span>The design prototype</h2>
+
+<p class="lede">
+  Twenty-eight clickable screens in <code>redesign/</code>, sharing one stylesheet. The first twenty are the
+  three sections built to full detail — <b>Volunteers</b> (01–12), <b>Nonprofits</b> (13–19) and <b>Money</b>
+  (20–22). The rest is the wider console design. This is the fastest way to agree on what the thing looks like — quicker to critique a screen
+  than to describe one.
+</p>
+
+<div class="shots">
+  <a class="shot2" href="../../redesign/volunteers.html">
+    <span class="n">01 · volunteers</span><b>Roster</b>
+    <span>268 people in an editable sheet. Every cell saves in place; adding someone is the empty row at the bottom.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-campaigns.html">
+    <span class="n">02 · volunteers</span><b>Campaigns</b>
+    <span>A list, a template, an interval. Five campaigns for the season — one of them never sent.</span>
+  </a>
+  <a class="shot2" href="../../redesign/assistant.html">
+    <span class="n">03 · volunteers</span><b>Assistant</b>
+    <span>Ask it to build a campaign from an existing list and template. It shows the plan, then does it.</span>
+  </a>
+  <a class="shot2" href="../../redesign/assistant-what.html">
+    <span class="n">04 · volunteers</span><b>Assistant — scope</b>
+    <span>One assistant on every screen, scoped by section, plans before it writes, and never sends.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-campaign.html">
+    <span class="n">05 · volunteers</span><b>One campaign</b>
+    <span>The three bindings on one screen, with the queue and a 21-hour estimate that updates as you change the pace.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-lists.html">
+    <span class="n">06 · volunteers</span><b>Lists</b>
+    <span>The spreadsheet tabs, rebuilt: a named subset paired with the template that goes to it, plus overlap reporting.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-list.html">
+    <span class="n">07 · volunteers</span><b>One list</b>
+    <span>Add and remove people in place. Removing from a list never touches the roster or the history.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-templates.html">
+    <span class="n">08 · volunteers</span><b>Templates</b>
+    <span>The ten HTML emails, paired with the lists that use them — instead of ten files and twelve .env profiles.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-template.html">
+    <span class="n">09 · volunteers</span><b>Template editor</b>
+    <span>HTML on the left, live preview on the right, merge fields and checks that stop a stale venue returning.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-listings.html">
+    <span class="n">10 · volunteers</span><b>Websites &amp; listings</b>
+    <span>A tile per directory. Click one and real Chrome fills the listing over CDP, pausing wherever you need to sign in. New season, everything resets.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-communities.html">
+    <span class="n">11 · volunteers</span><b>Communities</b>
+    <span>17 tiles, one grid. Each drafts copy against that community's own rules, posts over CDP, or hands you the steps when there is nothing to automate.</span>
+  </a>
+  <a class="shot2" href="../../redesign/volunteer-report.html">
+    <span class="n">12 · volunteers</span><b>Report — four tabs</b>
+    <span>The reading half only: overview, email, signups, volunteer types. On the real 2026 numbers.</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofits.html">
+    <span class="n">13 · nonprofits</span><b>Roster</b>
+    <span>6,417 from the IRS export, editable in place. 3,613 contacted, 2,804 to go — and an empty Stage column that says why.</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofit-campaigns.html">
+    <span class="n">14 · nonprofits</span><b>Campaigns</b>
+    <span>The same object as Volunteers, pointed at organizations. Three campaigns, one of which reaches the 2,804 never contacted.</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofit-campaign.html">
+    <span class="n">15 · nonprofits</span><b>One campaign</b>
+    <span>A saved list of 2,804 with its provenance, the nonprofit template, and a 40-day estimate that comes straight from the old .env.</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofit-lists.html">
+    <span class="n">16 · nonprofits</span><b>Lists</b>
+    <span>The same list engine pointed at organizations — including the 3,613 we actually sent to.</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofit-templates.html">
+    <span class="n">17 · nonprofits</span><b>Templates</b>
+    <span>The nonprofit emails paired with their lists, plus the <code>.env</code> naming trap that made "volunteer" mean "nonprofit".</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofit-template.html">
+    <span class="n">18 · nonprofits</span><b>Template editor</b>
+    <span>Organization-level merge fields, and a warning that 156 recipients are merged or delinquent before you send.</span>
+  </a>
+  <a class="shot2" href="../../redesign/nonprofit-notes.html">
+    <span class="n">19 · nonprofits</span><b>Notes</b>
+    <span>Provenance as an editable page: where the list came from, what the statuses mean, what is still unknown.</span>
+  </a>
+  <a class="shot2" href="../../redesign/money-campaigns.html">
+    <span class="n">20 · money</span><b>Money campaigns</b>
+    <span>Asking for money has the same shape. Two draft appeals and one finished — with raised-against-goal on every tile.</span>
+  </a>
+  <a class="shot2" href="../../redesign/money-campaign.html">
+    <span class="n">21 · money</span><b>One appeal</b>
+    <span>412 lapsed donors, one ask, and an “asked in the last 90 days” rule that stops the same person being asked twice.</span>
+  </a>
+  <a class="shot2" href="../../redesign/grants.html">
+    <span class="n">22 · money</span><b>Grants</b>
+    <span>Every funder grouped by the month the application is due, each tile opening the form with the answers filled in.</span>
+  </a>
+  <a class="shot2" href="../../redesign/pipeline.html">
+    <span class="n">23</span><b>Pipeline board</b>
+    <span>One board for five kinds. The columns are the stage tuple; change the tuple and the columns change.</span>
+  </a>
+  <a class="shot2" href="../../redesign/venues.html">
+    <span class="n">24</span><b>Venues</b>
+    <span>The real call list — real names, real phone numbers, 1 of 69 contacted. Call script and outcome logging inline.</span>
+  </a>
+  <a class="shot2" href="../../redesign/sponsors.html">
+    <span class="n">25</span><b>Sponsors</b>
+    <span>Pipeline plus the benefits checklist that decides whether they renew next year.</span>
+  </a>
+  <a class="shot2" href="../../redesign/integrations.html">
+    <span class="n">26</span><b>Integrations</b>
+    <span>Sixteen outside systems, what each needs to keep working, and whether it answers today.</span>
+  </a>
+  <a class="shot2" href="../../redesign/data.html">
+    <span class="n">27</span><b>Data &amp; backups</b>
+    <span>Local Mongo backups, kept on a second disk, plus a read-only MCP server and skill for asking the database questions.</span>
+  </a>
+  <a class="shot2" href="../../redesign/facts.html">
+    <span class="n">28</span><b>Facts</b>
+    <span>The venue field is empty on purpose. One save re-renders ten templates, 26 copies, a deck and the WordPress file.</span>
+  </a>
+</div>
+
+<p style="font-size:13.6px;color:var(--muted)">
+  Start with <a href="../../redesign/index.html">the prototype index</a>, or jump straight to the two screens you
+  would use daily.
+</p>
+
+<h3>What I'd critique first</h3>
+<ol class="clean">
+  <li><b>Volunteers → Roster.</b> Is editing-in-place the right model, or do you want a real spreadsheet feel with
+  keyboard navigation, copy/paste and column resize? The mockup is only the idea; the behaviour is the decision.</li>
+  <li><b>Volunteers → Lists.</b> Is "one list, one template" right, or do you want a list to carry several
+  templates (invite, reminder, thank-you)?</li>
+  <li><b>Nonprofits → Roster.</b> 6,417 rows is a lot to put in a spreadsheet-shaped table. Do you want the
+  editable grid, a search-first list, or both with a toggle?</li>
+  <li><b>Nonprofits → Notes.</b> Is one notes page per list right, or do you want free-form notes attached to
+  individual organizations too?</li>
+  <li><b>Today.</b> If the daily loop is wrong, nothing else matters. Is "needs you" the right list? Are those six
+  numbers the six you care about?</li>
+  <li><b>Density.</b> The mockups are deliberately tight (13.5px base). If they feel cramped, that is a real
+  signal and easy to change.</li>
+  <li><b>What is missing.</b> Nothing here models logistics, schedule, or day-of check-in. If those matter more
+  than grants, the order changes.</li>
+</ol>
+
+<h3>Design rules applied</h3>
+<div class="grid g3">
+  <div class="card"><h4 style="margin-top:0">Dense, not pretty</h4><p style="margin-bottom:0;font-size:14px">Tight rows, small chips, 13.5px base. A tool you use for twenty minutes, not a page you admire.</p></div>
+  <div class="card"><h4 style="margin-top:0">Colour means state</h4><p style="margin-bottom:0;font-size:14px">Teal done · blue in progress · amber stuck · red overdue. Nothing is coloured for decoration.</p></div>
+  <div class="card"><h4 style="margin-top:0">Every number is a link</h4><p style="margin-bottom:0;font-size:14px">"68 calls behind" opens the 68. A dashboard you cannot click through is a poster.</p></div>
+  <div class="card"><h4 style="margin-top:0">One board, five kinds</h4><p style="margin-bottom:0;font-size:14px">Pipelines share a component. Only the stage list and detail fields differ, so a new pipeline is configuration.</p></div>
+  <div class="card"><h4 style="margin-top:0">Show the guardrail</h4><p style="margin-bottom:0;font-size:14px">Empty venue, unverified email, missing acknowledgment — the UI says why, not just that something is wrong.</p></div>
+  <div class="card"><h4 style="margin-top:0">No modal mazes</h4><p style="margin-bottom:0;font-size:14px">Detail is a side pane. You keep your place in the list while you work.</p></div>
+</div>
+
+<div class="callout warn">
+  <p><b>What is real in the mockups.</b> Organization counts (6,417 · 709 · 119 · 80 · 12 · 5), venue names and
+  phone numbers, the EIN, the three volunteer CSVs and their exact row counts (29 · 128 · 268) and header shapes,
+  the ten volunteer template names and their real subject lines, the nonprofit coverage numbers (6,417 total ·
+  6,413 with email · 3,613 emailed · 3,088/200/129 Active/Delinquent/Merged · 6,193 WA), the 26-channel split,
+  3,918 lifetime sends, the TEEEM deadlines, the 8.4 KB knowledge base, "Building 122 in 19 of 26 copies", and
+  the empty suppressions table.
+  <b>What is invented:</b> individual volunteer, donor and sponsor names, per-person send counts, dollar amounts,
+  and the stage distributions. Sample data, shaped to be plausible.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="data">
+<h2><span class="n">10</span>Data model</h2>
+
+<p class="lede">
+  The kernel is good. These are additions, not a redesign — and the first two rows carry most of the value.
+</p>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Collection</th><th>Change</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>organizations.pipeline</code></td><td>Finish <code>PIPELINE_STAGES</code> for all six kinds; add <code>next_action</code>, <code>due</code>, <code>owner</code>; add <code>donor</code> to <code>PEOPLE_ROLES</code></td><td>The single change that turns five modules into one pipeline view. Three kinds currently cannot record progress at all.</td></tr>
+      <tr><td><code>interactions</code> <span class="tag-new">new</span></td><td>One row per touch — email, call, form, meeting, note — with subject, channel, body, outcome</td><td>Every pipeline needs a history. <code>outreach</code> covers outbound email only; a phone call has nowhere to live.</td></tr>
+      <tr><td><code>messages</code> <span class="tag-new">new</span></td><td>One row per outbound message with the state machine, rendered body snapshot and <code>event_key</code></td><td>The Outbox, the dashboard and retry safety all come from this. Absorbs the claim role of <code>outreach</code>.</td></tr>
+      <tr><td><code>donations</code> + <code>acknowledgments</code> <span class="tag-new">new</span></td><td>Gift ledger, fund designation, source, generated letters</td><td>The one genuinely new domain; required for $250+ substantiation.</td></tr>
+      <tr><td><code>sponsorship_agreements</code> + <code>grants</code> <span class="tag-new">new</span></td><td>What a sponsor was promised and what is still owed; grant deadlines and report obligations</td><td>Benefits owed is where sponsor relationships quietly fail.</td></tr>
+      <tr><td><code>facts</code> <span class="tag-new">new</span></td><td>A versioned document — or <code>facts.yaml</code> loaded into <code>settings</code></td><td>One source of truth for date, venue, EIN, tiers, links. The highest-value addition here.</td></tr>
+      <tr><td><code>lists</code> <span class="tag-new">new</span></td><td><code>list_id</code>, name, description, kind, optional rule, <code>template_id</code>, members (person <b>or</b> org refs), last_used_at</td><td>Replaces the three volunteer CSVs, the twelve <code>.env</code> profiles and the contacted-nonprofit segment. One collection for both record types.</td></tr>
+      <tr><td><code>templates</code> <span class="tag-new">new</span></td><td><code>template_id</code>, campaign, version, subject, body, <code>rendered_from_facts</code> hash, paired lists</td><td>Templates become data the console can edit and version, instead of ten HTML files on disk. The hash is how a stale render gets caught.</td></tr>
+      <tr><td><code>inbox_threads</code> / <code>inbox_messages</code> <span class="tag-new">new</span></td><td>Replace the SQLite store (574 threads, 534 response rows)</td><td>The console has to read it; a laptop SQLite file cannot serve a request.</td></tr>
+      <tr><td><code>outreach</code></td><td>Keep as the immutable event log; <code>messages</code> references it</td><td>3,918 rows of history. Do not migrate — layer over it.</td></tr>
+      <tr><td><code>channels</code></td><td>Add <code>season</code>, per-season <code>activity</code> and <code>converted</code>. The site list stays global; the posting history is per season.</td><td>That is what makes January a blank slate without deleting anything. A channel's status derives from its latest run in the current season.</td></tr>
+      <tr><td><code>campaigns</code></td><td>Add <code>list_id</code> + <code>template_id</code> (the bindings), and <code>delivery{interval_seconds, window_start, window_end, start_at}</code>, <code>goal_amount</code>, plus <code>sender</code>. Add <code>donor_appeal</code> and <code>sponsor_renewal</code> to <code>CAMPAIGN_KINDS</code>. The collection already holds 11 rows.</td><td>This is how twelve <code>.env</code> profiles become rows — and how the hardcoded 600-second floor becomes a per-audience field.</td></tr>
+      <tr><td><code>suppressions</code></td><td><b>Fix the pipeline.</b> Currently 0 rows after 3,918 sends.</td><td>Deliverability and legal exposure.</td></tr>
+      <tr><td><code>jobs</code> <span class="tag-new">new</span></td><td>Name, schedule, last run, status, error</td><td>The Jobs screen and "did the poll run?"</td></tr>
+      <tr><td><code>runs</code></td><td>Keep the shape; add <code>channel_id</code>, <code>result_url</code>, <code>screenshot</code>, <code>step_log</code>. 28 rows already prove the pattern.</td><td>A channel's status should be derived from its latest run, not typed into a field. This is what stops the GeekWire "posted vs CAPTCHA" drift.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout idea">
+  <p><b>Don't migrate, layer.</b> <code>outreach</code> already has the right shape and 3,918 rows of history.
+  Adding a <code>messages</code> collection that <i>references</i> it means no risky backfill.
+  <code>organizations</code> and <code>people</code> need only the pipeline additions — the 7,342 existing rows and
+  their 30 indexes do not change at all.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="roadmap">
+<h2><span class="n">11</span>Roadmap</h2>
+
+<p class="lede">
+  Ordered so every phase leaves the system working and the venue search is never blocked. Each phase has an exit
+  test you can actually run.
+</p>
+
+<div class="card" style="border-left:4px solid var(--red)">
+  <h4 style="margin-top:0">Phase 0 · Stop the bleeding <span style="font-weight:400;color:var(--muted)">— this week, no new features</span></h4>
+  <ul class="clean" style="margin-bottom:10px">
+    <li><b>Rotate the password in <code>Notes.md</code></b> and remove credentials from tracked files. Purge
+    history if you can.</li>
+    <li>Add a <code>.gitignore</code> rule for <code>Skills/</code> secrets in StackShak; rotate that token.</li>
+    <li>Delete the dead tree: <code>linkedin/</code>, <code>Fundraising/mail_service/</code>,
+    <code>sponsorship-spider/</code>, <code>email_monitor/scheduler.py</code> and <code>router.py</code>,
+    <code>email_monitor/mail_service/</code>, <code>debug.html</code>, <code>image.png</code>,
+    <code>Daily.md</code>, <code>SECRET.md</code>.</li>
+    <li>Rewrite <code>docs/prds/README.md</code> to reference only files that exist. Add <code>ops/README.md</code>
+    — a truth table of what is real.</li>
+    <li>Decide the event date and whether a venue is confirmed. Freeze that answer.</li>
+  </ul>
+  <p style="margin-bottom:0;font-size:13.6px;color:var(--muted)"><b>Exit test:</b> a fresh clone passes
+  <code>pytest</code>, contains no credentials, and its README matches reality.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--purple)">
+  <h4 style="margin-top:0">Phase 1 · Shared AI platform <span style="font-weight:400;color:var(--muted)">— 1–2 weeks, in StackShak</span></h4>
+  <ul class="clean" style="margin-bottom:10px">
+    <li>Add <code>ports.md</code>, a root <code>README.md</code>/<code>AGENTS.md</code>, and the
+    <code>services/</code> layout with a generic installer.</li>
+    <li>Build <code>llm-gateway</code> (<code>8090</code>) with model aliases, <code>notify</code>
+    (<code>8093</code>), <code>embed</code> (<code>8092</code>).</li>
+    <li>Move <code>telegram-mcp</code> in as <code>mcp-telegram</code>; add <code>mcp-browser</code>.</li>
+    <li>Wrap vision and search containers in units with <code>RequiresMountsFor</code> and
+    <code>Restart=on-failure</code>.</li>
+    <li>Point this repo at <code>8090</code>. Delete <code>llm-server/</code> and the dangling <code>models</code>
+    symlink.</li>
+  </ul>
+  <p style="margin-bottom:0;font-size:13.6px;color:var(--muted)"><b>Exit test:</b>
+  <code>curl :8090/v1/models</code> lists aliases; this repo has zero model weights and zero <code>llm.sh</code>;
+  every AI feature is either working or raising one clear error.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--teal)">
+  <h4 style="margin-top:0">Phase 2 · Kernel, services, facts <span style="font-weight:400;color:var(--muted)">— 2–3 weeks</span></h4>
+  <ul class="clean" style="margin-bottom:10px">
+    <li>Restructure into <code>packages/{kernel,services,adapters,facts}</code>.</li>
+    <li><code>pyproject.toml</code> + <code>uv</code> + <code>ruff</code>, and move to Python 3.12 — this makes
+    <code>sgc</code> an installable package instead of a folder that only imports from the repo root.</li>
+    <li>Write <code>facts.yaml</code> and the Jinja templates. Re-render all ten email templates and 26 channel
+    copies from it — <b>this is the Building 122 sweep, done once.</b></li>
+    <li>Finish <code>PIPELINE_STAGES</code> for all six kinds; add <code>next_action</code>, <code>due</code>,
+    <code>owner</code>; add the <code>donor</code> role.</li>
+    <li>Extract <code>send_campaign</code> out of <code>send_org_emails.py</code>; implement the
+    <code>messages</code> state machine; move GMailer and <code>send_next.py</code> onto it.</li>
+    <li>Fix the suppression pipeline and backfill from an IMAP bounce scan.</li>
+  </ul>
+  <p style="margin-bottom:0;font-size:13.6px;color:var(--muted)"><b>Exit test:</b> deleting every CLI file breaks
+  no business logic; a venue change in <code>facts.yaml</code> propagates everywhere with one command.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--blue)">
+  <h4 style="margin-top:0">Phase 3 · Console v1 — the outreach core <span style="font-weight:400;color:var(--muted)">— 4–6 weeks</span></h4>
+  <ul class="clean" style="margin-bottom:10px">
+    <li>FastAPI bound to loopback, and the scaffolding: <b>one list view + one detail view, driven by pipeline
+    stage</b>.</li>
+    <li>First screens, in this order: <b>Today</b>, <b>Outbox</b>, <b>Inbox</b>, <b>Audience</b>. Today because it
+    is the reason to open the app; Outbox because it makes the gate real; Inbox because it replaces the email
+    monitor.</li>
+    <li>Import the 574 threads and 534 response rows into Mongo; retire the graph, Milvus and Phoenix; rebuild the
+    inbound worker as a plain loop with the KB in the prompt.</li>
+  </ul>
+  <p style="margin-bottom:0;font-size:13.6px;color:var(--muted)"><b>Exit test:</b> a campaign is created,
+  reviewed, approved, sent and replied to entirely in the browser — and Today tells you what to do next.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--amber)">
+  <h4 style="margin-top:0">Phase 4 · Five pipelines + ingestion <span style="font-weight:400;color:var(--muted)">— 3–4 weeks</span></h4>
+  <ul class="clean" style="margin-bottom:10px">
+    <li><b>Ingestion first:</b> <code>import_givebutter</code>, <code>import_wp_forms</code>, and manual entry for
+    venue calls. Without these, every screen is empty.</li>
+    <li>Then the detail panels: Volunteers (roster, teams, assignment), Sponsors (agreement + benefits),
+    Venues (call outcomes), Nonprofits (application → project), Donors (giving history + letters).</li>
+    <li>Publish <code>facts.json</code> to the WordPress host so the date and venue stop drifting.</li>
+    <li>Reconcile attribution from imported signups — expect this to be the fiddliest part of the project.</li>
+  </ul>
+  <p style="margin-bottom:0;font-size:13.6px;color:var(--muted)"><b>Exit test:</b> a volunteer who signs up on
+  GiveButter appears in the roster with a source channel and gets assigned, with no manual step; the WordPress
+  page reads its date and venue from the console.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--green)">
+  <h4 style="margin-top:0">Phase 5 · Operations <span style="font-weight:400;color:var(--muted)">— ongoing</span></h4>
+  <ul class="clean" style="margin-bottom:10px">
+    <li>systemd units and timers for every process; <code>ops/status.sh</code> as the single health view.</li>
+    <li>Mongo backups with a tested restore; assets out of git into an object store.</li>
+    <li>Retire <code>tools/migrate_sheets.py</code>, the <code>archive/</code> payload and
+    <code>migration/</code> snapshots to cold storage.</li>
+  </ul>
+  <p style="margin-bottom:0;font-size:13.6px;color:var(--muted)"><b>Exit test:</b> reboot the machine and
+  everything comes back by itself; a job failure shows up in the Jobs screen.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="risks">
+<h2><span class="n">12</span>Risks</h2>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Risk</th><th>Severity</th><th>Now</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td><b>Credentials in a public repo</b> — <code>Notes.md</code> holds a live email password; StackShak holds OAuth tokens untracked in a public repo</td><td><span class="chip c-broken">critical</span></td><td>Live</td><td>Rotate both today. Purge or accept history. Add the ignore rule.</td></tr>
+      <tr><td><b>Stale event facts published</b> — 19 of 26 channel copies advertise a lost venue and a past date</td><td><span class="chip c-broken">critical</span></td><td>Live</td><td><code>facts.yaml</code> + re-render in Phase 2. Until then, stop sending from existing copy.</td></tr>
+      <tr><td><b>WordPress drifts from the console</b> — two systems describing one event, updated by hand</td><td><span class="chip c-partial">high</span></td><td>New with this scope</td><td>Publish <code>facts.json</code> in Phase 4. Until then, one named person owns both updates.</td></tr>
+      <tr><td><b>Ingestion is the unknown</b> — signup and application sources are unconfirmed, and most of the product depends on them</td><td><span class="chip c-partial">high</span></td><td>Unknown</td><td>Resolve question 3 before Phase 3. Build importers before the screens that show their output.</td></tr>
+      <tr><td><b>AI features silently degraded</b> — 401 on every call, caught and swallowed</td><td><span class="chip c-partial">high</span></td><td>Live</td><td>Adapters raise instead of falling back. One gateway. Health check in the console.</td></tr>
+      <tr><td><b>No suppression record</b> — 0 rows after 3,918 sends</td><td><span class="chip c-partial">high</span></td><td>Live</td><td>Run the bounce scan, backfill, and make bounce → suppression atomic.</td></tr>
+      <tr><td><b>The signup target disagrees with itself</b> — <code>report_data.js</code> says 100, <code>README.md</code> and PRD 0 say 251</td><td><span class="chip c-partial">medium</span></td><td>Live</td><td>Fix the generator. Every "% of target" number in every report is wrong until you do.</td></tr>
+      <tr><td><b>68 venue calls behind</b> — the list is ready and unused</td><td><span class="chip c-partial">high</span></td><td>Live</td><td>The console does not fix this; a calendar block does. At 6 calls a day it closes in eleven working days.</td></tr>
+      <tr><td><b>CSV / Mongo divergence</b> — Consulting's registry has 0 emails while Mongo has 107</td><td><span class="chip c-partial">medium</span></td><td>Live</td><td>One writer per fact. CSVs become exports, never inputs.</td></tr>
+      <tr><td><b>GPU contention</b> — 10.5 of 12 GB is vision</td><td><span class="chip c-partial">medium</span></td><td>Structural</td><td>Small text model on CPU; remote for quality; alias-based gateway.</td></tr>
+      <tr><td><b>Data drive dependency</b> — <code>/media/microshak/Data3</code> has no fstab entry</td><td><span class="chip c-partial">medium</span></td><td>Structural</td><td><code>RequiresMountsFor</code> on every unit, and an fstab entry.</td></tr>
+      <tr><td><b>Workers stop when the laptop sleeps</b></td><td><span class="chip c-partial">medium</span></td><td>New with local-only</td><td>If it matters, move workers to an always-on box while the console stays local — same code, two hosts.</td></tr>
+      <tr><td><b>Bus factor of one</b>, no backups, no run history</td><td><span class="chip c-partial">medium</span></td><td>Structural</td><td>Phase 5 backups with a tested restore, and this document as the onboarding path.</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="questions">
+<h2><span class="n">13</span>Questions for you</h2>
+
+<p class="lede">
+  These change the design, so I would rather ask than assume. Nothing has been built — the mockups are static, and
+  this document is the conversation.
+</p>
+
+<ol class="q">
+  <li><b>What is the event date and venue now?</b> The live copy says October 16, 2026 at Microsoft Building 122.
+  Today is December 7, 2026, so that date has passed and that venue is gone. Is the next event 2027? Is anything
+  confirmed? This sets <code>facts.yaml</code>, the WordPress page and how much copy has to be rewritten.</li>
+
+  <li><b>Which pipeline first?</b> Venue is urgent and 80% built; Volunteers has the biggest manual burden;
+  Sponsors is where the money is. I would sequence <b>Venues → Volunteers → Sponsors → Nonprofits → Donors</b> —
+  but your calendar should decide, not mine.</li>
+
+  <li><b>Where do volunteer signups and nonprofit applications actually live?</b> GiveButter, a WordPress form, or
+  both? I could not confirm this from the repo. It decides whether ingestion is an API pull, a webhook, a CSV
+  import or an IMAP parse — and it is the biggest unknown in the plan.</li>
+
+  <li><b>What are tabs 4, 5 and 6?</b> I read your description as: tabs 1–3 are the actionable ones (overview,
+  listings, communities) and 4–6 are the reporting half, so I mapped them onto what the old deck already had —
+  email by audience, cumulative signups, volunteer types. If you meant three <i>different</i> reports, that is the
+  one place this section is guesswork.</li>
+
+  <li><b>Does the console stop at planning, or absorb day-of operations?</b> Check-in, on-site team matching,
+  swag and dietary lists, last-minute changes. Planning-only is a smaller, calmer build; day-of means it has to
+  survive a room full of people and bad wifi.</li>
+
+  <li><b>Am I reading "startup as a service" correctly?</b> I took it as: every process runs as a systemd unit
+  installed by a script, starts at boot, restarts on failure, and reports health — so nothing needs a terminal
+  window. If you meant paid hosting or containers, section 7 needs rework.</li>
+
+  <li><b>How far does money go?</b> My reading is narrow: record gifts, acknowledge them, track what sponsors owe,
+  reconcile against GiveButter payouts. Not accounting, AP/AR, payroll or tax filing. Confirm the line.</li>
+
+  <li><b>Does it need to run when the laptop is off?</b> The only real consequence of local-only: workers stop
+  when the machine sleeps, so no inbound mail is processed and no scheduled send fires. If that matters for
+  campaign windows, the workers can move to an always-on box while the console stays local.</li>
+
+  <li><b>How much appetite for local AI?</b> If DeepSeek for drafting plus a small CPU model for classification is
+  fine, the StackShak work shrinks to a gateway and a notification service. If local-only matters, the GPU
+  constraint needs a real answer — a second card, or model swapping.</li>
+
+  <li><b>What is the deadline?</b> If the next outreach wave is in a week, do Phase 0 only and stop. If it is in
+  three months, the full roadmap is realistic.</li>
+</ol>
+
+<hr class="sep">
+
+<p style="font-size:13.6px;color:var(--muted);margin-bottom:0">
+  Prepared from a read-only inspection of 21 folders, the live <code>sgc</code> MongoDB database, both GitHub
+  remotes and the StackShak service tree on 2026-12-07. No application code was modified — this document and the
+  twenty-six static mockups in <code>redesign/</code> are the only additions. Every status claim above is backed by a
+  specific artefact — a row count, a log line, a missing path, a failing check — rather than by the project's own
+  documentation, which in several places is out of date.
+</p>
+</section>
+
+</main>
+</div>
+
+</body>
+</html>

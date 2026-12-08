@@ -1,0 +1,62 @@
+# PRDs — the console build
+
+Seventeen PRDs for building the GiveCamp operations console from the reviewed design in `redesign/`. They are
+written to be executed **one at a time, by someone who has not read the others.**
+
+## How to use them
+
+> **Delegating to a coding agent?** Use [`AGENT-PROMPT.md`](AGENT-PROMPT.md) — it has the orchestrator prompt and
+> the per-PRD subagent prompt, already written to be pasted in.
+
+1. **Read [`00-BRIEF.md`](00-BRIEF.md) first.** It is the shared context: stack, repo map, data model, the ten
+   rules, how to run things. Every PRD assumes you have read it and nothing else.
+2. **Pick one PRD.** Read only that file. It repeats the context you need for its own task.
+3. **Follow the acceptance criteria.** They are numbered and checkable by someone who was not there.
+4. **Leave notes.** If you had to deviate, add an `## Execution notes` section at the bottom of that PRD file
+   saying what you changed and why. The next person reads the file, not your chat history.
+
+Soft dependencies are listed per PRD as "useful if present" — never as blockers. If a thing you need does not
+exist yet, build the smallest version of it inside your PRD and say so.
+
+## The set
+
+| # | PRD | Delivers | Size |
+|---|---|---|---|
+| 40 | [Console foundation](40-console-foundation.md) | FastAPI + Jinja app, shell, dark CSS, nav, empty roster | 1 d |
+| 41 | [Facts](41-facts.md) | `facts.yaml`, renderers, Facts screen, `dist/facts.json` | ½ d |
+| 42 | [Rosters](42-rosters.md) | Editable volunteers (268) and nonprofits (6,417), CSV import | 2 d |
+| 43 | [Campaigns](43-campaigns.md) | The object + create / rename / duplicate / delete | 1½ d |
+| 44 | [Campaign audience](44-campaign-audience.md) | Tab 1: lists, membership, the skip breakdown | 1½ d |
+| 45 | [Campaign template](45-campaign-template.md) | Tab 2: editable HTML, live preview, checks | 1 d |
+| 46 | [Campaign pipeline](46-campaign-pipeline.md) | Tabs 3–4: pace, estimate, approval, send worker | 2 d |
+| 47 | [Websites & listings](47-listings.md) | Channel tiles that drive real Chrome and stop before submit | 2 d |
+| 48 | [Communities](48-communities.md) | 17 room tiles: post where possible, honest steps where not | 1½ d |
+| 49 | [Volunteer report](49-volunteer-report.md) | Four tabs + inline-SVG chart, every number a link | 1 d |
+| 50 | [Grants](50-grants.md) | Tiles by due month + the form that fills itself | 2 d |
+| 51 | [Sponsors](51-sponsors.md) | Pipeline + the benefits-owed checklist | 1 d |
+| 52 | [Integrations](52-integrations.md) | 16 external systems and whether they answer | 1 d |
+| 53 | [Data & backups](53-data-backups.md) | Manual Mongo dumps (keep 3) + read-only MCP server | 1 d |
+| 54 | [Assistant](54-assistant.md) | Corner chat: plan → apply → undo, never sends | 3 d |
+| 55 | [Archive & agents](55-archive-and-agents.md) | Dead modules to `archive/`, root `AGENTS.md`, secrets | ½ d |
+| 56 | [Run it](56-runbook.md) | systemd user units, `doctor`, heartbeat | ½ d |
+
+**Total:** ~22 days of focused work. Nothing here needs a server, a cloud account, or a second person;
+everything runs on the laptop.
+
+## Suggested order
+
+`40 → 41 → 42 → 43 → 44 → 45 → 46` builds a working send loop. `47, 48, 49` are independent of each other and
+can be done in any order after 40. `50, 51` need 41; `52, 53` need only 40; `54` needs 43–46 to be useful;
+`55` can be done any time; `56` last.
+
+## What is deliberately not here
+
+No authentication PRD (there is none, on purpose). No Inbox, Outbox, Today dashboard, Reports page, Organizations
+cross-view, Donations ledger, Logistics, Schedule, Jobs, Applications or Projects — each was removed in the
+design review, and `docs/architecture/2026-12-systems-review.html` §8.1 records why. If you feel the need to
+build one, read that section first.
+
+## Executed PRDs
+
+Move a completed PRD to `docs/prds/completed/` and tick it in this table. Leave the file unchanged otherwise —
+the execution notes are the interesting part.

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizations · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>People</span><span class="sep">/</span><b>Organizations</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Organizations</h1>
+    <p>7,342 records across six kinds. Every pipeline is a lens on this one table — nothing is duplicated
+       per module.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Import CSV</button>
+    <button class="btn primary">+ Add organization</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat teal"><div class="k">Nonprofits</div><div class="v">6,417</div><div class="d">941 with contact email</div></div>
+  <div class="stat "><div class="k">Sponsor prospects</div><div class="v">709</div><div class="d">12 with verified contact</div></div>
+  <div class="stat warn"><div class="k">Venues</div><div class="v">80</div><div class="d">69 with phone</div></div>
+  <div class="stat "><div class="k">Colleges + groups</div><div class="v">17</div><div class="d">12 colleges, 5 groups</div></div>
+</div>
+
+<div class="toolbar">
+  <input class="input" placeholder="Search name, domain, contact…" style="width:270px">
+  <select class="select"><option>All kinds</option><option>nonprofit</option><option>sponsor_prospect</option><option>venue</option><option>college</option><option>consulting_firm</option></select>
+  <select class="select"><option>All stages</option><option>New</option><option>Contacted</option><option>Replied</option><option>Committed</option></select>
+  <select class="select"><option>Any contactability</option><option>Has email</option><option>Has phone</option><option>Suppressed</option></select>
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">10 of 7,342</span>
+</div>
+<div class="tablewrap">
+  <table class="data">
+    <thead><tr>
+      <th>Organization</th><th>Kind</th><th>City</th><th>Contact</th><th>Stage</th><th>Last touch</th><th></th>
+    </tr></thead>
+    <tbody><tr>
+      <td class="strong">Cascadia College</td>
+      <td><span class="pill">college</span></td>
+      <td class="dim">Bothell</td>
+      <td class="dim">Facilities Office</td>
+      <td><span class="chip st-amber"><span class="d"></span>Contacted</span></td>
+      <td class="dim">2 days ago</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Museum of Flight</td>
+      <td><span class="pill">venue</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">Event Rentals</td>
+      <td><span class="chip st-blue"><span class="d"></span>Visit scheduled</span></td>
+      <td class="dim">2 days ago</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Bellevue College</td>
+      <td><span class="pill">college</span></td>
+      <td class="dim">Bellevue</td>
+      <td class="dim">Campus Events</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">never</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">El Centro de la Raza</td>
+      <td><span class="pill">nonprofit</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">—</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">never</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Impact Hub Seattle</td>
+      <td><span class="pill">coworking</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">Membership</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">never</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Tableau</td>
+      <td><span class="pill">sponsor</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">Dana R. · CSR</td>
+      <td><span class="chip st-green"><span class="d"></span>Committed</span></td>
+      <td class="dim">yesterday</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Slalom</td>
+      <td><span class="pill">consulting</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">Talent</td>
+      <td><span class="chip st-blue"><span class="d"></span>Replied</span></td>
+      <td class="dim">5 days ago</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Madrona Venture Group</td>
+      <td><span class="pill">sponsor</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">Events</td>
+      <td><span class="chip st-amber"><span class="d"></span>Contacted</span></td>
+      <td class="dim">1 week ago</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">Urban League of Metropolitan Seattle</td>
+      <td><span class="pill">nonprofit</span></td>
+      <td class="dim">Seattle</td>
+      <td class="dim">Programs</td>
+      <td><span class="chip st-amber"><span class="d"></span>Reviewing</span></td>
+      <td class="dim">3 days ago</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr><tr>
+      <td class="strong">DigiPen Institute of Technology</td>
+      <td><span class="pill">college</span></td>
+      <td class="dim">Redmond</td>
+      <td class="dim">Admissions</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">never</td>
+      <td style="text-align:right"><button class="btn sm">Open</button></td>
+    </tr></tbody>
+  </table>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Suppressions</h2><div class="grow"></div><span class="hint">must not be zero</span></div>
+    <div class="card-b">
+      <div class="note bad" style="margin-bottom:12px">
+        <span class="i">⛔</span>
+        <div><b>0 rows after 3,918 sends.</b> No bounce or unsubscribe has ever been recorded. Either the bounce
+        scan never ran, or it failed quietly. This is a deliverability and reputation risk, and it means the
+        “no one gets contacted twice” promise is unverifiable.</div>
+      </div>
+      <div class="check done"><div class="box"></div><div class="lbl">Hard bounce → suppression + stage halted</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Soft bounce → suppression expiring in 90 days</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Unsubscribe → permanent, across all campaigns</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Manual do-not-contact → never exported</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Data quality</h2><div class="grow"></div><span class="hint">inherited from sgc</span></div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>Dedupe</dt><dd>By normalised email, domain and org name — <code>dedupe_key</code> is a unique index</dd>
+        <dt>Emails</dt><dd>107 consulting firms resolved · 55 verified against a published page</dd>
+        <dt>Phones</dt><dd>69 of 80 venues have a verified number · 11 still missing</dd>
+        <dt>Stale facts</dt><dd>19 of 26 channel copies still contain the old venue — flagged for re-render</dd>
+      </dl>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>Validity is tracked per contact method, not per record: a phone can be <code>verified</code> while
+        the email is still <code>mx-candidate</code>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

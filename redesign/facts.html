@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facts · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item active" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Settings</span><span class="sep">/</span><b>Facts</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Facts</h1>
+    <p>The single source of truth. Every template, every channel copy, every letter and the WordPress
+       event page render from this — so changing the venue happens once.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">View diff</button>
+    <button class="btn primary">Save &amp; re-render</button>
+  </div>
+</div>
+
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>The venue is unset.</b> That is deliberate — it is not “Microsoft Building 122”. While it is empty,
+  every surface renders “venue announced soon” rather than a building we lost. This is the guard against the
+  exact drift that produced 19 stale copies.</div>
+</div>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h"><h2>facts.yaml</h2><div class="grow"></div><span class="hint">version 41 · edited by Mike, 2h ago</span></div>
+    <div class="pane-b">
+      <div class="form">
+        <div class="form-row">
+          <div class="field"><label>Event name</label><input value="Seattle GiveCamp 2027"></div>
+          <div class="field"><label>Year</label><input value="2027"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Start date</label><input type="date" value="2027-10-15"></div>
+          <div class="field"><label>End date</label><input type="date" value="2027-10-17"></div>
+        </div>
+
+        <div class="field">
+          <label>Venue</label>
+          <input class="empty" placeholder="— not confirmed —" value="">
+          <div class="relay">
+            <span>⛔</span>
+            <div>Impossible to render stale copy: while this is empty, the venue line resolves to
+            <b>“venue announced soon”</b> in every template.</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field"><label>Venue status</label>
+            <select><option>searching</option><option>negotiating</option><option>confirmed</option></select>
+          </div>
+          <div class="field"><label>EIN</label><input value="47-2723225"></div>
+        </div>
+
+        <div class="field"><label>Volunteer signup link</label><input value="https://givebutter.com/WlAKAi"></div>
+        <div class="field"><label>UTM campaign</label><input value="volunteer2027"></div>
+
+        <div class="field">
+          <label>Sponsorship tiers</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+            <span class="pill money">Platinum $5,000</span><span class="pill">Gold $2,500</span>
+            <span class="pill">Silver $1,000</span><span class="pill">Bronze $500</span>
+            <button class="btn sm">Edit tiers</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.5px;color:var(--amber)"><b>1 unsaved change</b> · venue set to “— not confirmed —”</span>
+      <button class="btn sm">Discard</button>
+      <button class="btn primary sm">Save &amp; re-render</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><h2>What depends on this</h2><div class="grow"></div><span class="hint">on save</span></div>
+      <div class="card-b">
+        <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">✉</div><b>10 email templates</b><span class="m">re-render</span></div>
+        <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">◈</div><b>26 channel copies</b><span class="m">re-render</span></div>
+        <div class="who"><div class="avatar" style="background:#1b4b45;color:#aeebe5">⎙</div><b>Acknowledgment letters</b><span class="m">∞ future</span></div>
+        <div class="who"><div class="avatar" style="background:#4d3419;color:#e5aa97">▤</div><b>Sponsorship deck (PDF)</b><span class="m">regenerate</span></div>
+        <div class="who"><div class="avatar" style="background:#2a194d;color:#a884e0">◆</div><b>print flyer</b><span class="m">regenerate</span></div>
+        <div class="who"><div class="avatar" style="background:#1e482b;color:#abeac3">⌂</div><b>WordPress facts.json</b><span class="m">publish</span></div>
+      </div>
+      <div class="card-f">One save. Six downstream artefacts. That is the entire point of this screen.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Current spread</h2><div class="grow"></div><span class="hint">why this exists</span></div>
+      <div class="card-b">
+        <div class="note warn" style="margin-bottom:12px">
+          <span class="i">⚠</span>
+          <div><b>19 of 26 channel copies</b> still contain “Microsoft Building 122”, and the event date
+          reads “October 16th, 2026” — seven weeks in the past. All 10 email templates carry the same
+          strings.</div>
+        </div>
+        <dl class="kv">
+          <dt>Copies today</dt><dd>10 templates · 26 channel copies · 6 KB docs · 1 profile YAML · 1 deck · 1 flyer</dd>
+          <dt>Places EIN lives</dt><dd>2, with one of them wrong in the documentation</dd>
+          <dt>Model names</dt><dd>3 across <code>llm.sh</code>, <code>config.py</code> and <code>.env</code></dd>
+          <dt>After this</dt><dd>1 file, rendered everywhere</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><h2>Publish</h2></div>
+      <div class="card-b">
+        <p style="font-size:12.6px;color:var(--muted);margin-bottom:10px">
+          WordPress reads a static file, not an endpoint — the console never leaves this machine.
+        </p>
+        <pre style="background:#12172a;color:#c9d0ea;border:1px solid #2a3052;padding:11px 13px;border-radius:7px;font-family:var(--mono);font-size:11.4px;line-height:1.7;overflow-x:auto">dist/facts.json   <span style="color:#7b86ad">← written now</span>
+rsync → wp-host:/public_html/facts.json</pre>
+        <button class="btn go sm" style="margin-top:10px">Publish to WordPress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design prototype · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>GiveCamp</span><span class="sep">/</span><b>Design prototype</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Console design prototype</h1>
+    <p>Twenty-eight screens, one design system, no backend. The first nineteen are the three sections built to
+       full detail — <b>Volunteers</b>, <b>Nonprofits</b> and <b>Money</b>. The rest is the wider console design.
+       Open any of them, then tell me what looks wrong.</p>
+  </div>
+</div>
+
+<div class="note info" style="margin-bottom:20px">
+  <span class="i">ℹ</span>
+  <div><b>What this is.</b> Clickable static HTML showing how the console would look and behave. Data is sample
+  data shaped by the real system — 268 volunteers, the three real CSV lists (29 / 128 / 268 rows), the ten real
+  template names and subject lines, 80 venues with real phone numbers, the real EIN. Nothing is connected to
+  anything; no button does anything.</div>
+</div>
+
+<div class="note ok" style="margin-bottom:20px">
+  <span class="i">✓</span>
+  <div><b>Built so far: Volunteers, then Nonprofits.</b> Both follow the same four-part shape — Roster, Lists,
+  Templates, plus a Notes page where the provenance lives. Everything else in the gallery is the wider console
+  design, not yet rebuilt to this level of detail.</div>
+</div>
+
+<div class="gallery"><a class="shot" href="volunteers.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — roster</b><span>Editable spreadsheet of 268 people. Every cell saves in place; lists are views over this one table.</span><div class="tags"><span class="pill">current focus</span><span class="pill">editable</span><span class="pill">sheet</span></div></div>
+    </a><a class="shot" href="volunteer-campaigns.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — campaigns</b><span>A list, a template, an interval. The thing you actually run — and where Lists and Templates now live.</span><div class="tags"><span class="pill">campaign</span><span class="pill">the container</span></div></div>
+    </a><a class="shot" href="volunteer-campaign.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — one campaign</b><span>Audience, message and delivery on one screen, with the queue and a live time-to-send estimate.</span><div class="tags"><span class="pill">pipeline</span><span class="pill">configurable interval</span></div></div>
+    </a><a class="shot" href="volunteer-lists.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — lists</b><span>The spreadsheet tabs, rebuilt. A list is a named subset paired with the template that goes to it.</span><div class="tags"><span class="pill">lists</span><span class="pill">pairing</span></div></div>
+    </a><a class="shot" href="volunteer-list.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — one list</b><span>Add and remove people in place. Removing from a list never touches the roster.</span><div class="tags"><span class="pill">membership</span><span class="pill">bulk edit</span></div></div>
+    </a><a class="shot" href="volunteer-templates.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — templates</b><span>Ten HTML emails, paired with the lists that use them. No more one-.env-per-template.</span><div class="tags"><span class="pill">templates</span><span class="pill">html</span></div></div>
+    </a><a class="shot" href="volunteer-template.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — template editor</b><span>Edit HTML on the left, see it render on the right. Checks stop a stale venue coming back.</span><div class="tags"><span class="pill">editor</span><span class="pill">live preview</span></div></div>
+    </a><a class="shot" href="volunteer-listings.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — Websites & listings</b><span>A tile per directory. Click one and real Chrome fills the listing over CDP, pausing wherever you need to sign in.</span><div class="tags"><span class="pill">actionable</span><span class="pill">chrome devtools</span><span class="pill">season reset</span></div></div>
+    </a><a class="shot" href="volunteer-communities.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — Communities</b><span>Reddit and Meetup post themselves; Discord gives you the steps. Both end with the channel marked done.</span><div class="tags"><span class="pill">reddit</span><span class="pill">discord</span><span class="pill">manual fallback</span></div></div>
+    </a><a class="shot" href="volunteer-report.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers — report</b><span>The reading half: overview, email, signups, volunteer types. Four tabs on the real 2026 numbers.</span><div class="tags"><span class="pill">reporting</span><span class="pill">2026 data</span></div></div>
+    </a><a class="shot" href="nonprofits.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — roster</b><span>6,417 from the IRS export, editable in place. 3,613 contacted, 2,804 to go — and an empty Stage column that says why.</span><div class="tags"><span class="pill">current focus</span><span class="pill">editable</span><span class="pill">6,417</span></div></div>
+    </a><a class="shot" href="nonprofit-campaigns.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — campaigns</b><span>Same object as Volunteers, pointed at organizations. Three campaigns, one reaching the 2,804 never contacted.</span><div class="tags"><span class="pill">campaign</span><span class="pill">same engine</span></div></div>
+    </a><a class="shot" href="nonprofit-campaign.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — one campaign</b><span>A rule-based audience of 2,804 and a 42-day estimate that came straight out of the old .env.</span><div class="tags"><span class="pill">pipeline</span><span class="pill">interval</span></div></div>
+    </a><a class="shot" href="nonprofit-lists.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — lists</b><span>The same list engine pointed at organizations, including the 3,613 we actually sent to.</span><div class="tags"><span class="pill">lists</span><span class="pill">the sent-to list</span></div></div>
+    </a><a class="shot" href="nonprofit-templates.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — templates</b><span>The nonprofit emails paired with their lists — and the .env naming trap that made &#39;volunteer&#39; mean &#39;nonprofit&#39;.</span><div class="tags"><span class="pill">templates</span><span class="pill">html</span></div></div>
+    </a><a class="shot" href="nonprofit-template.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — template editor</b><span>Organization-level merge fields, and a warning that 156 recipients are merged or delinquent before you send.</span><div class="tags"><span class="pill">editor</span><span class="pill">guardrail</span></div></div>
+    </a><a class="shot" href="nonprofit-notes.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Nonprofits — notes</b><span>Provenance as an editable page: where the list came from, what the statuses mean, what is still unknown.</span><div class="tags"><span class="pill">notes</span><span class="pill">provenance</span></div></div>
+    </a><a class="shot" href="money-campaigns.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Money — campaigns</b><span>Asking for money has the same shape. Two draft appeals and one finished, with raised-against-goal on every tile.</span><div class="tags"><span class="pill">donors</span><span class="pill">goal</span></div></div>
+    </a><a class="shot" href="money-campaign.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Money — one appeal</b><span>412 lapsed donors, an ask, and an &#39;asked in the last 90 days&#39; rule that stops the same person being asked twice.</span><div class="tags"><span class="pill">appeal</span><span class="pill">attribution</span></div></div>
+    </a><a class="shot" href="pipeline.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Volunteers pipeline</b><span>One board for five pipelines. Columns are the stage tuple; change the tuple, change the columns.</span><div class="tags"><span class="pill">the core idea</span><span class="pill">generic</span></div></div>
+    </a><a class="shot" href="venues.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Venues</b><span>The real call list — 69 phone numbers, 1 contacted. Call script and outcome logging inline.</span><div class="tags"><span class="pill">urgent</span><span class="pill">real data</span></div></div>
+    </a><a class="shot" href="grants.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Money — grants</b><span>Every funder grouped by the month the application is due. Each tile opens the form with the answers filled in.</span><div class="tags"><span class="pill">deadlines</span><span class="pill">form filling</span></div></div>
+    </a><a class="shot" href="sponsors.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Sponsors</b><span>Pipeline plus the benefits checklist that decides whether they renew.</span><div class="tags"><span class="pill">money</span><span class="pill">retention</span></div></div>
+    </a><a class="shot" href="integrations.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Settings — integrations</b><span>Every outside system, what it needs to keep working, and whether it answers today.</span><div class="tags"><span class="pill">secrets</span><span class="pill">health</span></div></div>
+    </a><a class="shot" href="assistant.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Assistant — in Campaigns</b><span>Ask it to build a campaign from an existing list and template. It shows the plan, then does it.</span><div class="tags"><span class="pill">ai</span><span class="pill">copy</span></div></div>
+    </a><a class="shot" href="assistant-what.html">
+      <div class="preview"><div class="fake-bar w70"></div><div class="fake-bar w45"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Assistant — what it can do</b><span>Scoped to the screen you are on, plans before it writes, and it never sends.</span><div class="tags"><span class="pill">ai</span><span class="pill">guardrails</span></div></div>
+    </a><a class="shot" href="data.html">
+      <div class="preview"><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-bar w85"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Settings — data &amp; backups</b><span>Local Mongo backups with restore verification, plus a read-only MCP server and skill for asking it questions.</span><div class="tags"><span class="pill">backups</span><span class="pill">query</span></div></div>
+    </a><a class="shot" href="facts.html">
+      <div class="preview"><div class="fake-bar w85"></div><div class="fake-bar w45"></div><div class="fake-bar w70"></div><div class="fake-card"><div class="fake-bar w85"></div><div class="fake-bar w45"></div></div></div>
+      <div class="body"><b>Facts</b><span>The venue field is empty on purpose. One save re-renders ten templates and 26 copies.</span><div class="tags"><span class="pill">the fix</span><span class="pill">publishing</span></div></div>
+    </a></div>
+
+<h2 style="font-size:16px;margin:32px 0 6px;color:var(--navy-2)">Design rules I applied</h2>
+<p style="font-size:13px;color:var(--muted);max-width:76ch;margin-bottom:14px">
+  These are the decisions worth arguing about — change any of them and the whole thing follows.
+</p>
+
+<div class="grid g3">
+  <div class="card"><div class="card-b">
+    <h3 style="font-size:13px;margin-bottom:6px">Dense, not pretty</h3>
+    <p style="font-size:12.6px;color:var(--muted);margin:0">13.5px base, tight rows, small chips. This is a tool you
+    use for twenty minutes, not a page you admire. Density is a feature.</p>
+  </div></div>
+  <div class="card"><div class="card-b">
+    <h3 style="font-size:13px;margin-bottom:6px">Colour means state</h3>
+    <p style="font-size:12.6px;color:var(--muted);margin:0">Teal = done · blue = in progress · amber = stuck ·
+    red = overdue. Nothing is coloured for decoration.</p>
+  </div></div>
+  <div class="card"><div class="card-b">
+    <h3 style="font-size:13px;margin-bottom:6px">Every number is a link</h3>
+    <p style="font-size:12.6px;color:var(--muted);margin:0">"68 calls behind" opens the 68. A dashboard you
+    can't click through is a poster.</p>
+  </div></div>
+  <div class="card"><div class="card-b">
+    <h3 style="font-size:13px;margin-bottom:6px">One board, five kinds</h3>
+    <p style="font-size:12.6px;color:var(--muted);margin:0">Pipelines share a component. Only the stage list
+    and the detail fields differ — so a new pipeline is configuration.</p>
+  </div></div>
+  <div class="card"><div class="card-b">
+    <h3 style="font-size:13px;margin-bottom:6px">Show the guardrail</h3>
+    <p style="font-size:12.6px;color:var(--muted);margin:0">Empty venue field, unverified email, missing
+    acknowledgment — the UI says why, not just that something is wrong.</p>
+  </div></div>
+  <div class="card"><div class="card-b">
+    <h3 style="font-size:13px;margin-bottom:6px">No modal mazes</h3>
+    <p style="font-size:12.6px;color:var(--muted);margin:0">Detail is a side pane, not a new page. You keep
+    your place in the list while you work.</p>
+  </div></div>
+</div>
+
+<h2 style="font-size:16px;margin:30px 0 6px;color:var(--navy-2)">What is real and what is invented</h2>
+<div class="tw" style="margin-top:10px">
+  <div class="tablewrap standalone">
+  <table class="data">
+    <thead><tr><th>Real, from the database or the repo</th><th>Invented for the mockup</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="dim">
+          Organization counts (6,417 · 709 · 119 · 80 · 12 · 5) · venue names, categories, cities and phone
+          numbers · EIN 47-2723225 · campaign slugs · 26 channel platforms and their split · 3,918 lifetime
+          sends · TEEEM report deadlines · the 8.4&nbsp;KB knowledge base · “Microsoft Building 122” appearing
+          in 19 of 26 copies · empty suppressions table
+        </td>
+        <td class="dim">
+          Volunteer, donor and sponsor names · individual send counts · dollar amounts · dates in the timeline
+          · the specific replies · stage distributions (plausible, not measured) · the WordPress facts file
+          already being live
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>How to read this.</b> Pick two screens and critique those first — usually the campaigns list and a single
+  campaign. If that loop is right, the rest is detail. If it's wrong, no amount of polish on the other screens
+  will save it.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

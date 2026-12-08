@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Templates · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item active" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Templates</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Templates</h1>
+    <p>Ten HTML emails. They used to be ten files in <code>GMailer/email/</code> edited by hand; here they are
+       editable in the browser, and each one is paired with the lists it goes to.</p>
+  </div>
+  <div class="actions">
+    <button class="btn primary">+ New template</button>
+  </div>
+</div>
+
+<div class="toolbar" style="border-radius:var(--r);border-bottom:1px solid var(--line);margin-bottom:16px">
+  <div class="seg"><button class="on">All 10</button><button>Volunteer 8</button><button>Other 2</button></div>
+  <input class="input" placeholder="Search templates…" style="width:220px">
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">last edit 12 Sep 2026</span>
+</div>
+
+<div class="tplgrid">
+<a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Alumni — annual invite</b><span class="pill">volunteer</span></div><div class="tpl-subj">Seattle GiveCamp 2027 — come back and volunteer</div><div class="tpl-foot"><span>2 lists</span><span>12 Sep</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Alumni — 2025 recap</b><span class="pill">volunteer</span></div><div class="tpl-subj">What your weekend built last year</div><div class="tpl-foot"><span>1 list</span><span>18 Nov</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Volunteer info &amp; schedule</b><span class="pill">volunteer</span></div><div class="tpl-subj">Seattle GiveCamp 2027 — info &amp; schedule</div><div class="tpl-foot"><span>3 lists</span><span>5 Dec</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Volunteer reminder — one week out</b><span class="pill">volunteer</span></div><div class="tpl-subj">One week to go — here's what to bring</div><div class="tpl-foot"><span>1 list</span><span>3 Dec</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Student groups</b><span class="pill">volunteer</span></div><div class="tpl-subj">Seattle GiveCamp — a weekend of coding for a cause</div><div class="tpl-foot"><span>1 list</span><span>2 Sep</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>College career centres</b><span class="pill">volunteer</span></div><div class="tpl-subj">Boost your students' portfolio in one weekend</div><div class="tpl-foot"><span>1 list</span><span>2 Sep</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>University departments</b><span class="pill">volunteer</span></div><div class="tpl-subj">Volunteer opportunity for your CS students</div><div class="tpl-foot"><span>1 list</span><span>2 Sep</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Designers &amp; PMs</b><span class="pill">volunteer</span></div><div class="tpl-subj">We need designers and PMs more than coders</div><div class="tpl-foot"><span>1 list</span><span>never</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Sponsor ask</b><span class="pill" style="opacity:.6">other</span></div><div class="tpl-subj">Support Seattle GiveCamp 2027</div><div class="tpl-foot"><span>not paired</span><span>12 Sep</span></div></div></a><a class="tplcard" href="volunteer-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Venue outreach</b><span class="pill" style="opacity:.6">other</span></div><div class="tpl-subj">Venue for a 120-person nonprofit hackathon?</div><div class="tpl-foot"><span>not paired</span><span>20 Nov</span></div></div></a>
+  <a class="tplcard new" href="volunteer-template.html">
+    <div class="tpl-new">+</div>
+    <b>New template</b>
+    <p>Start from blank, or duplicate any of these.</p>
+  </a>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What changes from today</h2><div class="grow"></div><span class="hint">GMailer/email/</span></div>
+    <div class="card-b">
+      <div class="note warn" style="margin-bottom:12px">
+        <span class="i">⚠</span>
+        <div>Every one of these ten templates hardcodes <b>“Microsoft Building 122”</b> and
+        <b>“October 16–18, 2026”</b> — a venue that is gone and a date that has passed.</div>
+      </div>
+      <div class="check done"><div class="box"></div><div class="lbl">Ten separate HTML files with duplicated header, footer and button styles</div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">One <code>.env</code> profile per template, chosen by which file you sourced</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">No shared layout — changing the footer means ten edits</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">No way to see which list a template was written for</div></div>
+    </div>
+    <div class="card-f">A shared base layout plus per-template blocks removes the ten-way duplication.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Merge fields available</h2><div class="grow"></div><span class="hint">from facts.yaml + person</span></div>
+    <div class="card-b">
+      <div class="varwrap">
+        <code class="var">{{first_name}}</code><code class="var">{{full_name}}</code>
+        <code class="var">{{email}}</code><code class="var">{{event_dates}}</code>
+        <code class="var">{{venue_line}}</code><code class="var">{{signup_link}}</code>
+        <code class="var">{{unsubscribe_url}}</code><code class="var">{{org.ein}}</code>
+      </div>
+      <div class="note idea" style="margin-top:12px">
+        <span class="i">💡</span>
+        <div><code>{{venue_line}}</code> is the important one. It reads from <code>facts.yaml</code>, so while no
+        venue is confirmed it renders “venue announced soon” — a template <i>cannot</i> print the lost building
+        even if you forget to update it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

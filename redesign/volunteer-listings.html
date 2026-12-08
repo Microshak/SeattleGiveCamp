@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Websites & listings · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item active" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Websites &amp; listings</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Websites &amp; listings</h1>
+    <p>Every directory worth being on, as a tile you can act on. Click one and it opens real Chrome, fills the
+       listing, and stops wherever it needs you.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">+ Add site</button>
+    <button class="btn primary">Start all remaining</button>
+  </div>
+</div>
+
+<div class="seasonbar">
+  <span class="sy">Season</span>
+  <select class="select" style="width:auto"><option>2026</option><option>2027 — not started</option></select>
+  <span class="cnt">6 of 13 done</span>
+  <div class="bar" style="flex:1;margin:0;max-width:280px"><i class="good" style="width:46%"></i></div>
+  <div class="grow"></div>
+  <span class="pill">Chrome DevTools MCP · CDP</span>
+</div>
+
+<div class="note info" style="margin-bottom:18px">
+  <span class="i">ℹ</span>
+  <div><b>A new season starts blank.</b> The list of sites is global; the activity is per season. Pick 2027 in
+  January and every tile resets to <i>not started</i>, with last season's posts kept as history. Nothing to clear
+  out by hand.</div>
+</div>
+
+<div class="lgrid">
+<div class="ltile new"><div class="lh"><span class="ico" style="background:#223144;border:1px solid #30455f;color:#abbbce">◎</span><b>Eventbrite</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Event listing · eventbrite.com <span class='u'>(form)</span></div><div class="lf"><button class="btn primary sm">Start</button><span class="meta">never posted</span></div></div><div class="ltile new"><div class="lh"><span class="ico" style="background:#223144;border:1px solid #30455f;color:#abbbce">◎</span><b>Handshake</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">University job board <span class='u'>(login)</span></div><div class="lf"><button class="btn primary sm">Start</button><span class="meta">never posted</span></div></div><div class="ltile new"><div class="lh"><span class="ico" style="background:#223144;border:1px solid #30455f;color:#abbbce">◎</span><b>Craigslist volunteers</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Local board · seattle.craigslist.org <span class='u'>(form)</span></div><div class="lf"><button class="btn primary sm">Start</button><span class="meta">never posted</span></div></div><div class="ltile running"><div class="lh"><span class="ico" style="background:#192c4d;border:1px solid #273f68;color:#91abe3">◐</span><b>Nextdoor</b><span class="chip st-blue"><span class="d"></span>running</span></div><div class="desc">Neighbourhood groups <span class='u'>(form)</span></div><div class="progmini"><i style="width:62%"></i></div><div class="lf"><button class="btn sm"><span class="spin"></span> Running</button><span class="meta">filling form…</span></div></div><div class="ltile waiting"><div class="lh"><span class="ico" style="background:#4d3419;border:1px solid #684627;color:#e5aa97">!</span><b>GeekWire event calendar</b><span class="chip st-amber"><span class="d"></span>needs you</span></div><div class="desc">Tech events calendar <span class='u'>(login)</span></div><div class="lf"><button class="btn go sm">Resume</button><span class="meta">sign-in required</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#eaf7ee;border:1px solid #b3e2c2;color:#126b33">✓</span><b>Idealist.org</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Volunteer listing · idealist.org</div><div class="lf"><button class="btn sm">View post</button><span class="meta">12 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#eaf7ee;border:1px solid #b3e2c2;color:#126b33">✓</span><b>VolunteerMatch.org</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Org listing · volunteermatch.org</div><div class="lf"><button class="btn sm">View post</button><span class="meta">12 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#eaf7ee;border:1px solid #b3e2c2;color:#126b33">✓</span><b>Benevity</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Corporate volunteering</div><div class="lf"><button class="btn sm">View post</button><span class="meta">5 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#eaf7ee;border:1px solid #b3e2c2;color:#126b33">✓</span><b>Unstop</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Hackathon directory · unstop.com</div><div class="lf"><button class="btn sm">View post</button><span class="meta">6 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#eaf7ee;border:1px solid #b3e2c2;color:#126b33">✓</span><b>Devpost</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Hackathon page · devpost.com</div><div class="lf"><button class="btn sm">View post</button><span class="meta">7 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#e8f0fe;border:1px solid #bcd3fb;color:#1743a3">in</span><b>LinkedIn — PNW groups</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Group post + reshare</div><div class="lf"><button class="btn sm">View post</button><span class="meta">4 Sep</span></div></div><div class="ltile skipped"><div class="lh"><span class="ico" style="background:#223144;border:1px solid #30455f;color:#abbbce">–</span><b>MLH — Major League Hacking</b><span class="chip st-new"><span class="d"></span>skipped</span></div><div class="desc">Evaluated — not a fit</div><div class="lf"><button class="btn ghost sm">Why</button><span class="meta">3 Sep</span></div></div><div class="ltile skipped"><div class="lh"><span class="ico" style="background:#223144;border:1px solid #30455f;color:#abbbce">–</span><b>HackerEarth</b><span class="chip st-new"><span class="d"></span>skipped</span></div><div class="desc">Evaluated — not a fit</div><div class="lf"><button class="btn ghost sm">Why</button><span class="meta">3 Sep</span></div></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-h"><h2>What “Start” does</h2><div class="grow"></div><span class="hint">run #1842 · eventbrite · season 2026</span></div>
+  <div class="card-b">
+    <div class="runlog">
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">job accepted — <span class="u">stackshak jobs :8094</span></span><span class="ms">0.2s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">real Chrome launched on profile <span class="u">sgc-listings</span> — no automation flags</span><span class="ms">1.9s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">attached over CDP :9223 — <span class="u">chrome-devtools MCP :3006</span></span><span class="ms">0.6s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">navigated to eventbrite.com/create</span><span class="ms">3.1s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">filled title, dates, capacity, category</span><span class="ms">12.6s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">body drafted from facts.yaml — <span class="u">llm-gateway :8090 · fast</span></span><span class="ms">4.2s</span></div>
+<div class="rstep wait"><span class="ic">●</span><span class="tx">looks signed out — the browser window is open, sign in as michael@seattlegivecamp.org</span><span class="ms">waiting</span></div>
+    </div>
+    <div class="runmeta">
+      <span><b>browser</b> real Chrome + CDP · profile persists cookies between runs</span>
+      <span><b>on finish</b> live URL, screenshot and timestamp written to the tile</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn go sm">I've signed in — continue</button>
+      <button class="btn sm">Bring the window forward</button>
+      <button class="btn danger sm">Cancel run</button>
+    </div>
+  </div>
+  <div class="card-f">The sign-in pause only happens once per site — the Chrome profile keeps the session, so the
+    next season's first run usually goes straight through.</div>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Why real Chrome, not a headless driver</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">This is already the pattern in
+        <code>Consulting/browser.py</code> — its docstring calls it “the chrome-devtools-mcp technique”: launch
+        real Chrome with a debugging port and attach over CDP.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">Automation-flagged browsers
+        trip Cloudflare and get refused at Google sign-in. A normal Chrome with a persistent profile does
+        neither, which is why <code>clutch.py</code> can scrape at all.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Status comes from the run</h2></div>
+    <div class="card-b">
+      <div class="note bad" style="margin-bottom:10px">
+        <span class="i">⛔</span>
+        <div><b>GeekWire is marked <code>posted</code> in the old deck.</b> The log says
+        <code>CAPTCHA challenge present — stopped</code>. Here it is <i>needs you</i>, because the tile reflects the
+        last run, not a hand-set field.</div>
+      </div>
+      <div class="check done"><div class="box"></div><div class="lbl">Every state change is a run with a timestamp</div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Every posted tile links to the live URL</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Screenshot stored as evidence<small>so "did it post?" is a glance, not a memory</small></div></div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venues · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item active" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Event</span><span class="sep">/</span><b>Venues</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Venues</h1>
+    <p>The call list, generated from the database instead of a markdown file. 69 venues have a verified phone
+       number — the bottleneck is dialling, not data.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Export CSV</button>
+    <button class="btn">Run discovery</button>
+    <button class="btn primary">+ Add venue</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat teal"><div class="k">Venues</div><div class="v">80</div><div class="d">across 5 categories</div></div>
+  <div class="stat warn"><div class="k">With phone</div><div class="v">69</div><div class="d">11 still missing</div></div>
+  <div class="stat bad"><div class="k">Contacted</div><div class="v">1</div><div class="d">of 69 priority-1/2</div></div>
+  <div class="stat bad"><div class="k">Confirmed</div><div class="v">0</div><div class="d">the thing we actually need</div></div>
+</div>
+
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>68 calls behind.</b> The list has been ready since 5 December. At 6 calls a day this closes in
+  eleven working days — which is the single most time-critical number on the console.</div>
+</div>
+
+<div class="toolbar">
+  <select class="select"><option>Priority 1 &amp; 2</option><option>All priorities</option><option>Priority 1 only</option></select>
+  <select class="select"><option>Any stage</option><option>New</option><option>Contacted</option><option>Visit scheduled</option><option>Confirmed</option></select>
+  <input class="input" placeholder="Find a venue…" style="width:210px">
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">10 of 69</span>
+</div>
+<div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Pri</th><th>Venue</th><th>Phone</th><th>Stage</th><th>Last outcome</th><th></th></tr></thead>
+    <tbody><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">El Centro de la Raza<span class="sub">nonprofit · Seattle</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 206-957-4634</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">Bellevue College<span class="sub">college · Bellevue</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 425-564-1000</td>
+      <td><span class="chip st-amber"><span class="d"></span>Contacted</span></td>
+      <td class="dim">Left voicemail · Thu</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">Cascadia College<span class="sub">college · Bothell</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 425-352-8000</td>
+      <td><span class="chip st-blue"><span class="d"></span>Visit scheduled</span></td>
+      <td class="dim">Committee Thu</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">DigiPen Institute of Technology<span class="sub">college · Redmond</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 425-445-0853</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">Lake Washington Institute of Technology<span class="sub">college · Kirkland</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 425-739-8100</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">UW Bothell<span class="sub">college · Bothell</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 425-352-5466</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P1</span></td>
+      <td class="strong">Impact Hub Seattle<span class="sub">coworking · Seattle</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 206-553-3000</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P2</span></td>
+      <td class="strong">Japanese Cultural & Community Center<span class="sub">nonprofit · Seattle</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 206-568-7114</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P2</span></td>
+      <td class="strong">Museum of Flight<span class="sub">venue · Seattle</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 206-764-5700</td>
+      <td><span class="chip st-amber"><span class="d"></span>Contacted</span></td>
+      <td class="dim">Callback Thu</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr><tr>
+      <td><span class="pill">P2</span></td>
+      <td class="strong">Urban League of Metropolitan Seattle<span class="sub">nonprofit · Seattle</span></td>
+      <td style="font-family:var(--mono);font-size:12.2px">+1 206-461-3792</td>
+      <td><span class="chip st-new"><span class="d"></span>New</span></td>
+      <td class="dim">—</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm">Call</button>
+        <button class="btn sm">Log</button>
+      </td>
+    </tr></tbody>
+  </table>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Call script</h2><div class="grow"></div><span class="hint">venue_requirements.md</span></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;line-height:1.7;color:var(--ink-2)">
+        <b>“Hi, I'm Mike with Seattle GiveCamp.</b> We're a nonprofit that runs a weekend event where tech
+        volunteers build software for local charities — we've done it for 15 years. I'm looking for a space for
+        a weekend next October: about 120 people, one large room plus breakout space, and decent power.
+        <b>Is that something your events team handles, or could you point me to the right person?”</b>
+      </p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <span class="pill">capacity 120</span><span class="pill">1 large room</span>
+        <span class="pill">breakouts</span><span class="pill">power</span><span class="pill">Sat + Sun</span>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>Never mention the date as fixed until <code>facts.event.dates</code> is confirmed — the previous
+        copy advertised a date that had already passed.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Log a call</h2><div class="grow"></div><span class="hint">2 clicks, no terminal</span></div>
+    <div class="card-b">
+      <div class="form">
+        <div class="field"><label>Outcome</label>
+          <select><option>Left voicemail</option><option>Spoke — interested</option><option>Spoke — not available</option><option>Callback scheduled</option><option>Wrong department</option><option>Not a fit</option></select>
+        </div>
+        <div class="field"><label>Next action</label>
+          <input value="Call back Thursday 10am">
+        </div>
+        <div class="field"><label>Notes</label>
+          <textarea rows="2" placeholder="Who you spoke to, what they asked for…"></textarea>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn go sm">Save &amp; log</button>
+          <button class="btn sm">Save &amp; call next</button>
+        </div>
+      </div>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>This replaces <code>python -m sgc.cli org call &lt;domain&gt; --outcome …</code>. Same write, same
+        ledger entry, no shell.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

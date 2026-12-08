@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nonprofit templates · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item active" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><b>Templates</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Templates</h1>
+    <p>The nonprofit emails, each paired with the lists that use it. Editable HTML, same editor as Volunteers,
+       different merge fields.</p>
+  </div>
+  <div class="actions"><button class="btn primary">+ New template</button></div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>A naming trap worth fixing.</b> The profile actually used for nonprofit outreach is called
+  <code>.env.volunteer</code>, and its subject is <i>“Code-a-thon accepting applications from non-profits.”</i>
+  Meanwhile the file called <code>.env.alumn</code> is the real volunteer one. The names do not match what they
+  do — which is exactly what happens when a template's identity lives in a filename.</div>
+</div>
+
+<div class="toolbar" style="border-radius:var(--r);border-bottom:1px solid var(--line);margin-bottom:16px">
+  <div class="seg"><button class="on">All 8</button><button>Nonprofit 6</button><button>Other 2</button></div>
+  <input class="input" placeholder="Search templates…" style="width:220px">
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">last edit 21 Nov 2026</span>
+</div>
+
+<div class="tplgrid">
+<a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Nonprofit invite</b><span class="pill">nonprofit</span></div><div class="tpl-subj">Seattle GiveCamp is accepting applications from nonprofits</div><div class="tpl-foot"><span>1 list</span><span>12 Sep</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Nonprofit invite (2027)</b><span class="pill">nonprofit</span></div><div class="tpl-subj">Get free software built for your nonprofit in one weekend</div><div class="tpl-foot"><span>1 list</span><span>never</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Proposal request</b><span class="pill">nonprofit</span></div><div class="tpl-subj">Tell us what you'd build — two questions</div><div class="tpl-foot"><span>1 list</span><span>18 Nov</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Reminder — one week to submit</b><span class="pill">nonprofit</span></div><div class="tpl-subj">One week left to send your project idea</div><div class="tpl-foot"><span>1 list</span><span>20 Nov</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Thank you — you're in</b><span class="pill">nonprofit</span></div><div class="tpl-subj">You're in — here's what happens next</div><div class="tpl-foot"><span>1 list</span><span>21 Nov</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Not selected this year</b><span class="pill">nonprofit</span></div><div class="tpl-subj">Thank you for applying to Seattle GiveCamp</div><div class="tpl-foot"><span>not paired</span><span>21 Nov</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Volunteer invite</b><span class="pill" style="opacity:.6">other</span></div><div class="tpl-subj">Come build something for a local nonprofit</div><div class="tpl-foot"><span>not paired</span><span>12 Sep</span></div></div></a><a class="tplcard" href="nonprofit-template.html"><div class="tpl-thumb"><div class="tb"></div><div class="tb w70"></div><div class="tb w85"></div><div class="tb-btn"></div></div><div class="tpl-body"><div class="tpl-top"><b>Sponsor ask</b><span class="pill" style="opacity:.6">other</span></div><div class="tpl-subj">Support Seattle GiveCamp 2027</div><div class="tpl-foot"><span>not paired</span><span>12 Sep</span></div></div></a>
+  <a class="tplcard new" href="nonprofit-template.html">
+    <div class="tpl-new">+</div>
+    <b>New template</b>
+    <p>Start from blank, or duplicate any of these.</p>
+  </a>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Merge fields for organizations</h2><div class="grow"></div><span class="hint">not people</span></div>
+    <div class="card-b">
+      <div class="varwrap">
+        <code class="var">{{org_name}}</code><code class="var">{{org_city}}</code>
+        <code class="var">{{charity_id}}</code><code class="var">{{event_dates}}</code>
+        <code class="var">{{venue_line}}</code><code class="var">{{apply_link}}</code>
+        <code class="var">{{unsubscribe_url}}</code><code class="var">{{org.ein}}</code>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>There is no first name in the IRS export — the address is the organization's filing contact. So these
+        templates greet the <i>organization</i>, not a person, and the recipient fields differ from the volunteer
+        ones.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Paired lists</h2><div class="grow"></div><span class="hint">one template, many lists</span></div>
+    <div class="card-b">
+      <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">✉</div><b>Nonprofit invite</b><span class="m">2 lists · 3,613</span></div>
+      <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">✉</div><b>Proposal request</b><span class="m">1 list · 13</span></div>
+      <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">✉</div><b>Thank you — you're in</b><span class="m">1 list · 13</span></div>
+      <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">—</div><b>Not selected this year</b><span class="m">no list yet</span></div>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>Pairing is a field, so changing a template updates every list that points at it — instead of editing
+        the same paragraph in three HTML files.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

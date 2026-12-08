@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nonprofit campaigns · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item active" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><b>Campaigns</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Campaigns</h1>
+    <p>A list, a template, an interval — the same object as Volunteers, pointed at organizations instead of
+       people.</p>
+  </div>
+  <div class="actions"><button class="btn primary">+ New campaign</button></div>
+</div>
+
+<div class="grid g3" style="margin-bottom:18px">
+  <div class="stat "><div class="k">Campaigns</div><div class="v">3</div><div class="d">for the nonprofit programme</div></div>
+  <div class="stat teal"><div class="k">Contacted</div><div class="v">3,613</div><div class="d">56% of 6,417</div></div>
+  <div class="stat warn"><div class="k">Never contacted</div><div class="v">2,804</div><div class="d">the obvious next campaign</div></div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>The file that ran this programme is called <code>.env.volunteer</code>.</b> Its sheet is “Filtered
+  Charities”, its subject is “Code-a-thon accepting applications from non-profits”, and its delay is 1,300
+  seconds. Meanwhile the actual volunteer campaign lives in <code>.env.v1d</code>. This is the clearest argument
+  for a named campaign row that anything in the repo.</div>
+</div>
+
+<div class="cgrid">
+<div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>2026 nonprofits</b><span class="chip st-green"><span class="d"></span>done</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Filtered Charities</b><span>3,613 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>Nonprofit invite</b><span>3,613 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div><span class="cr-n">sent <b>3,613</b> / 3,613</span></div><div class="cr-foot"><span>one unit · every 21 min</span><span class="nx">finished 5 Dec</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-2026-nonprofits"><label class="dots" for="rm-2026-nonprofits" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div><div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>Not yet contacted — 2027</b><span class="chip st-new"><span class="d"></span>draft</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Not yet contacted</b><span>2,804 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>Nonprofit invite (2027)</b><span>2,804 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="warn" style="width:0%"></i></div><span class="cr-n">queued <b>0</b> / 2,804</span></div><div class="cr-foot"><span>one unit · every 21 min</span><span class="nx">not started</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-not-yet-contacted---2027"><label class="dots" for="rm-not-yet-contacted---2027" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div><div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>Proposal follow-up</b><span class="chip st-new"><span class="d"></span>draft</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Proposal submitted</b><span>13 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>Proposal request</b><span>13 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="warn" style="width:0%"></i></div><span class="cr-n">queued <b>0</b> / 13</span></div><div class="cr-foot"><span>one unit · every 10 min</span><span class="nx">not started</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-proposal-follow-up"><label class="dots" for="rm-proposal-follow-up" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div>
+  <a class="crowx crow new" href="nonprofit-campaign.html">
+    <div class="cn">+</div>
+    <b>New campaign</b>
+    <p>Choose a list, choose a template, set the interval.</p>
+  </a>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What a campaign holds</h2><div class="grow"></div><span class="hint">three bindings</span></div>
+    <div class="card-b">
+      <div class="bind">
+        <div class="bi">▤</div>
+        <div class="bt"><div class="lbl">Audience</div><b>Not yet contacted — 2,804</b><span>Rule-based: everyone with no send event in this season</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">✉</div>
+        <div class="bt"><div class="lbl">Message</div><b>Nonprofit invite (2027)</b><span>Greets the organization — there is no contact name in the data</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">⏱</div>
+        <div class="bt"><div class="lbl">Delivery</div><b>One every 21 minutes</b><span>1,300 s, carried over from the 2026 run</span></div>
+      </div>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>Same three fields as the volunteer campaign. Only the record type differs.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Why the remaining 2,804 is a campaign, not a chore</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">The 2026 run reached 3,613 organizations
+        over roughly eight weeks. The other 2,804 have never had an email — and they need no new work: the list
+        is a rule (<i>no send event this season</i>), the template already exists, and the pace is a field.</p>
+      <div class="calc" style="background:var(--t-amber);border-color:var(--b-amber)">
+        <div class="cv" style="color:#e5aa97">42 days</div>
+        <div class="cl" style="color:#e9bfa7">2,804 at 1,300 s — and 84 days inside an 08:00–20:00 window</div>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>At 600 s instead it is 19 days. That is the whole reason the interval belongs on the campaign.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

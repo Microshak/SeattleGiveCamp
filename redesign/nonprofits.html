@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nonprofits · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item active" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><b>Roster</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Nonprofits</h1>
+    <p>6,417 organizations from the IRS exempt-organization export. Contacted 3,613; 2,804 still untouched.
+       Edit any cell in place, exactly like the volunteer roster.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Import CSV</button>
+    <button class="btn">Export</button>
+    <button class="btn primary">+ Add nonprofit</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="stat "><div class="k">Nonprofits</div><div class="v">6,417</div><div class="d">6,193 WA · 224 OR</div></div>
+  <div class="stat teal"><div class="k">Contacted</div><div class="v">3,613</div><div class="d">56% of the list</div></div>
+  <div class="stat warn"><div class="k">Not yet contacted</div><div class="v">2,804</div><div class="d">the remaining segment</div></div>
+  <div class="stat bad"><div class="k">Replies recorded</div><div class="v">0</div><div class="d">no inbound tracking yet</div></div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>The Stage column is empty for all 6,417.</b> Not an oversight in this design — <code>nonprofit</code>
+  has an <b>empty stage tuple</b> in <code>PIPELINE_STAGES</code>, so the database literally cannot record
+  progress for a nonprofit. Filling that enum is what turns this column on.</div>
+</div>
+
+<div class="toolbar">
+  <input class="input" placeholder="Search name, email, city…" style="width:250px">
+  <select class="select"><option>Any contact state</option><option>Contacted</option><option>Not contacted</option><option>No email</option></select>
+  <select class="select"><option>Any IRS status</option><option>Active (6,088)</option><option>Delinquent (200)</option><option>Merged (129)</option></select>
+  <select class="select"><option>Any state</option><option>WA (6,193)</option><option>OR (224)</option></select>
+  <div class="grow"></div>
+  <button class="btn sm">Columns</button>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">12 of 6,417</span>
+</div>
+
+<div class="selbar on">
+  <span class="seln">2 selected</span>
+  <button class="btn sm">Add to list</button>
+  <button class="btn sm">Mark contacted</button>
+  <button class="btn sm">Exclude from sending</button>
+  <div class="grow"></div>
+  <button class="btn ghost sm">Clear</button>
+</div>
+
+<div class="tablewrap">
+  <table class="data sheet">
+    <thead><tr>
+      <th><input type="checkbox" class="rowck"></th>
+      <th>Organization</th><th>City</th><th>Email</th><th>IRS status</th><th>Last contacted</th><th>Lists</th><th></th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="SECOND HARVEST INLAND NORTHWEST"></td><td style="width:96px" class="dim">Spokane</td><td style="width:212px"><input class="cell" value="info@2-harvest.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">12 Sep</td><td><span class="pill">Contacted</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="SEATTLE 2030 DISTRICT"></td><td style="width:96px" class="dim">Seattle</td><td style="width:212px"><input class="cell" value="info@2030districts.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">12 Sep</td><td><span class="pill">Contacted</span><span class="pill">Proposals</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="TENANTS UNION OF WASHINGTON STATE"></td><td style="width:96px" class="dim">Seattle</td><td style="width:212px"><input class="cell" value="info@tenantsunion.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">12 Sep</td><td><span class="pill">Contacted</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="SOCIAL JUSTICE FUND NW"></td><td style="width:96px" class="dim">Seattle</td><td style="width:212px"><input class="cell" value="office@socialjusticefund.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">12 Sep</td><td><span class="pill">Contacted</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="COLUMBIA CHOIRS ASSOCIATION"></td><td style="width:96px" class="dim">Vancouver</td><td style="width:212px"><input class="cell" value="info@columbiachoirs.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="OUTDOOR ARTS AND RECREATION"></td><td style="width:96px" class="dim">Seattle</td><td style="width:212px"><input class="cell" value="info@trailfilmfest.com"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck" checked></td><td style="width:290px"><input class="cell" value="EVERETT ROTARY YOUTH FOUNDATION"></td><td style="width:96px" class="dim">Everett</td><td style="width:212px"><input class="cell" value="info@evrotary.org"></td><td style="width:96px"><span class="chip st-amber"><span class="d"></span>Delinquent</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="MENTEE EDUCATIONAL FOUNDATION"></td><td style="width:96px" class="dim">Bellevue</td><td style="width:212px"><input class="cell" value="info@menteefoundation.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">—</td><td><span class="pill">Proposals</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="1 WORLD 1 SKY"></td><td style="width:96px" class="dim">Redmond</td><td style="width:212px"><input class="cell" value="info@1world1sky.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="2 HANDS 7 CONTINENTS"></td><td style="width:96px" class="dim">Seattle</td><td style="width:212px"><input class="cell" value="info@2hands7continents.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck" checked></td><td style="width:290px"><input class="cell" value="TEENS IN PUBLIC SERVICE"></td><td style="width:96px" class="dim">Seattle</td><td style="width:212px"><input class="cell" value="info@teensinpublicservice.org"></td><td style="width:96px"><span class="chip st-red"><span class="d"></span>Merged</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:290px"><input class="cell" value="RENTON FIREFIGHTERS BENEVOLENT ASSOCIATION"></td><td style="width:96px" class="dim">Renton</td><td style="width:212px"><input class="cell" value="info@iaff864.org"></td><td style="width:96px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:92px" class="dim">—</td><td><span style="color:#7b86ad">—</span></td><td style="width:34px;text-align:right"><button class="rowx" title="Remove">&times;</button></td></tr>
+      <tr class="newrow">
+        <td></td>
+        <td><input class="cell" placeholder="New nonprofit name…"></td>
+        <td><input class="cell" placeholder="City"></td>
+        <td><input class="cell" placeholder="email@example.org"></td>
+        <td colspan="2"><span style="font-size:11.6px;color:var(--faint)">status defaults to Active</span></td>
+        <td></td>
+        <td style="text-align:right"><button class="btn sm primary">Add</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Where these records come from</h2><div class="grow"></div><span class="hint">provenance</span></div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>Source</dt><dd>IRS Exempt Organizations export — <code>attributes.source = "irs-export"</code></dd>
+        <dt>Sheet</dt><dd>“Filtered Charities” · 6,417 rows · imported 5 Dec 2026</dd>
+        <dt>Filter</dt><dd>Washington 6,193 · Oregon 224</dd>
+        <dt>Dedupe</dt><dd><code>charity_id</code>, then domain, then normalised name</dd>
+        <dt>Per record</dt><dd>legal / entity / mailing address, <code>purpose</code>, phone, filing email</dd>
+      </dl>
+      <a class="btn sm" href="nonprofit-notes.html" style="margin-top:4px">Read the full notes &rarr;</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Data quality</h2><div class="grow"></div><span class="hint">worth knowing</span></div>
+    <div class="card-b">
+      <div class="who"><div class="avatar" style="background:#1e482b;color:#abeac3">✓</div><b>6,413 have an email</b><span class="m">4 do not</span></div>
+      <div class="who"><div class="avatar" style="background:#4d3419;color:#e5aa97">!</div><b>200 Delinquent filings</b><span class="m">still real orgs</span></div>
+      <div class="who"><div class="avatar" style="background:#4d1c19;color:#e49393">×</div><b>129 Merged entities</b><span class="m">will bounce</span></div>
+      <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">0</div><b>Verified addresses</b><span class="m">all from filings</span></div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>The 3,613 contacted matches the old “Outreach Tracking” tab exactly — so the ledger and the sheet
+        agreed on <i>who</i>, but the ledger never recorded <code>org_kind</code> (3,899 rows blank).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteers · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item active" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Roster</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Volunteers</h1>
+    <p>268 people — the roster every list and every template reads from. Edit any cell in place, or add someone
+       in the empty row at the bottom. No import step, no spreadsheet.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Import CSV</button>
+    <button class="btn primary">+ Add volunteer</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat "><div class="k">People on the roster</div><div class="v">268</div><div class="d">128 from 2025 · 29 from 2026</div></div>
+  <div class="stat warn"><div class="k">Signed up for 2027</div><div class="v">41</div><div class="d">16% of the 251 target</div></div>
+  <div class="stat warn"><div class="k">On no list</div><div class="v">12</div><div class="d">someone to tidy up</div></div>
+  <div class="stat good"><div class="k">Missing email</div><div class="v">0</div><div class="d">everyone is reachable</div></div>
+</div>
+
+<div class="toolbar">
+  <input class="input" placeholder="Search name, email, company…" style="width:250px">
+  <select class="select"><option>Any list</option><option>2026 volunteers</option><option>2025 volunteers</option><option>Alumni</option><option>Designers &amp; PMs</option><option>No list</option></select>
+  <select class="select"><option>Any stage</option><option>Invited</option><option>Registered</option><option>Assigned</option><option>Alumni</option></select>
+  <select class="select"><option>Any year</option><option>2027</option><option>2026</option><option>2025</option></select>
+  <div class="grow"></div>
+  <a class="btn sm" href="pipeline.html">Board view</a>
+  <button class="btn sm">Columns</button>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">10 of 268</span>
+</div>
+
+<div class="selbar on">
+  <span class="seln">3 selected</span>
+  <button class="btn sm">Add to list</button>
+  <button class="btn sm">Remove from list</button>
+  <button class="btn sm">Send email</button>
+  <div class="grow"></div>
+  <button class="btn ghost sm">Clear</button>
+</div>
+
+<div class="tablewrap">
+  <table class="data sheet">
+    <thead><tr>
+      <th><input type="checkbox" class="rowck"></th>
+      <th>Name</th><th>Email</th><th>Lists</th><th class="num">First year</th><th>Stage</th><th>Last contact</th><th></th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="width:26px"><input type="checkbox" class="rowck" checked></td><td style="width:190px"><input class="cell" value="Aisha Okafor"></td><td style="width:210px"><input class="cell" value="aisha.o@example.com"></td><td><span class="pill">2025</span><span class="pill">Alumni</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2024</td><td style="width:118px"><span class="chip st-blue"><span class="d"></span>Registered</span></td><td class="dim" style="width:104px">3 Dec</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck" checked></td><td style="width:190px"><input class="cell" value="Kevin Zhao"></td><td style="width:210px"><input class="cell" value="kevin.z@example.com"></td><td><span class="pill">2025</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2025</td><td style="width:118px"><span class="chip st-teal"><span class="d"></span>Assigned</span></td><td class="dim" style="width:104px">2 Dec</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Nadia Haddad"></td><td style="width:210px"><input class="cell" value="nadia.h@example.com"></td><td><span class="pill">2025</span><span class="pill">Leads</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2021</td><td style="width:118px"><span class="chip st-teal"><span class="d"></span>Assigned</span></td><td class="dim" style="width:104px">2 Dec</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck" checked></td><td style="width:190px"><input class="cell" value="Tom Lindqvist"></td><td style="width:210px"><input class="cell" value="tom.l@example.com"></td><td><span class="pill">2026</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2026</td><td style="width:118px"><span class="chip st-blue"><span class="d"></span>Registered</span></td><td class="dim" style="width:104px">4 Dec</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Rosa Delgado"></td><td style="width:210px"><input class="cell" value="rosa.d@example.com"></td><td><span class="pill">2026</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2026</td><td style="width:118px"><span class="chip st-blue"><span class="d"></span>Registered</span></td><td class="dim" style="width:104px">4 Dec</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Priya Raman"></td><td style="width:210px"><input class="cell" value="priya.r@example.com"></td><td><span class="pill">2025</span><span class="pill">Design</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2023</td><td style="width:118px"><span class="chip st-new"><span class="d"></span>Invited</span></td><td class="dim" style="width:104px">1 Dec</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Marcus Bell"></td><td style="width:210px"><input class="cell" value="marcus.b@example.com"></td><td><span class="pill">Alumni</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2019</td><td style="width:118px"><span class="chip st-violet"><span class="d"></span>Alumni</span></td><td class="dim" style="width:104px">18 Nov</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Dana Whitfield"></td><td style="width:210px"><input class="cell" value="dana.w@example.com"></td><td><span class="pill">2026</span><span class="pill">Design</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2026</td><td style="width:118px"><span class="chip st-new"><span class="d"></span>Invited</span></td><td class="dim" style="width:104px">28 Nov</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Jill Tanaka"></td><td style="width:210px"><input class="cell" value="jill.t@example.com"></td><td><span class="pill">Alumni</span><span class="pill">Design</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2018</td><td style="width:118px"><span class="chip st-violet"><span class="d"></span>Alumni</span></td><td class="dim" style="width:104px">12 Nov</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Omar Farouk"></td><td style="width:210px"><input class="cell" value="omar.f@example.com"></td><td><span class="pill">2025</span><button class="pill add" title="Add to list">+</button></td><td class="num" style="width:74px">2022</td><td style="width:118px"><span class="chip st-violet"><span class="d"></span>Alumni</span></td><td class="dim" style="width:104px">9 Nov</td><td style="width:34px;text-align:right"><button class="rowx" title="Remove from roster">&times;</button></td></tr>
+      <tr class="newrow">
+        <td></td>
+        <td><input class="cell" placeholder="New volunteer name…"></td>
+        <td><input class="cell" placeholder="email@example.com"></td>
+        <td colspan="2"><span style="font-size:11.6px;color:var(--faint)">then choose a list in the row above</span></td>
+        <td colspan="2"></td>
+        <td style="text-align:right"><button class="btn sm primary">Add</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>How this replaces the CSVs</h2><div class="grow"></div><span class="hint">GMailer/data/</span></div>
+    <div class="card-b">
+      <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">28</div><b>total 2026 volunteers.deduped.csv</b><span class="m">29 rows</span></div>
+      <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">128</div><b>total 2025 volunteers.deduped.csv</b><span class="m">128 rows</span></div>
+      <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">268</div><b>alumn.deduped.csv</b><span class="m">268 rows</span></div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>Three CSVs, three column layouts (<code>First name,Last name,Email</code> vs <code>Name,Email</code>),
+        and no way to tell who was on more than one. One roster with list membership fixes all three.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Editing rules</h2></div>
+    <div class="card-b">
+      <div class="check done"><div class="box"></div><div class="lbl">Every cell saves as you type<small>no Save button, no export/import round trip</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Removing someone from the roster keeps their history<small>soft delete — sends, replies and notes stay attached</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Lists are views, not copies<small>a person can be on several; editing here updates all of them</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Bulk edit selected rows<small>3 selected right now — add to a list, or remove</small></div></div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

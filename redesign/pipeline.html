@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteers pipeline · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item active" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Pipeline</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Volunteers <span class="pill" style="vertical-align:3px">pipeline</span></h1>
+    <p>One generic pipeline view. Switch the kind and the stages change — the table, filter, detail pane and
+       history all stay the same code.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Import from GiveButter</button>
+    <button class="btn primary">+ Add volunteer</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <a class="on" href="pipeline.html">Volunteers <span class="pill">128</span></a>
+  <a href="sponsors.html">Sponsors <span class="pill">709</span></a>
+  <a href="venues.html">Venues <span class="pill">80</span></a>
+  <span class="soon-tab">Nonprofits <span class="pill">31</span></span>
+  <span class="soon-tab">Donors <span class="pill">47</span></span>
+</div>
+
+<div class="toolbar">
+  <input class="input" placeholder="Filter by name, skill, channel…" style="width:250px">
+  <select class="select"><option>All sources</option><option>GiveButter</option><option>Meetup</option><option>Reddit</option><option>Alumni email</option></select>
+  <select class="select"><option>All skills</option><option>Frontend</option><option>Backend</option><option>Design</option><option>PM</option></select>
+  <div class="grow"></div>
+  <div class="seg"><button class="on">Board</button><button>Table</button></div>
+</div>
+<div style="background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);padding:12px;margin-bottom:16px">
+  <div class="board">
+      <div class="col">
+        <div class="col-h"><span style="width:7px;height:7px;border-radius:2px;background:#cbd5e1"></span>Invited<span class="c">75</span></div>
+        <div class="col-b"><div class="mini"><b>Dana Whitfield</b><div class="m">dana.w@example.com</div><div class="tags"><span class="pill">Frontend</span><span class="pill">React</span></div></div><div class="mini"><b>Priya Raman</b><div class="m">priya.r@example.com</div><div class="tags"><span class="pill">PM</span><span class="pill">Agile</span></div></div><div class="mini"><b>Marcus Bell</b><div class="m">marcus.b@example.com</div><div class="tags"><span class="pill">Backend</span><span class="pill">Go</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-h"><span style="width:7px;height:7px;border-radius:2px;background:#1d4ed8"></span>Registered<span class="c">41</span></div>
+        <div class="col-b"><div class="mini"><b>Aisha Okafor</b><div class="m">aisha.o@example.com</div><div class="tags"><span class="pill">Design</span><span class="pill">Figma</span></div></div><div class="mini"><b>Tom Lindqvist</b><div class="m">tom.l@example.com</div><div class="tags"><span class="pill">Backend</span><span class="pill">Python</span></div></div><div class="mini"><b>Rosa Delgado</b><div class="m">rosa.d@example.com</div><div class="tags"><span class="pill">Data</span><span class="pill">SQL</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-h"><span style="width:7px;height:7px;border-radius:2px;background:#0d9488"></span>Assigned<span class="c">12</span></div>
+        <div class="col-b"><div class="mini"><b>Kevin Zhao</b><div class="m">kevin.z@example.com</div><div class="tags"><span class="pill">Frontend</span><span class="pill">Vue</span></div></div><div class="mini"><b>Nadia Haddad</b><div class="m">nadia.h@example.com</div><div class="tags"><span class="pill">PM</span><span class="pill">Scrum</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-h"><span style="width:7px;height:7px;border-radius:2px;background:#15803d"></span>Attended<span class="c">0</span></div>
+        <div class="col-b"><div class="empty">Nobody here yet</div></div>
+      </div>
+      <div class="col">
+        <div class="col-h"><span style="width:7px;height:7px;border-radius:2px;background:#6d28d9"></span>Alumni<span class="c">268</span></div>
+        <div class="col-b"><div class="mini"><b>Sam Osei</b><div class="m">sam.o@example.com</div><div class="tags"><span class="pill">Backend</span><span class="pill">AWS</span></div></div><div class="mini"><b>Jill Tanaka</b><div class="m">jill.t@example.com</div><div class="tags"><span class="pill">Design</span><span class="pill">UX</span></div></div><div class="mini"><b>Omar Farouk</b><div class="m">omar.f@example.com</div><div class="tags"><span class="pill">Mobile</span><span class="pill">React Native</span></div></div></div>
+      </div></div>
+</div>
+
+<div class="grid g2" style="align-items:start">
+  <div class="pane">
+    <div class="pane-h">
+      <div class="avatar" style="width:30px;height:30px;font-size:11px">AZ</div>
+      <div>
+        <h2>Aisha Okafor</h2>
+        <div style="font-size:11.6px;color:var(--muted)">aisha.o@example.com · Seattle, WA</div>
+      </div>
+      <div style="margin-left:auto"><span class="chip st-blue"><span class="d"></span>Registered</span></div>
+    </div>
+    <div class="pane-b">
+      <dl class="kv">
+        <dt>Source</dt><dd>GiveButter · <code>utm_source=reddit</code> · r/SeattleWA</dd>
+        <dt>Skills</dt><dd>Design, Figma, accessibility</dd>
+        <dt>Availability</dt><dd>Sat + Sun full day</dd>
+        <dt>Next action</dt><dd><b style="color:var(--amber)">Assign to a project</b> — 7 days overdue</dd>
+        <dt>Roster</dt><dd>Shirt M · vegetarian · needs parking</dd>
+      </dl>
+      <div class="note warn" style="margin-top:13px">
+        <span class="i">⚠</span>
+        <div>Registered 9 days ago and still unassigned. Designers are the biggest gap this year — this one
+        is worth a personal follow-up.</div>
+      </div>
+      <h2 style="font-size:12.5px;margin:16px 0 4px">History</h2>
+      <div class="timeline" style="margin-top:8px">
+        <div class="tl"><div class="when">3 Dec</div><div class="what"><b>Registered</b> via GiveButter</div></div>
+        <div class="tl"><div class="when">28 Nov</div><div class="what"><b>Clicked</b> tracked link on r/SeattleWA</div></div>
+        <div class="tl"><div class="when">28 Nov</div><div class="what"><b>Posted</b> to reddit-r-seattlewa</div></div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <button class="btn primary sm">Assign to team</button>
+      <button class="btn sm">Send email</button>
+      <button class="btn ghost sm">Add note</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Stage sets</h2><div class="grow"></div><span class="hint">from PIPELINE_STAGES</span></div>
+    <div class="card-b">
+      <p style="font-size:12.6px;color:var(--muted);margin-bottom:12px">
+        The console does not have five modules. It has one board, and one stage list per kind — which
+        <code>sgc/enums.py</code> already defines, half-filled.
+      </p>
+      <div class="check done"><div class="box"></div><div class="lbl">venue<small>new → contacted → visit_scheduled → confirmed</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">sponsor_prospect<small>research → contacted → replied → committed → fulfilled</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">volunteer <span class="pill warn">to add</span><small>invited → registered → assigned → attended → alumni</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">nonprofit <span class="pill hot">empty tuple</span><small>applied → reviewing → accepted → scoped → matched → delivered</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">donor <span class="pill hot">no role yet</span><small>first gift → acknowledged → thanked → recurring / lapsed</small></div></div>
+      <div class="note ok" style="margin-top:14px">
+        <span class="i">✓</span>
+        <div>Three kinds already have stages. Finishing the other three is an enum edit, not a new module.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>What to look at.</b> The board columns <i>are</i> the stage tuple. Change the tuple and the columns change —
+  no new screen. The right-hand pane is the same component for every kind; only the field list differs.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

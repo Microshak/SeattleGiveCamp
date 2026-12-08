@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer lists · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item active" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Lists</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Lists</h1>
+    <p>A list is a named subset of the roster, paired with the template that goes to it. This is what the
+       spreadsheet tabs used to be — except a person can be on several, and nobody is copied twice.</p>
+  </div>
+  <div class="actions">
+    <button class="btn primary">+ New list</button>
+  </div>
+</div>
+
+<div class="note info" style="margin-bottom:18px">
+  <span class="i">ℹ</span>
+  <div><b>Lists are views, not copies.</b> Adding someone to “2025 volunteers” does not duplicate them out of
+  “Alumni”. Editing an email address on the roster changes it everywhere, which is the failure mode the CSVs
+  could not avoid.</div>
+</div>
+
+<div class="listgrid">
+<a class="listcard" href="volunteer-list.html"><div class="lc-h"><b>2026 volunteers</b><span class="pill">29</span></div><p>Everyone who signed up for the 2026 weekend.</p><div class="lc-people"><span class="avatar" style="width:20px;height:20px;font-size:8px">AO</span><span class="avatar" style="width:20px;height:20px;font-size:8px">KZ</span><span class="avatar" style="width:20px;height:20px;font-size:8px">TL</span><span class="avatar" style="width:20px;height:20px;font-size:8px">RD</span></div><div class="lc-foot"><span class="tpl">✉ Volunteer info &amp; schedule</span><span class="when">last used 5 Dec</span></div></a><a class="listcard" href="volunteer-list.html"><div class="lc-h"><b>2025 volunteers</b><span class="pill">128</span></div><p>Last year's roster — the comeback invite goes here.</p><div class="lc-people"><span class="avatar" style="width:20px;height:20px;font-size:8px">AO</span><span class="avatar" style="width:20px;height:20px;font-size:8px">KZ</span><span class="avatar" style="width:20px;height:20px;font-size:8px">NH</span><span class="avatar" style="width:20px;height:20px;font-size:8px">OF</span></div><div class="lc-foot"><span class="tpl">✉ Alumni — annual invite</span><span class="when">last used 12 Sep</span></div></a><a class="listcard" href="volunteer-list.html"><div class="lc-h"><b>Alumni (all years)</b><span class="pill">268</span></div><p>Every volunteer since 2011, including people who never registered again.</p><div class="lc-people"><span class="avatar" style="width:20px;height:20px;font-size:8px">MB</span><span class="avatar" style="width:20px;height:20px;font-size:8px">JT</span><span class="avatar" style="width:20px;height:20px;font-size:8px">AO</span><span class="avatar" style="width:20px;height:20px;font-size:8px">RD</span></div><div class="lc-foot"><span class="tpl">✉ Alumni — 2025 recap</span><span class="when">last used 18 Nov</span></div></a><a class="listcard" href="volunteer-list.html"><div class="lc-h"><b>Designers &amp; PMs</b><span class="pill">34</span></div><p>The skills gap. Worth a personal note rather than a bulk send.</p><div class="lc-people"><span class="avatar" style="width:20px;height:20px;font-size:8px">PR</span><span class="avatar" style="width:20px;height:20px;font-size:8px">DW</span><span class="avatar" style="width:20px;height:20px;font-size:8px">JT</span></div><div class="lc-foot"><span class="tpl">✉ Volunteer info &amp; schedule</span><span class="when">never used</span></div></a><a class="listcard" href="volunteer-list.html"><div class="lc-h"><b>Returning team leads</b><span class="pill">9</span></div><p>Ask these people first — they bring a team with them.</p><div class="lc-people"><span class="avatar" style="width:20px;height:20px;font-size:8px">NH</span><span class="avatar" style="width:20px;height:20px;font-size:8px">MB</span><span class="avatar" style="width:20px;height:20px;font-size:8px">KZ</span></div><div class="lc-foot"><span class="tpl">✉ Leads — early ask</span><span class="when">never used</span></div></a><a class="listcard empty" href="volunteer-list.html"><div class="lc-h"><b>Spring 2027 outreach</b><span class="pill">0</span></div><p>New list, nobody added yet.</p><div class="lc-people"></div><div class="lc-foot"><span class="tpl">— none paired —</span><span class="when">never used</span></div></a>
+  <a class="listcard new" href="volunteer-list.html">
+    <div class="lc-new">+</div>
+    <b>New list</b>
+    <p>Name it, add people, pair a template.</p>
+  </a>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Overlap</h2><div class="grow"></div><span class="hint">right now</span></div>
+    <div class="card-b">
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px"><span>On more than one list</span><b style="font-family:var(--mono)">143</b></div>
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px"><span>On exactly one list</span><b style="font-family:var(--mono)">113</b></div>
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px;border-top:1px solid var(--line-2);margin-top:4px"><span>On no list at all</span><b style="font-family:var(--mono);color:#e3b48f">12</b></div>
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>With three overlapping CSVs and no shared key, nobody could tell whether the 2025 list and the alumni
+        list were sending to the same person twice. This screen answers that.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>What a list holds</h2></div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>Name</dt><dd>What you call it — “2025 volunteers”</dd>
+        <dt>Members</dt><dd>Pointers to roster people, not copies of them</dd>
+        <dt>Rule</dt><dd>Optional: “first year = 2025”, so the list updates itself</dd>
+        <dt>Template</dt><dd>The email that goes to this list — many lists can share one</dd>
+        <dt>Last used</dt><dd>When it was last sent, so stale lists are obvious</dd>
+      </dl>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>A rule-based list means “2026 volunteers” fills itself next year — you never rebuild the sheet.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

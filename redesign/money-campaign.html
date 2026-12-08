@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year-end appeal · campaign · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item active" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Money</span><span class="sep">/</span><span>Campaigns</span><span class="sep">/</span><b>Year-end appeal</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>
+      <input class="titleinput" value="Year-end appeal 2026" style="width:290px">
+      <span class="chip st-new" style="vertical-align:5px"><span class="d"></span>draft</span>
+    </h1>
+    <p>412 lapsed donors, one ask, two minutes between sends. Every link is tracked, so the money lands against
+       this campaign and nowhere else.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Send test to me</button>
+    <button class="btn primary">Start appeal</button>
+    <div class="rowmenu" style="position:relative;top:0;right:0;align-self:center">
+      <input type="checkbox" id="cmenuc">
+      <label class="dots" for="cmenuc" title="More actions">⋯</label>
+      <div class="mm">
+        <button>Rename campaign…</button>
+        <button>Duplicate campaign</button>
+        <button>Export list as CSV</button>
+        <div class="sepr"></div>
+        <button class="danger">Delete appeal…</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bindbar"><div class="bitem"><div class="bi">▤</div><div class="bt"><div class="lbl">Audience</div><b>Lapsed donors</b><span>list · 412 donors</span></div><button class="btn sm">Change</button></div><div class="bjoin">⇄</div><div class="bitem"><div class="bi">✉</div><div class="bt"><div class="lbl">Template</div><b>Year-end appeal</b><span>ask · tracked donate link</span></div><label for="mt2" class="btn sm">Edit</label><button class="btn sm">Swap</button></div><div class="bmeta">one unit · every 2 min</div></div>
+
+<div class="statestrip">
+  <div class="s done"><span class="n">✓</span>draft</div>
+  <div class="s now"><span class="n">2</span>needs review</div>
+  <div class="s"><span class="n">3</span>approved</div>
+  <div class="s"><span class="n">4</span>queued</div>
+  <div class="s"><span class="n">5</span>sending</div>
+  <div class="s"><span class="n">6</span>done</div>
+</div>
+
+<div class="grid g4" style="margin:16px 0 4px">
+  <div class="stat "><div class="k">Goal</div><div class="v">$10,000</div><div class="d">for the 2027 weekend</div></div>
+  <div class="stat warn"><div class="k">Raised</div><div class="v">$0</div><div class="d">appeal not sent</div></div>
+  <div class="stat teal"><div class="k">Audience</div><div class="v">412</div><div class="d">lapsed donors</div></div>
+  <div class="stat good"><div class="k">Last appeal</div><div class="v">$6,275</div><div class="d">of an $8,000 goal</div></div>
+</div>
+
+<div class="vtabs" style="margin-top:14px">
+  <input type="radio" name="mt" id="mt1" checked>
+  <input type="radio" name="mt" id="mt2">
+  <input type="radio" name="mt" id="mt3">
+  <input type="radio" name="mt" id="mt4">
+
+  <nav class="tabs">
+    <label for="mt1"><span class="tno">01</span>Audience — 412</label>
+    <label for="mt2"><span class="tno">02</span>Template</label>
+    <label for="mt3"><span class="tno">03</span>Delivery</label>
+    <label for="mt4"><span class="tno">04</span>Queue &amp; results</label>
+  </nav>
+
+  <div class="panels">
+
+    <div class="panel">
+      <div class="split">
+        <div>
+          <div class="toolbar" style="border-radius:var(--r) var(--r) 0 0">
+            <select class="select"><option>Lapsed donors — 412</option><option>All donors — 480</option><option>First-time donors — 36</option><option>2026 sponsors — 12</option></select>
+            <button class="btn sm">Add donor</button>
+            <button class="btn sm">Import from GiveButter</button>
+            <div class="grow"></div>
+            <button class="btn sm danger">Remove</button>
+          </div>
+          <div class="tablewrap">
+            <table class="data sheet">
+              <thead><tr><th><input type="checkbox" class="rowck"></th><th>Donor</th><th>Email</th>
+                <th class="num">Last gift</th><th class="num">Lifetime</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Dana Reyes"></td><td style="width:200px"><input class="cell" value="dana.r@example.com"></td><td class="num" style="width:82px">$5,000</td><td class="num" style="width:82px">$5,000</td><td style="width:104px"><span class="chip st-green"><span class="d"></span>gave 2026</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Priya Raman"></td><td style="width:200px"><input class="cell" value="priya.r@example.com"></td><td class="num" style="width:82px">$250</td><td class="num" style="width:82px">$650</td><td style="width:104px"><span class="chip st-green"><span class="d"></span>gave 2026</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Jill Tanaka"></td><td style="width:200px"><input class="cell" value="jill.t@example.com"></td><td class="num" style="width:82px">$1,200</td><td class="num" style="width:82px">$3,400</td><td style="width:104px"><span class="chip st-amber"><span class="d"></span>lapsed</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Omar Farouk"></td><td style="width:200px"><input class="cell" value="omar.f@example.com"></td><td class="num" style="width:82px">$75</td><td class="num" style="width:82px">$225</td><td style="width:104px"><span class="chip st-green"><span class="d"></span>gave 2026</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Marcus Bell"></td><td style="width:200px"><input class="cell" value="marcus.b@example.com"></td><td class="num" style="width:82px">$500</td><td class="num" style="width:82px">$500</td><td style="width:104px"><span class="chip st-amber"><span class="d"></span>lapsed</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Sam Osei"></td><td style="width:200px"><input class="cell" value="sam.o@example.com"></td><td class="num" style="width:82px">—</td><td class="num" style="width:82px">—</td><td style="width:104px"><span class="chip st-new"><span class="d"></span>never asked</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Nadia Haddad"></td><td style="width:200px"><input class="cell" value="nadia.h@example.com"></td><td class="num" style="width:82px">—</td><td class="num" style="width:82px">—</td><td style="width:104px"><span class="chip st-new"><span class="d"></span>never asked</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:168px"><input class="cell" value="Tanya Wolfe"></td><td style="width:200px"><input class="cell" value="tanya.w@example.com"></td><td class="num" style="width:82px">$40</td><td class="num" style="width:82px">$120</td><td style="width:104px"><span class="chip st-amber"><span class="d"></span>lapsed</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr>
+                <tr class="newrow"><td></td>
+                  <td><input class="cell" placeholder="Add a donor…"></td>
+                  <td><input class="cell" placeholder="email@example.com"></td>
+                  <td colspan="3"><span style="font-size:11.6px;color:var(--faint)">lifetime and last gift come from the import</span></td>
+                  <td style="text-align:right"><button class="btn sm primary">Add</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-f" style="border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--surface-2)">
+            <span style="font-size:11.6px;color:var(--muted)">8 of 412 shown · last gift and lifetime are read-only from the ledger</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h"><h2>Who gets skipped</h2></div>
+            <div class="card-b">
+              <div class="skip">
+                <div class="sk"><div class="lb"><b>Bounced back</b><span>previous send to this address failed</span></div><b class="n">0</b></div>
+                <div class="sk"><div class="lb"><b>Duplicates</b><span>same email twice in this list</span></div><b class="n mid">0</b></div>
+                <div class="sk"><div class="lb"><b>Gave during this appeal</b><span>a gift removes them from the rest</span></div><b class="n">0</b></div>
+                <div class="sk"><div class="lb"><b>Asked in the last 90 days</b><span>don't ask the same person twice</span></div><b class="n mid">68</b></div>
+                <div class="sk"><div class="lb"><b>Unsubscribed</b><span>asked not to be emailed again</span></div><b class="n">0</b></div>
+                <div class="sk tot"><div class="lb"><b>Will actually send</b></div><b class="n">344</b></div>
+              </div>
+              <div class="note info" style="margin-top:12px">
+                <span class="i">ℹ</span>
+                <div>“Asked in the last 90 days” is the rule that stops the same person being asked in September,
+                October <i>and</i> December. It reads the send ledger, not a hand-kept list.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Attribution</h2></div>
+            <div class="card-b">
+              <div class="field" style="margin-bottom:10px"><label>Tracked link</label>
+                <input value="givebutter.com/WlAKai?utm_campaign=yearend2026"></div>
+              <div class="field"><label>Goal</label><input value="$10,000"></div>
+              <div class="note ok" style="margin-top:12px">
+                <span class="i">✓</span>
+                <div>Gifts through this link count against this appeal. Two appeals running at once stay separable.</div>
+              </div>
+            </div>
+            <div class="pane-f"><button class="btn primary sm">Save appeal</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tplbar">
+        <div class="tbf"><label>Template</label>
+          <select class="select" style="flex:1"><option>Year-end appeal</option><option>Spring appeal</option><option>Thank you — new donor</option></select></div>
+        <div class="tbf"><label>Subject</label>
+          <input class="input" style="flex:1" value="One weekend, 18 nonprofits, and your part in it"></div>
+      </div>
+      <div class="split wide-detail">
+        <div class="pane">
+          <div class="pane-h"><h2>HTML — editable</h2><div class="grow"></div><div class="seg"><button class="on">Source</button><button>Blocks</button></div></div>
+          <div class="pane-b" style="padding:0"><textarea class="editor" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
+&lt;body style="font-family:Arial;margin:0;padding:24px"&gt;
+
+  &lt;p&gt;Hi {{first_name}},&lt;/p&gt;
+
+  &lt;p&gt;Last year you helped send 40 volunteers into
+     18 Seattle nonprofits for a single weekend.
+     That weekend shipped software those teams
+     still run today.&lt;/p&gt;
+
+  &lt;p&gt;We're doing it again on {{event_dates}}, and
+     we need {{ask_amount}} to cover venue, food
+     and the tools the teams rely on.&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{donate_link}}"&gt;Give to the 2027 weekend&lt;/a&gt;&lt;/p&gt;
+
+  &lt;p&gt;If a gift isn't possible this year, no reply needed —
+     knowing you're still with us is worth something too.&lt;/p&gt;
+
+  &lt;p&gt;Mike&lt;br&gt;Seattle GiveCamp&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{unsubscribe_url}}"&gt;Unsubscribe&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</textarea></div>
+          <div class="pane-f">
+            <span style="flex:1;font-size:11.6px;color:var(--muted)">New template · not yet saved</span>
+            <button class="btn sm">Insert field</button>
+            <button class="btn go sm">Save template</button>
+          </div>
+        </div>
+        <div>
+          <div class="pane" style="margin-bottom:14px">
+            <div class="pane-h"><h2>Preview</h2><div style="margin-left:auto"><span class="chip st-amber"><span class="d"></span>as Jill Tanaka · lapsed</span></div></div>
+            <div class="pane-b" style="background:#212f45">
+              <div class="mail">
+                <div class="mail-h"><b>One weekend, 18 nonprofits, and your part in it</b><span>to jill.t@example.com</span></div>
+                <p>Hi Jill,</p>
+                <p>Last year you helped send 40 volunteers into 18 Seattle nonprofits for a single weekend. That
+                   weekend shipped software those teams still run today.</p>
+                <p>We're doing it again on October 15–17, 2027, and we need $10,000 to cover venue, food and the
+                   tools the teams rely on.</p>
+                <p><a class="mailbtn">Give to the 2027 weekend</a></p>
+                <p>If a gift isn't possible this year, no reply needed — knowing you're still with us is worth
+                   something too.</p>
+                <p class="mailfoot"><a>Unsubscribe</a></p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Checks</h2></div>
+            <div class="card-b">
+              <div class="lint ok"><span>✓</span>Donate link carries the campaign's tracking</div>
+              <div class="lint ok"><span>✓</span>Uses <code>{{venue_line}}</code> — no stale venue</div>
+              <div class="lint ok"><span>✓</span>Unsubscribe link present</div>
+              <div class="lint warn"><span>⚠</span>No tax-deductibility statement — required for an ask</div>
+            </div>
+            <div class="card-f">The EIN and the 501(c)(3) line already exist in <code>facts.yaml</code>; the template
+              just has to use them.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>Pace</h2><div class="grow"></div><span class="hint">per appeal</span></div>
+          <div class="card-b">
+            <div class="field inline" style="margin-bottom:12px">
+              <label>Interval</label><input class="input" value="120"><span class="unit">seconds</span>
+              <span class="pill">2 min</span>
+            </div>
+            <div class="field" style="margin-bottom:12px"><label>Presets</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn sm primary">2 min</button><button class="btn sm">5 min</button>
+                <button class="btn sm">21 min</button><button class="btn sm">1 hour</button>
+              </div>
+            </div>
+            <div class="field inline" style="margin-bottom:10px">
+              <label>Window</label><input class="input" value="09:00" style="width:78px"><span class="unit">to</span>
+              <input class="input" value="18:00" style="width:78px">
+            </div>
+            <div class="calc">
+              <div class="cv">13h 44m</div>
+              <div class="cl">344 emails at one every 2 minutes · 2 days inside a 09:00–18:00 window</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>Faster than a volunteer campaign, on purpose</h2></div>
+          <div class="card-b">
+            <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">344 donors is a tenth of the volunteer
+              list and a hundredth of the nonprofit list. At 2 minutes it is done in under two days; at the
+              nonprofit pace of 21 minutes it would take five days for no benefit.</p>
+            <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">Small, warm audiences can
+              be written to quickly. Cold, large ones cannot. That is the whole reason the interval is per
+              campaign rather than a constant in a script.</p>
+            <div class="note warn" style="margin-top:12px">
+              <span class="i">⚠</span>
+              <div>Faster is not free: Gmail's bulk-sender thresholds apply to the sending domain, not the
+              campaign. Keep the window generous and never exceed a few hundred a day from one address.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="split">
+        <div class="pane">
+          <div class="pane-h"><h2>What runs when you press Start</h2><div class="grow"></div><span class="hint">344 messages</span></div>
+          <div class="pane-b">
+            <div class="runlog">
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">appeal approved — 412 donors read, 68 skipped as asked recently</span><span class="ms">draft → approved</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">each link stamped with <span class="u">utm_campaign=yearend2026</span></span><span class="ms">344 queued</span></div>
+<div class="rstep run"><span class="ic">▶</span><span class="tx">first send at 09:00 — one donor, then sleep 120 s</span><span class="ms">queued</span></div>
+<div class="rstep"><span class="ic">·</span><span class="tx">a gift during the appeal removes that donor from the remaining queue</span><span class="ms">—</span></div>
+<div class="rstep"><span class="ic">·</span><span class="tx">finishes in ≈14 h · gifts attributed on the next GiveButter import</span><span class="ms">—</span></div>
+            </div>
+            <div class="runmeta">
+              <span><b>worker</b> sgc-worker-outbound</span>
+              <span><b>attribution</b> GiveButter import → <code>donations.campaign_id</code></span>
+            </div>
+          </div>
+          <div class="pane-f">
+            <button class="btn go sm">Approve &amp; start</button>
+            <button class="btn sm">Preview the queue</button>
+            <div style="flex:1"></div>
+            <button class="btn ghost sm">Pause after this send</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="pane" style="margin-bottom:14px">
+            <div class="card-h"><h2>Results land here</h2></div>
+            <div class="pane-b" style="padding:0">
+              <div class="tablewrap standalone" style="border:0;border-radius:0">
+                <table class="data">
+                  <thead><tr><th>Recipient</th><th>Status</th><th class="num">Gift</th></tr></thead>
+                  <tbody>
+                    <tr><td>Dana Reyes</td><td><span class="pill">queued</span></td><td class="num">—</td></tr>
+                    <tr><td>Priya Raman</td><td><span class="pill">queued</span></td><td class="num">—</td></tr>
+                    <tr><td>Jill Tanaka</td><td><span class="pill">queued</span></td><td class="num">—</td></tr>
+                    <tr><td>Omar Farouk</td><td><span class="pill">queued</span></td><td class="num">—</td></tr>
+                    <tr><td>Marcus Bell</td><td><span class="pill warn">skip · asked 62d ago</span></td><td class="num">—</td></tr>
+                    <tr><td>Sam Osei</td><td><span class="pill">queued</span></td><td class="num">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="pane-f"><span style="font-size:11.5px;color:var(--muted)">gift column fills from the next import</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>Spring appeal — what this looked like last time</h2></div>
+            <div class="card-b">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Sent</span><b style="font-family:var(--mono)">412</b></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Gifts attributed</span><b style="font-family:var(--mono)">31</b></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Raised</span><b style="font-family:var(--mono)">$6,275</b></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px"><span>Average gift</span><b style="font-family:var(--mono)">$202</b></div>
+              <div class="note ok" style="margin-top:12px">
+                <span class="i">✓</span>
+                <div>7.5% of recipients gave. That number is the reason to keep the audience warm rather than
+                mail everyone.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Money campaigns are the same four tabs.</b> The only additions are a goal, a tracked donation link, and an
+  extra suppression reason — “asked recently”. Everything else is the object you already built twice.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

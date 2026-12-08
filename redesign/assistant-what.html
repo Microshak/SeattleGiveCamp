@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistant capabilities · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item active" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Assistant</span><span class="sep">/</span><b>What it can do</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>What the assistant can do</h1>
+    <p>The same assistant everywhere, scoped to the screen you are on. It can read anything and change almost
+       anything — with two rules: it shows the plan first, and it never sends.</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="assistant.html">See it in Campaigns →</a></div>
+</div>
+
+<div class="tw">
+  <table>
+    <thead><tr><th>Area</th><th>You can say</th><th>It does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Campaigns</b></td><td>“New campaign, copy the 2026 template and volunteers”</td><td>Creates a draft, copies the list and template, sets the pace</td></tr>
+      <tr><td><b>Campaigns</b></td><td>“Rename that to 2027 volunteer drive”</td><td>Renames the record; the list and template keep their names</td></tr>
+      <tr><td><b>Campaigns</b></td><td>“Delete the student groups campaign”</td><td>Shows what goes and what survives, then waits</td></tr>
+      <tr><td><b>Roster</b></td><td>“Add these five people from this email”</td><td>Parses, dedupes against the roster, shows the five before adding</td></tr>
+      <tr><td><b>Communities</b></td><td>“Post the volunteer call to r/Seattle”</td><td>Opens a draft in the browser and stops before submit</td></tr>
+      <tr><td><b>Grants</b></td><td>“Fill the Murdock form”</td><td>Fills from <code>facts.yaml</code> and this year's numbers, stops before submit</td></tr>
+      <tr><td><b>Data</b></td><td>“How many Oregon nonprofits have never been contacted?”</td><td>Read-only aggregation, with the query shown</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Two rules that make it safe</h2></div>
+    <div class="card-b">
+      <div class="bind">
+        <div class="bi">◈</div>
+        <div class="bt"><div class="lbl">Rule 1</div><b>Every write is a plan before it is an action</b>
+          <span>You see the exact list of changes — create, copy, rename, delete — and press once. Anything
+          destructive also says what survives it.</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">⛔</div>
+        <div class="bt"><div class="lbl">Rule 2</div><b>It never sends</b>
+          <span>It can build a campaign and fill a form. Approving a send and pressing submit on a grant are
+          human-only, in every section.</span></div>
+      </div>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>That line is the same one the browser tiles already draw: the automation does the typing, a human
+        does the deciding.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Deleting a campaign leaves the parts alone</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">A campaign is a binding, not a container.
+        Deleting “Student groups” removes the campaign and its send history — and leaves the list
+        <b>Student clubs</b> and the template <b>Student groups</b> exactly where they are, because other
+        campaigns may use them.</p>
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>The confirmation says this in those words, with a count: <i>“1 campaign, 7 send records. Keeps the
+        list (7 people) and the template.”</i></div>
+      </div>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:11px">Rename works the same way —
+        renaming the campaign does not rename the list. They were never the same object.</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>One assistant, every screen.</b> Scoped by where you are rather than by what it can reach — the same reason
+  each section owns its own campaigns.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

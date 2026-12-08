@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data & backups · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item active" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Settings</span><span class="sep">/</span><b>Data &amp; backups</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Data &amp; backups</h1>
+    <p>The kernel is a local MongoDB. This is what is in it, how it is copied, and the two ways to ask it
+       questions — one for you, one for an assistant.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Open folder</button>
+    <button class="btn primary">Back up now</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:8px">
+  <div class="stat teal"><div class="k">Database</div><div class="v">214 MB</div><div class="d">9 collections · 30 indexes</div></div>
+  <div class="stat "><div class="k">Last backup</div><div class="v">08 Dec</div><div class="d">pushed by hand, 11 s</div></div>
+  <div class="stat "><div class="k">Kept</div><div class="v">3</div><div class="d">the last three — older ones go</div></div>
+  <div class="stat good"><div class="k">On disk</div><div class="v">640 MB</div><div class="d">three archives, gzipped</div></div>
+</div>
+
+<div class="split" style="margin-top:14px">
+  <div class="pane">
+    <div class="pane-h"><h2>Backups</h2><div class="grow"></div>
+      <span class="hint">manual · gzip · to Data3</span></div>
+    <div class="tablewrap standalone" style="border:0;border-radius:0">
+      <table class="data">
+        <thead><tr><th>When</th><th class="num">Size</th><th class="num">Took</th>
+          <th>Status</th><th>Where</th></tr></thead>
+        <tbody>
+<tr><td class="mono">08 Dec 10:42</td><td class="num">214 MB</td><td class="num">11 s</td><td><span class="chip st-green"><span class="d"></span>ok</span></td><td class="mono dim">…/sgc/2026-12-08.gz</td></tr><tr><td class="mono">05 Dec 14:22</td><td class="num">209 MB</td><td class="num">12 s</td><td><span class="chip st-green"><span class="d"></span>ok</span></td><td class="mono dim">…/sgc/2026-12-05.gz</td></tr><tr><td class="mono">24 Nov 16:08</td><td class="num">208 MB</td><td class="num">10 s</td><td><span class="chip st-green"><span class="d"></span>ok</span></td><td class="mono dim">…/sgc/2026-11-24.gz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.5px;color:var(--faint)">
+        <code>mongodump --gzip --db sgc</code> · 11 s for 214 MB
+      </span>
+      <button class="btn sm">Open folder</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><h2>How it runs</h2></div>
+      <div class="card-b">
+        <div class="bind">
+          <div class="bi">▶</div>
+          <div class="bt"><div class="lbl">Trigger</div><b>You press the button</b>
+            <span>No timer, no cron, nothing running in the background</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">⌂</div>
+          <div class="bt"><div class="lbl">Destination</div><b>/media/microshak/Data3/sgc-backups</b>
+            <span>Different physical disk from the live database — a backup on the same disk is not a backup</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">◇</div>
+          <div class="bt"><div class="lbl">Retention</div><b>The last 3, then the older one goes</b>
+            <span>Each push deletes the fourth archive — <code>keep 3</code> in the backup script</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Scope</h2><div class="grow"></div><span class="hint">backup only</span></div>
+      <div class="card-b">
+        <p style="font-size:12.6px;color:var(--ink-2);line-height:1.65">This screen makes copies and keeps them.
+          It does not restore anything — there is no restore button, no scratch database and no swap step, because
+          a restore is not something you should be doing from a web page at 2am.</p>
+        <p style="font-size:12.6px;color:var(--muted);line-height:1.65;margin-top:9px">The files are ordinary
+          <code>mongodump</code> archives. If one is ever needed, it is a command in a terminal, with both hands on
+          the keyboard and the live database stopped.</p>
+        <div class="note ok" style="margin-top:12px">
+          <span class="i">✓</span>
+          <div>Keeping the console out of restoring is the guardrail: nothing on this screen can overwrite live
+          data.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="card-h"><h2>What is in it</h2><div class="grow"></div><span class="hint">9 collections</span></div>
+  <div class="tablewrap standalone" style="border:0;border-radius:0">
+    <table class="data">
+      <thead><tr><th>Collection</th><th class="num">Documents</th><th class="num">Indexes</th><th>Holds</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">organizations</td><td class="num">7,342</td><td class="num">6</td><td>Nonprofits, sponsors, colleges, venues — one record, kinded</td></tr>
+        <tr><td class="mono">people</td><td class="num">268</td><td class="num">4</td><td>Volunteers, alumni, contacts — roles attach here</td></tr>
+        <tr><td class="mono">outreach</td><td class="num">3,918</td><td class="num">4</td><td>One row per send, with its <code>event_key</code></td></tr>
+        <tr><td class="mono">campaigns</td><td class="num">11</td><td class="num">3</td><td>List + template + interval bindings</td></tr>
+        <tr><td class="mono">channels</td><td class="num">26</td><td class="num">2</td><td>Listings and communities, with their state</td></tr>
+        <tr><td class="mono">venues</td><td class="num">80</td><td class="num">3</td><td>Call list, outcome, requirements</td></tr>
+        <tr><td class="mono">suppressions</td><td class="num">0</td><td class="num">3</td><td>Hard bounces and unsubscribes — <b>empty after 3,918 sends</b></td></tr>
+        <tr><td class="mono">messages</td><td class="num">—</td><td class="num">3</td><td>Queue rows; the unique index is the send lock</td></tr>
+        <tr><td class="mono">runs</td><td class="num">—</td><td class="num">2</td><td>What executed, when, how it ended</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card-f">Counts are real. The 214 MB figure and the backup rows are illustrative — the repo has the
+    collections and indexes, not a live database.</div>
+</div>
+
+<h2 style="font-size:15px;font-weight:800;margin:26px 0 4px;letter-spacing:-.01em">Asking it questions</h2>
+<p style="font-size:12.7px;color:var(--muted);line-height:1.65;max-width:78ch;margin-bottom:14px">
+  Two ways in, and both are <b>read-only</b> for the same reason: a write-capable connection to the kernel plus a
+  confident language model is one hallucinated <code>deleteMany</code> away from an incident. The app keeps its
+  own write connection; everything else asks questions through a door that opens one way.
+</p>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h"><h2>1 · An MCP server</h2><div class="grow"></div><span class="chip st-teal"><span class="d"></span>lives in StackShak</span></div>
+    <div class="pane-b">
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:11px">
+        <code>sgc-mongo</code> exposes the database as tools any MCP client can call — this console, an agent,
+        Claude Desktop, whatever comes next. Configured in StackShak, so it is not tied to this repo.</p>
+      <div class="tablewrap standalone" style="border:1px solid var(--line);border-radius:7px">
+        <table class="data">
+          <thead><tr><th>Tool</th><th>Does</th><th>Limit</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">list_collections</td><td>Names, counts, one sample document</td><td>—</td></tr>
+            <tr><td class="mono">describe</td><td>Fields and indexes for a collection</td><td>—</td></tr>
+            <tr><td class="mono">find</td><td>Filter, projection, sort</td><td>500 docs</td></tr>
+            <tr><td class="mono">aggregate</td><td>Pipeline — <b>no <code>$out</code>, no <code>$merge</code></b></td><td>10 s</td></tr>
+            <tr><td class="mono">count</td><td>Filtered count without fetching</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>The connection string uses a <code>sgc_ro</code> user that only exists to read. Even a malicious
+        query physically cannot delete anything.</div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.3px;color:var(--faint);font-family:var(--mono)">mcp-catalog · 127.0.0.1:8095</span>
+      <button class="btn sm">View config</button>
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-h"><h2>2 · A skill</h2><div class="grow"></div><span class="chip st-blue"><span class="d"></span>plain language</span></div>
+    <div class="pane-b">
+      <div style="font-size:12.6px;color:var(--ink-2);line-height:1.6;margin-bottom:10px">
+        <b>You:</b> how many Oregon nonprofits have never been contacted?
+      </div>
+      <pre style="background:#12172a;border:1px solid #2a3052;border-radius:7px;padding:10px 12px;font-family:var(--mono);font-size:11px;line-height:1.65;overflow-x:auto;color:#c9d0ea">db.organizations.aggregate([
+  { $match: { kind: "nonprofit", state: "OR" } },
+  { $lookup: { from: "outreach", localField: "_id",
+               foreignField: "org_id", as: "sends" } },
+  { $match: { sends: { $size: 0 } } },
+  { $count: "never_contacted" }
+])</pre>
+      <div style="font-size:12.6px;color:var(--ink-2);line-height:1.6;margin-top:10px">
+        <b>Answer:</b> 141 of 224 Oregon nonprofits have never been contacted —
+        <span style="color:var(--muted)">run in 0.31 s, via <code>aggregate</code></span>
+      </div>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>The skill always shows the query it ran. If the number looks wrong, the reason is on the screen
+        rather than buried in a model's confidence.</div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.3px;color:var(--faint)">uses the MCP server above — no separate access path</span>
+      <button class="btn sm">Open skill</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid g3" style="margin-top:20px">
+  <div class="card">
+    <div class="card-h"><h2>Read-only, enforced</h2></div>
+    <div class="card-b"><p style="font-size:12.4px;color:var(--muted);line-height:1.6">A <code>sgc_ro</code> Mongo
+      user with <code>read</code> on <code>sgc</code> and nothing else. The restriction is in the database, not in
+      the prompt.</p></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Bounded by default</h2></div>
+    <div class="card-b"><p style="font-size:12.4px;color:var(--muted);line-height:1.6">500 documents, 10 seconds,
+      no <code>$out</code> or <code>$merge</code>. A question that would scan 7,342 rows comes back as a count,
+      not a wall of JSON.</p></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Every query logged</h2></div>
+    <div class="card-b"><p style="font-size:12.4px;color:var(--muted);line-height:1.6">Each call is recorded with
+      its shape and duration, so “where did this number come from” has an answer three weeks later.</p></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>The backup is the part that has to exist.</b> Everything else here is convenience on top of a local MongoDB
+  that currently has no copy at all — 9 collections, 30 indexes, 3,918 sends and the only record that 3,613
+  organisations were contacted, sitting on one disk.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

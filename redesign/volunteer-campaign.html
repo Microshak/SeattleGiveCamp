@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 volunteers · campaign · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item active" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><span>Campaigns</span><span class="sep">/</span><b>2026 volunteers</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>
+      <input class="titleinput" value="2026 volunteers" style="width:250px">
+      <span class="chip st-new" style="vertical-align:5px"><span class="d"></span>draft</span>
+    </h1>
+    <p>One unit: the list, the template and the pace. Edit any of the three right here — there is nothing to open
+       somewhere else.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Send test to me</button>
+    <button class="btn primary">Approve &amp; start</button>
+    <div class="rowmenu" style="position:relative;top:0;right:0;align-self:center">
+      <input type="checkbox" id="cmenua">
+      <label class="dots" for="cmenua" title="More actions">⋯</label>
+      <div class="mm">
+        <button>Rename campaign…</button>
+        <button>Duplicate campaign</button>
+        <button>Export list as CSV</button>
+        <div class="sepr"></div>
+        <button class="danger">Delete campaign…</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bindbar"><div class="bitem"><div class="bi">▤</div><div class="bt"><div class="lbl">Audience</div><b>2026 volunteers</b><span>list · 128 people</span></div><button class="btn sm">Change</button></div><div class="bjoin">⇄</div><div class="bitem"><div class="bi">✉</div><div class="bt"><div class="lbl">Template</div><b>Volunteer info &amp; schedule</b><span>subject set · 128 recipients</span></div><label for="ct2" class="btn sm">Edit</label><button class="btn sm">Swap</button></div><div class="bmeta">one unit · every 10 min</div></div>
+
+<div class="statestrip">
+  <div class="s done"><span class="n">✓</span>draft</div>
+  <div class="s now"><span class="n">2</span>needs review</div>
+  <div class="s"><span class="n">3</span>approved</div>
+  <div class="s"><span class="n">4</span>queued</div>
+  <div class="s"><span class="n">5</span>sending</div>
+  <div class="s"><span class="n">6</span>done</div>
+</div>
+
+<div class="vtabs" style="margin-top:18px">
+  <input type="radio" name="ct" id="ct1" checked>
+  <input type="radio" name="ct" id="ct2">
+  <input type="radio" name="ct" id="ct3">
+  <input type="radio" name="ct" id="ct4">
+
+  <nav class="tabs">
+    <label for="ct1"><span class="tno">01</span>Audience — 128</label>
+    <label for="ct2"><span class="tno">02</span>Template</label>
+    <label for="ct3"><span class="tno">03</span>Delivery</label>
+    <label for="ct4"><span class="tno">04</span>Queue</label>
+  </nav>
+
+  <div class="panels">
+
+    <!-- ================================================== 01 AUDIENCE -->
+    <div class="panel">
+      <div class="split">
+        <div>
+          <div class="toolbar" style="border-radius:var(--r) var(--r) 0 0">
+            <select class="select"><option>2026 volunteers — 128</option><option>2025 volunteers — 128</option><option>Alumni (all years) — 268</option></select>
+            <button class="btn sm">Add people</button>
+            <button class="btn sm">Import CSV</button>
+            <div class="grow"></div>
+            <button class="btn sm danger">Remove</button>
+          </div>
+          <div class="tablewrap">
+            <table class="data sheet">
+              <thead><tr>
+                <th><input type="checkbox" class="rowck"></th><th>Name</th><th>Email</th>
+                <th class="num">First year</th><th>Stage</th><th></th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Aisha Okafor"></td><td style="width:210px"><input class="cell" value="aisha.o@example.com"></td><td class="num" style="width:74px">2024</td><td style="width:112px"><span class="chip st-blue"><span class="d"></span>Registered</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Kevin Zhao"></td><td style="width:210px"><input class="cell" value="kevin.z@example.com"></td><td class="num" style="width:74px">2025</td><td style="width:112px"><span class="chip st-teal"><span class="d"></span>Assigned</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Nadia Haddad"></td><td style="width:210px"><input class="cell" value="nadia.h@example.com"></td><td class="num" style="width:74px">2021</td><td style="width:112px"><span class="chip st-teal"><span class="d"></span>Assigned</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Tom Lindqvist"></td><td style="width:210px"><input class="cell" value="tom.l@example.com"></td><td class="num" style="width:74px">2026</td><td style="width:112px"><span class="chip st-blue"><span class="d"></span>Registered</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Rosa Delgado"></td><td style="width:210px"><input class="cell" value="rosa.d@example.com"></td><td class="num" style="width:74px">2026</td><td style="width:112px"><span class="chip st-blue"><span class="d"></span>Registered</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Priya Raman"></td><td style="width:210px"><input class="cell" value="priya.r@example.com"></td><td class="num" style="width:74px">2023</td><td style="width:112px"><span class="chip st-new"><span class="d"></span>Invited</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Marcus Bell"></td><td style="width:210px"><input class="cell" value="marcus.b@example.com"></td><td class="num" style="width:74px">2019</td><td style="width:112px"><span class="chip st-violet"><span class="d"></span>Alumni</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:190px"><input class="cell" value="Dana Whitfield"></td><td style="width:210px"><input class="cell" value="dana.w@example.com"></td><td class="num" style="width:74px">2026</td><td style="width:112px"><span class="chip st-new"><span class="d"></span>Invited</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr>
+                <tr class="newrow"><td></td>
+                  <td><input class="cell" placeholder="Add someone to this list…"></td>
+                  <td><input class="cell" placeholder="email@example.com"></td>
+                  <td colspan="2"><span style="font-size:11.6px;color:var(--faint)">adds to this campaign's list</span></td>
+                  <td style="text-align:right"><button class="btn sm primary">Add</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-f" style="border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--surface-2)">
+            <span style="font-size:11.6px;color:var(--muted)">8 of 128 shown · edits save as you type</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h"><h2>Who gets skipped</h2></div>
+            <div class="card-b" style="padding-top:8px">
+              <div class="skip">
+                <div class="sk"><div class="lb"><b>Bounced back</b><span>hard bounce or marked as spam</span></div><b class="n">0</b></div>
+                <div class="sk"><div class="lb"><b>Duplicates</b><span>same email twice in this list</span></div><b class="n mid">3</b></div>
+                <div class="sk"><div class="lb"><b>Already contacted</b><span>got the alumni invite on 2 Sep</span></div><b class="n mid">3</b></div>
+                <div class="sk"><div class="lb"><b>Unsubscribed</b><span>asked not to be emailed again</span></div><b class="n">0</b></div>
+                <div class="sk"><div class="lb"><b>No email address</b><span>name only, nothing to send to</span></div><b class="n">0</b></div>
+                <div class="sk tot"><div class="lb"><b>Will actually send</b></div><b class="n">122</b></div>
+              </div>
+              <div class="note warn" style="margin-top:14px">
+                <span class="i">⚠</span>
+                <div>The 3 “already contacted” are also on <b>2025 volunteers</b> and got the alumni invite in
+                September. The campaign dedupes across the season, not just inside this list.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>This list</h2><div class="grow"></div><span class="hint">curated, not filtered</span></div>
+            <div class="card-b">
+              <div class="field" style="margin-bottom:10px"><label>List name</label><input value="2026 volunteers"></div>
+              <div style="font-size:11.8px;color:var(--muted);line-height:1.6">
+                128 people, added by hand or imported from the signup form on 12 Sep.
+                There is no rule to configure — what is on the list is what gets sent to.
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:11.8px;border-top:1px solid var(--line-2);margin-top:11px">
+                <span style="color:var(--faint)">Used by</span><b style="font-weight:600">1 campaign</b>
+              </div>
+            </div>
+            <div class="pane-f"><button class="btn primary sm">Rename list</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================== 02 MESSAGE -->
+    <div class="panel">
+      <div class="tplbar">
+        <div class="tbf">
+          <label>Template</label>
+          <select class="select" style="flex:1"><option>Volunteer info &amp; schedule</option><option>Alumni — annual invite</option><option>Volunteer reminder — one week out</option></select>
+        </div>
+        <div class="tbf">
+          <label>Subject</label>
+          <input class="input" style="flex:1" value="Seattle GiveCamp 2027 — info &amp; schedule">
+        </div>
+      </div>
+
+      <div class="split wide-detail">
+        <div class="pane">
+          <div class="pane-h"><h2>HTML — editable</h2><div class="grow"></div><div class="seg"><button class="on">Source</button><button>Blocks</button></div></div>
+          <div class="pane-b" style="padding:0"><textarea class="editor" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
+&lt;body style="font-family:Arial;margin:0;padding:24px"&gt;
+
+  &lt;p&gt;Hi {{first_name}},&lt;/p&gt;
+
+  &lt;p&gt;Thanks for volunteering with Seattle GiveCamp.
+     Here is everything you need for the weekend.&lt;/p&gt;
+
+  &lt;p&gt;
+    &lt;strong&gt;When:&lt;/strong&gt; {{event_dates}}&lt;br&gt;
+    &lt;strong&gt;Where:&lt;/strong&gt; {{venue_line}}&lt;br&gt;
+    &lt;strong&gt;Bring:&lt;/strong&gt; a laptop and a charger
+  &lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{signup_link}}"&gt;Confirm you're coming&lt;/a&gt;&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{unsubscribe_url}}"&gt;Unsubscribe&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</textarea></div>
+          <div class="pane-f">
+            <span style="flex:1;font-size:11.6px;color:var(--muted)">Saved 12 Sep · 2,678 bytes</span>
+            <button class="btn sm">Insert field</button>
+            <button class="btn go sm">Save template</button>
+          </div>
+        </div>
+        <div>
+          <div class="pane" style="margin-bottom:14px">
+            <div class="pane-h"><h2>Preview</h2><div style="margin-left:auto"><span class="chip st-new"><span class="d"></span>as Aisha Okafor</span></div></div>
+            <div class="pane-b" style="background:#212f45">
+              <div class="mail">
+                <div class="mail-h"><b>Seattle GiveCamp 2027 — info &amp; schedule</b><span>to aisha.o@example.com</span></div>
+                <p>Hi Aisha,</p>
+                <p>Thanks for volunteering with Seattle GiveCamp. Here is everything you need for the weekend.</p>
+                <p><strong>When:</strong> October 15–17, 2027<br>
+                   <strong>Where:</strong> <span class="nullval">venue announced soon</span><br>
+                   <strong>Bring:</strong> a laptop and a charger</p>
+                <p><a class="mailbtn">Confirm you're coming</a></p>
+                <p class="mailfoot"><a>Unsubscribe</a></p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Checks</h2></div>
+            <div class="card-b">
+              <div class="lint ok"><span>✓</span>Uses <code>{{venue_line}}</code> — no stale venue</div>
+              <div class="lint ok"><span>✓</span>Uses <code>{{event_dates}}</code> — no stale date</div>
+              <div class="lint ok"><span>✓</span>Unsubscribe link present</div>
+              <div class="lint warn"><span>⚠</span>No plain-text alternative</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================== 03 DELIVERY -->
+    <div class="panel">
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>Pace</h2><div class="grow"></div><span class="hint">per campaign</span></div>
+          <div class="card-b">
+            <div class="field inline" style="margin-bottom:12px">
+              <label>Interval</label>
+              <input class="input" value="600"><span class="unit">seconds</span>
+              <span class="pill">10 min</span>
+            </div>
+            <div class="field" style="margin-bottom:12px">
+              <label>Presets</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn sm">2 min</button><button class="btn sm primary">10 min</button>
+                <button class="btn sm">19 min</button><button class="btn sm">45 min</button>
+              </div>
+            </div>
+            <div class="field inline" style="margin-bottom:10px">
+              <label>Window</label>
+              <input class="input" value="08:00" style="width:78px"><span class="unit">to</span>
+              <input class="input" value="20:00" style="width:78px">
+            </div>
+            <div class="field inline">
+              <label>Start</label>
+              <input class="input" type="date" value="2027-01-12" style="width:140px">
+            </div>
+            <div class="calc">
+              <div class="cv">20h 20m</div>
+              <div class="cl">122 emails at one every 10 minutes, inside an 08:00–20:00 window</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>The pace was already per-campaign</h2><div class="grow"></div><span class="hint">in the .env files</span></div>
+          <div class="card-b">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)">
+              <span><code>.env.university</code></span><b style="font-family:var(--mono)">600 s</b></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)">
+              <span><code>.env.alumn</code></span><b style="font-family:var(--mono)">1,160 s</b></div>
+            <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65;margin-top:12px">The alumni campaign
+              already ran at almost twenty minutes between sends; the university one ran at ten. The setting
+              existed — it was just a line in a file, which is why nobody could see both at once.</p>
+            <div class="note ok" style="margin-top:12px">
+              <span class="i">✓</span>
+              <div>As a campaign field, the estimate is visible <i>before</i> you start, and two campaigns can have
+                different paces without anyone editing a shell script.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================== 04 QUEUE -->
+    <div class="panel">
+      <div class="split">
+        <div class="pane">
+          <div class="pane-h"><h2>What runs when you press Start</h2><div class="grow"></div><span class="hint">122 messages</span></div>
+          <div class="pane-b">
+            <div class="runlog">
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">campaign approved — 128 rows read, 122 to send</span><span class="ms">draft → approved</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">claimed each row with its own <code>event_key</code></span><span class="ms">122 queued</span></div>
+<div class="rstep run"><span class="ic">▶</span><span class="tx">first send at 08:00 — one message, then sleep 600 s</span><span class="ms">queued</span></div>
+<div class="rstep"><span class="ic">·</span><span class="tx">bounce → suppression written, that recipient halts alone</span><span class="ms">—</span></div>
+<div class="rstep"><span class="ic">·</span><span class="tx">finishes 13 Jan ≈ 08:20 · <code>runs</code> records 125 sent</span><span class="ms">—</span></div>
+            </div>
+            <div class="runmeta">
+              <span><b>worker</b> sgc-worker-outbound</span>
+              <span><b>queue</b> Mongo <code>messages</code> — the unique index is the lock</span>
+            </div>
+          </div>
+          <div class="pane-f">
+            <button class="btn go sm">Approve &amp; start</button>
+            <button class="btn sm">Preview the queue</button>
+            <div style="flex:1"></div>
+            <button class="btn ghost sm">Pause after this send</button>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-h"><h2>The queue</h2><div class="grow"></div><span class="hint">first 8 of 122</span></div>
+          <div class="tablewrap standalone" style="border:0;border-radius:0">
+            <table class="data">
+              <thead><tr><th>Recipient</th><th>Status</th><th>Send at</th></tr></thead>
+              <tbody>
+                <tr><td>Aisha Okafor</td><td><span class="pill">queued</span></td><td class="mono">08:00</td></tr>
+                <tr><td>Kevin Zhao</td><td><span class="pill">queued</span></td><td class="mono">08:10</td></tr>
+                <tr><td>Nadia Haddad</td><td><span class="pill">queued</span></td><td class="mono">08:20</td></tr>
+                <tr><td>Tom Lindqvist</td><td><span class="pill">queued</span></td><td class="mono">08:30</td></tr>
+                <tr><td>Rosa Delgado</td><td><span class="pill">queued</span></td><td class="mono">08:40</td></tr>
+                <tr><td>Priya Raman</td><td><span class="pill">queued</span></td><td class="mono">08:50</td></tr>
+                <tr><td>Marcus Bell</td><td><span class="pill warn">skip · contacted</span></td><td class="mono">—</td></tr>
+                <tr><td>Dana Whitfield</td><td><span class="pill">queued</span></td><td class="mono">09:00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-f"><span style="font-size:11.5px;color:var(--muted)">…114 more · last send 13 Jan 07:40</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-h"><h2>What the <code>.env</code> file used to hold</h2><div class="grow"></div><span class="hint">one file per campaign</span></div>
+  <div class="card-b">
+    <div class="tablewrap standalone" style="border:0">
+      <table class="data">
+        <thead><tr><th>Old variable</th><th>What it actually was</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">GOOGLE_SHEET_URL + GOOGLE_SHEET_NAME</td><td>The audience — a sheet tab</td><td><b>list</b> (Mongo)</td></tr>
+          <tr><td class="mono">OUTREACH_TRACKING_TAB</td><td>Where the send log went</td><td><code>outreach</code> + <code>messages</code></td></tr>
+          <tr><td class="mono">EMAIL_HTML_FILE</td><td>The template — one HTML file</td><td><b>template</b></td></tr>
+          <tr><td class="mono">EMAIL_SUBJECT</td><td>The subject line</td><td>field on the <b>template</b></td></tr>
+          <tr><td class="mono">DELAY_BETWEEN_EMAILS</td><td>The pace — <b>600 s</b> for university, <b>1,160 s</b> for alumni</td><td><b>delivery.interval_seconds</b></td></tr>
+          <tr><td class="mono">FILTER</td><td>Apply the stop-word list</td><td><code>suppressions</code></td></tr>
+          <tr><td class="mono">ATTACHMENT_FILE · SENDER_EMAIL</td><td>Attachment and sender</td><td>fields on the campaign</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-f">One file per campaign, one row per file. That is the whole migration.</div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>University departments is the example.</b> Its <code>.env.university</code> named a Google Sheet, a sheet
+  tab, <code>university.html</code>, a subject line and a 600-second delay. That is one campaign row now — which
+  is why the list and the template belong on this screen rather than in two sidebar entries.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

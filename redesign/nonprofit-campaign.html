@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Not yet contacted · campaign · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item active" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><span>Campaigns</span><span class="sep">/</span><b>Not yet contacted</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>
+      <input class="titleinput" value="Not yet contacted — 2027" style="width:340px">
+      <span class="chip st-new" style="vertical-align:5px"><span class="d"></span>draft</span>
+    </h1>
+    <p>The 2,804 organizations with no send event this season. The list is a rule, so it fills itself as soon as
+       the 2026 campaign finishes.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Send test to me</button>
+    <button class="btn primary">Approve &amp; start</button>
+    <div class="rowmenu" style="position:relative;top:0;right:0;align-self:center">
+      <input type="checkbox" id="cmenua">
+      <label class="dots" for="cmenua" title="More actions">⋯</label>
+      <div class="mm">
+        <button>Rename campaign…</button>
+        <button>Duplicate campaign</button>
+        <button>Export list as CSV</button>
+        <div class="sepr"></div>
+        <button class="danger">Delete campaign…</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bindbar"><div class="bitem"><div class="bi">▤</div><div class="bt"><div class="lbl">Audience</div><b>Not yet contacted — 2027</b><span>rule · 2,804 organizations</span></div><button class="btn sm">Change</button></div><div class="bjoin">⇄</div><div class="bitem"><div class="bi">✉</div><div class="bt"><div class="lbl">Template</div><b>Nonprofit invite (2027)</b><span>greets the organization</span></div><label for="nt2" class="btn sm">Edit</label><button class="btn sm">Swap</button></div><div class="bmeta">one unit · every 21 min</div></div>
+
+<div class="statestrip">
+  <div class="s done"><span class="n">✓</span>draft</div>
+  <div class="s now"><span class="n">2</span>needs review</div>
+  <div class="s"><span class="n">3</span>approved</div>
+  <div class="s"><span class="n">4</span>queued</div>
+  <div class="s"><span class="n">5</span>sending</div>
+  <div class="s"><span class="n">6</span>done</div>
+</div>
+
+<div class="vtabs" style="margin-top:18px">
+  <input type="radio" name="nt" id="nt1" checked>
+  <input type="radio" name="nt" id="nt2">
+  <input type="radio" name="nt" id="nt3">
+  <input type="radio" name="nt" id="nt4">
+
+  <nav class="tabs">
+    <label for="nt1"><span class="tno">01</span>Audience — 2,804</label>
+    <label for="nt2"><span class="tno">02</span>Template</label>
+    <label for="nt3"><span class="tno">03</span>Delivery</label>
+    <label for="nt4"><span class="tno">04</span>Queue</label>
+  </nav>
+
+  <div class="panels">
+
+    <div class="panel">
+      <div class="split">
+        <div>
+          <div class="toolbar" style="border-radius:var(--r) var(--r) 0 0">
+            <select class="select"><option>Not yet contacted — 2,804</option><option>Filtered Charities — 6,417</option><option>Proposal submitted — 13</option></select>
+            <button class="btn sm">Add organizations</button>
+            <div class="grow"></div>
+            <button class="btn sm danger">Remove</button>
+          </div>
+          <div class="tablewrap">
+            <table class="data sheet">
+              <thead><tr><th><input type="checkbox" class="rowck"></th><th>Organization</th><th>City</th>
+                <th>Email</th><th>IRS status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="COLUMBIA CHOIRS ASSOCIATION"></td><td style="width:92px" class="dim">Vancouver</td><td style="width:214px"><input class="cell" value="info@columbiachoirs.org"></td><td style="width:104px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="OUTDOOR ARTS AND RECREATION"></td><td style="width:92px" class="dim">Seattle</td><td style="width:214px"><input class="cell" value="info@trailfilmfest.com"></td><td style="width:104px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="MENTEE EDUCATIONAL FOUNDATION"></td><td style="width:92px" class="dim">Bellevue</td><td style="width:214px"><input class="cell" value="info@menteefoundation.org"></td><td style="width:104px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="1 WORLD 1 SKY"></td><td style="width:92px" class="dim">Redmond</td><td style="width:214px"><input class="cell" value="info@1world1sky.org"></td><td style="width:104px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="2 HANDS 7 CONTINENTS"></td><td style="width:92px" class="dim">Seattle</td><td style="width:214px"><input class="cell" value="info@2hands7continents.org"></td><td style="width:104px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="RENTON FIREFIGHTERS BENEVOLENT ASSOC."></td><td style="width:92px" class="dim">Renton</td><td style="width:214px"><input class="cell" value="info@iaff864.org"></td><td style="width:104px"><span class="chip st-green"><span class="d"></span>Active</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="EVERETT ROTARY YOUTH FOUNDATION"></td><td style="width:92px" class="dim">Everett</td><td style="width:214px"><input class="cell" value="info@evrotary.org"></td><td style="width:104px"><span class="chip st-amber"><span class="d"></span>Delinquent</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr><tr><td style="width:26px"><input type="checkbox" class="rowck"></td><td style="width:268px"><input class="cell" value="TEENS IN PUBLIC SERVICE"></td><td style="width:92px" class="dim">Seattle</td><td style="width:214px"><input class="cell" value="info@teensinpublicservice.org"></td><td style="width:104px"><span class="chip st-red"><span class="d"></span>Merged</span></td><td style="width:34px;text-align:right"><button class="rowx">&times;</button></td></tr>
+                <tr class="newrow"><td></td>
+                  <td><input class="cell" placeholder="Add an organization…"></td>
+                  <td><input class="cell" placeholder="City"></td>
+                  <td><input class="cell" placeholder="email@example.org"></td>
+                  <td colspan="2"></td>
+                  <td style="text-align:right"><button class="btn sm primary">Add</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-f" style="border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--surface-2)">
+            <span style="font-size:11.6px;color:var(--muted)">8 of 2,804 shown · the rule excludes anyone already emailed</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h"><h2>Who gets skipped</h2></div>
+            <div class="card-b">
+              <div class="skip">
+                <div class="sk"><div class="lb"><b>Bounced back</b><span>previous send to this address failed</span></div><b class="n">0</b></div>
+                <div class="sk"><div class="lb"><b>Duplicates</b><span>same EIN or email appears twice</span></div><b class="n mid">0</b></div>
+                <div class="sk"><div class="lb"><b>Merged entities</b><span>129 absorbed into another EIN — would bounce</span></div><b class="n no">129</b></div>
+                <div class="sk"><div class="lb"><b>Unsubscribed</b><span>asked not to be emailed again</span></div><b class="n">0</b></div>
+                <div class="sk"><div class="lb"><b>No email address</b><span>4 of 6,417 have none on file</span></div><b class="n">4</b></div>
+                <div class="sk tot"><div class="lb"><b>Will actually send</b></div><b class="n">2,671</b></div>
+              </div>
+              <div class="note warn" style="margin-top:12px">
+                <span class="i">⚠</span>
+                <div>The 129 merged entities are excluded by rule. The 200 delinquent ones are <b>not</b> — the IRS
+                status means a missing filing, not a defunct organization. That is a decision to make, not a
+                default to inherit.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Where this list comes from</h2></div>
+            <div class="card-b">
+              <p style="font-size:11.9px;color:var(--muted);line-height:1.6;margin-bottom:11px">
+                A saved list, not a filter. It holds the 2,804 organizations with no send event on record — built
+                once from the ledger, then edited by hand like any other list.
+              </p>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:11.9px;border-bottom:1px solid var(--line-2)">
+                <span style="color:var(--faint)">Built from</span><b style="font-weight:600">outreach ledger</b></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:11.9px;border-bottom:1px solid var(--line-2)">
+                <span style="color:var(--faint)">Built on</span><b style="font-weight:600">5 Dec 2026</b></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:11.9px">
+                <span style="color:var(--faint)">Members now</span><b style="font-weight:600">2,804</b></div>
+            </div>
+            <div class="pane-f"><button class="btn sm">Rebuild from ledger</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tplbar">
+        <div class="tbf"><label>Template</label>
+          <select class="select" style="flex:1"><option>Nonprofit invite (2027)</option><option>Nonprofit invite</option><option>Proposal request</option></select></div>
+        <div class="tbf"><label>Subject</label>
+          <input class="input" style="flex:1" value="Get free software built for your nonprofit in one weekend"></div>
+      </div>
+      <div class="split wide-detail">
+        <div class="pane">
+          <div class="pane-h"><h2>HTML — editable</h2><div class="grow"></div><div class="seg"><button class="on">Source</button><button>Blocks</button></div></div>
+          <div class="pane-b" style="padding:0"><textarea class="editor" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
+&lt;body style="font-family:Arial;margin:0;padding:24px"&gt;
+
+  &lt;p&gt;Hello {{org_name}},&lt;/p&gt;
+
+  &lt;p&gt;Seattle GiveCamp pairs local tech volunteers with
+     nonprofit teams for one weekend. You bring a project
+     that matters; we bring the developers, designers
+     and project managers.&lt;/p&gt;
+
+  &lt;p&gt;
+    &lt;strong&gt;When:&lt;/strong&gt; {{event_dates}}&lt;br&gt;
+    &lt;strong&gt;Where:&lt;/strong&gt; {{venue_line}}&lt;br&gt;
+    &lt;strong&gt;Cost:&lt;/strong&gt; nothing
+  &lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{apply_link}}"&gt;Submit a project idea&lt;/a&gt;&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{unsubscribe_url}}"&gt;Unsubscribe&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</textarea></div>
+          <div class="pane-f">
+            <span style="flex:1;font-size:11.6px;color:var(--muted)">Saved 20 Nov · 2,196 bytes</span>
+            <button class="btn sm">Insert field</button>
+            <button class="btn go sm">Save template</button>
+          </div>
+        </div>
+        <div>
+          <div class="pane" style="margin-bottom:14px">
+            <div class="pane-h"><h2>Preview</h2><div style="margin-left:auto"><span class="chip st-new"><span class="d"></span>as Columbia Choirs</span></div></div>
+            <div class="pane-b" style="background:#212f45">
+              <div class="mail">
+                <div class="mail-h"><b>Get free software built for your nonprofit in one weekend</b><span>to info@columbiachoirs.org</span></div>
+                <p>Hello Columbia Choirs Association,</p>
+                <p>Seattle GiveCamp pairs local tech volunteers with nonprofit teams for one weekend. You bring a
+                   project that matters; we bring the developers, designers and project managers.</p>
+                <p><strong>When:</strong> October 15–17, 2027<br>
+                   <strong>Where:</strong> <span class="nullval">venue announced soon</span><br>
+                   <strong>Cost:</strong> nothing</p>
+                <p><a class="mailbtn">Submit a project idea</a></p>
+                <p class="mailfoot"><a>Unsubscribe</a></p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Checks</h2></div>
+            <div class="card-b">
+              <div class="lint ok"><span>✓</span>Uses <code>{{venue_line}}</code> — no stale venue</div>
+              <div class="lint ok"><span>✓</span>Greets the organization — there is no contact name in the data</div>
+              <div class="lint warn"><span>⚠</span>200 recipients have a Delinquent filing — include or exclude?</div>
+              <div class="lint warn"><span>⚠</span>No plain-text alternative</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>Pace</h2><div class="grow"></div><span class="hint">per campaign</span></div>
+          <div class="card-b">
+            <div class="field inline" style="margin-bottom:12px">
+              <label>Interval</label><input class="input" value="1300"><span class="unit">seconds</span>
+              <span class="pill">21 min</span>
+            </div>
+            <div class="field" style="margin-bottom:12px"><label>Presets</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn sm">10 min</button><button class="btn sm primary">21 min</button>
+                <button class="btn sm">45 min</button><button class="btn sm">1 hour</button>
+              </div>
+            </div>
+            <div class="field inline" style="margin-bottom:10px">
+              <label>Window</label><input class="input" value="08:00" style="width:78px"><span class="unit">to</span>
+              <input class="input" value="20:00" style="width:78px">
+            </div>
+            <div class="calc">
+              <div class="cv">40 days</div>
+              <div class="cl">2,671 emails at one every 21 minutes · 84 days inside an 08:00–20:00 window</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>What the 2026 run actually used</h2><div class="grow"></div><span class="hint">from .env.volunteer</span></div>
+          <div class="card-b">
+            <div class="tablewrap standalone" style="border:0">
+              <table class="data">
+                <thead><tr><th>Old variable</th><th>Value</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">GOOGLE_SHEET_NAME</td><td>Filtered Charities</td></tr>
+                  <tr><td class="mono">EMAIL_HTML_FILE</td><td>email.html</td></tr>
+                  <tr><td class="mono">EMAIL_SUBJECT</td><td>Code-a-thon accepting applications…</td></tr>
+                  <tr><td class="mono">DELAY_BETWEEN_EMAILS</td><td><b>1300</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note bad" style="margin-top:12px">
+              <span class="i">⛔</span>
+              <div><b>The file is named <code>.env.volunteer</code>.</b> It targeted “Filtered Charities” and ran
+              at 1,300 s — 3,613 organizations, which is <b>54 days</b> of continuous sending at that pace.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="split">
+        <div class="pane">
+          <div class="pane-h"><h2>What runs when you press Start</h2><div class="grow"></div><span class="hint">2,671 messages</span></div>
+          <div class="pane-b">
+            <div class="runlog">
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">campaign approved — 2,804 rows read, 133 skipped</span><span class="ms">draft → approved</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">claimed each row with its own <code>event_key</code></span><span class="ms">2,671 queued</span></div>
+<div class="rstep run"><span class="ic">▶</span><span class="tx">first send at 08:00 — one organization, then sleep 1,300 s</span><span class="ms">queued</span></div>
+<div class="rstep"><span class="ic">·</span><span class="tx">a merged address that slipped through writes a suppression and halts alone</span><span class="ms">—</span></div>
+<div class="rstep"><span class="ic">·</span><span class="tx">finishes in ≈40 days · <code>runs</code> records the total</span><span class="ms">—</span></div>
+            </div>
+            <div class="runmeta">
+              <span><b>worker</b> sgc-worker-outbound</span>
+              <span><b>queue</b> Mongo <code>messages</code> — the unique index is the lock</span>
+            </div>
+          </div>
+          <div class="pane-f">
+            <button class="btn go sm">Approve &amp; start</button>
+            <button class="btn sm">Preview the queue</button>
+            <div style="flex:1"></div>
+            <button class="btn ghost sm">Pause after this send</button>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-h"><h2>The queue</h2><div class="grow"></div><span class="hint">first 8 of 2,671</span></div>
+          <div class="tablewrap standalone" style="border:0;border-radius:0">
+            <table class="data">
+              <thead><tr><th>Organization</th><th>Status</th><th>Send at</th></tr></thead>
+              <tbody>
+                <tr><td>Columbia Choirs Association</td><td><span class="pill">queued</span></td><td class="mono">08:00</td></tr>
+                <tr><td>Outdoor Arts and Recreation</td><td><span class="pill">queued</span></td><td class="mono">08:21</td></tr>
+                <tr><td>Mentee Educational Foundation</td><td><span class="pill">queued</span></td><td class="mono">08:43</td></tr>
+                <tr><td>1 World 1 Sky</td><td><span class="pill">queued</span></td><td class="mono">09:04</td></tr>
+                <tr><td>2 Hands 7 Continents</td><td><span class="pill">queued</span></td><td class="mono">09:26</td></tr>
+                <tr><td>Renton Firefighters Benevolent</td><td><span class="pill">queued</span></td><td class="mono">09:47</td></tr>
+                <tr><td>Everett Rotary Youth Foundation</td><td><span class="pill warn">hold · delinquent</span></td><td class="mono">—</td></tr>
+                <tr><td>Teens in Public Service</td><td><span class="pill hot">skip · merged</span></td><td class="mono">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-f"><span style="font-size:11.5px;color:var(--muted)">…2,663 more · last send ≈40 days from start</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Same object, different record.</b> The only things that differ from the volunteer campaign are the fields on
+  the record — an organization instead of a person, an IRS status instead of a signup stage, and a much slower
+  pace because the audience is forty times larger.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outbox · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Outreach</span><span class="sep">/</span><b>Outbox</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Outbox</h1>
+    <p>Nothing sends without passing through here. This is the human gate — not a <code>--dry-run</code> flag
+       you have to remember to type.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Approve all safe (3)</button>
+    <button class="btn primary">Send approved (3)</button>
+  </div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>3 messages flagged for review.</b> One has a contact whose email is <code>mx-candidate</code> — never
+  verified against a published page. Sending to it is legal but wasteful.</div>
+</div>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>Needs review</h2><div class="grow"></div>
+      <span class="pill">5</span>
+    </div>
+    <div class="rows">
+      <div class="row on">
+      <div class="av">CA</div>
+      <div class="who"><b>Cascadia College</b><span>Facilities Office · venue</span></div>
+      <div class="meta">⚠ risk<br>venue-2026</div>
+    </div>
+      <div class="row">
+      <div class="av">BE</div>
+      <div class="who"><b>Bellevue College</b><span>Campus Events · venue</span></div>
+      <div class="meta"><br>venue-2026</div>
+    </div>
+      <div class="row">
+      <div class="av">SL</div>
+      <div class="who"><b>Slalom</b><span>Talent · consulting</span></div>
+      <div class="meta"><br>consulting-2026</div>
+    </div>
+      <div class="row">
+      <div class="av">MA</div>
+      <div class="who"><b>Madrona Venture Group</b><span>Events · sponsor</span></div>
+      <div class="meta">⚠ risk<br>sponsors-2026</div>
+    </div>
+      <div class="row">
+      <div class="av">TH</div>
+      <div class="who"><b>Thomas Nkemi</b><span>thomas.n@example.com</span></div>
+      <div class="meta"><br>alumni-2026</div>
+    </div>
+    </div>
+    <div class="pane-f" style="justify-content:space-between">
+      <span style="font-size:11.5px;color:var(--muted)">Showing 5 of 5 · sorted by risk, then age</span>
+      <span class="pill warn">1 unverified address</span>
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-h">
+      <h2>Cascadia College</h2>
+      <div style="margin-left:auto"><span class="chip st-amber"><span class="d"></span>needs review</span></div>
+    </div>
+    <div class="pane-b">
+      <dl class="kv" style="margin-bottom:14px">
+        <dt>To</dt><dd>facilities@cascadia.edu <span class="pill warn">mx-candidate</span></dd>
+        <dt>Campaign</dt><dd>venue-2026 · <code>venue</code> template v7</dd>
+        <dt>Rendered</dt><dd>from facts.yaml · 26 Nov 2026 14:02</dd>
+        <dt>Tracked</dt><dd><code>?utm_source=email&amp;utm_campaign=venue2027</code></dd>
+      </dl>
+
+      <div class="msg out" style="margin-bottom:16px">
+        <div class="mh"><b>Subject: Space for a weekend build event?</b><span>preview</span></div>
+        <p style="font-size:12.4px;color:var(--muted)">Hi Cascadia College team —</p>
+        <p style="font-size:12.4px;color:var(--muted)">Seattle GiveCamp brings together tech volunteers for a
+        weekend to build software for local nonprofits. We're looking for a host venue for our next event and
+        your campus came up as a strong fit.</p>
+        <p style="font-size:12.4px;color:var(--muted)">Would you have 15 minutes this week to talk about
+        space, power and parking?</p>
+        <div class="quote">Venue line renders as “venue announced soon” until facts.venue is set.</div>
+      </div>
+
+      <div class="note bad">
+        <span class="i">⛔</span>
+        <div><b>Unverified address.</b> This was guessed from an MX record, not read from a published page.
+        Prefer calling — this venue has a verified phone: <b>+1 425-352-8000</b>.</div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <button class="btn go sm">Approve</button>
+      <button class="btn sm">Edit</button>
+      <button class="btn danger sm">Reject</button>
+      <div class="grow" style="flex:1"></div>
+      <button class="btn ghost sm">Snooze 1 week</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>The state machine, made visible.</b> A message flows <code>draft → needs_review → approved → queued →
+  sending → sent</code>. This screen is the only place the second state exists. Approving 3 of 5 is a click;
+  the queue then enforces the 600-second rate limit so you never think about deliverability again.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

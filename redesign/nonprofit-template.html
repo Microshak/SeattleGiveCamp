@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nonprofit invite · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item active" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><span>Templates</span><span class="sep">/</span><b>Nonprofit invite</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>
+      <input class="titleinput" value="Nonprofit invite">
+      <span class="pill" style="vertical-align:4px">nonprofit</span>
+    </h1>
+    <p>Same editor as the volunteer templates — different merge fields, because these records are organizations
+       and the address is the filing contact.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Duplicate</button>
+    <button class="btn">Preview</button>
+    <button class="btn primary">Save</button>
+  </div>
+</div>
+
+<div class="tplbar">
+  <div class="tbf">
+    <label>Subject</label>
+    <input class="input" style="flex:1" value="Seattle GiveCamp is accepting applications from nonprofits">
+  </div>
+  <div class="tbf">
+    <label>Used by</label>
+    <span class="pill">Contacted — nonprofits-2026 (3,613)</span>
+    <button class="btn sm">Change</button>
+  </div>
+</div>
+
+<div class="split wide-detail">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>HTML</h2>
+      <div class="grow"></div>
+      <div class="seg"><button class="on">Source</button><button>Blocks</button></div>
+    </div>
+    <div class="pane-b" style="padding:0">
+      <textarea class="editor" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
+&lt;body style="font-family:Arial;margin:0;padding:24px"&gt;
+
+  &lt;p&gt;Hello {{org_name}},&lt;/p&gt;
+
+  &lt;p&gt;Seattle GiveCamp pairs local tech volunteers with
+     nonprofit teams for one weekend. You bring a project
+     that matters; we bring the developers, designers
+     and project managers.&lt;/p&gt;
+
+  &lt;p&gt;
+    &lt;strong&gt;When:&lt;/strong&gt; {{event_dates}}&lt;br&gt;
+    &lt;strong&gt;Where:&lt;/strong&gt; {{venue_line}}&lt;br&gt;
+    &lt;strong&gt;Cost:&lt;/strong&gt; nothing
+  &lt;/p&gt;
+
+  &lt;p&gt;Applications close in three weeks.&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{apply_link}}"&gt;Submit a project idea&lt;/a&gt;&lt;/p&gt;
+
+  &lt;p&gt;Mike&lt;br&gt;Seattle GiveCamp&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{unsubscribe_url}}"&gt;Unsubscribe&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</textarea>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.6px;color:var(--muted)">Saved 12 Sep · 2,196 bytes · no unsaved changes</span>
+      <button class="btn sm">Insert field</button>
+      <button class="btn go sm">Save</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>Preview</h2><div style="margin-left:auto"><span class="chip st-new"><span class="d"></span>as Social Justice Fund NW</span></div></div>
+      <div class="pane-b" style="background:#212f45">
+        <div class="mail">
+          <div class="mail-h"><b>Seattle GiveCamp is accepting applications from nonprofits</b><span>to office@socialjusticefund.org</span></div>
+          <p>Hello Social Justice Fund NW,</p>
+          <p>Seattle GiveCamp pairs local tech volunteers with nonprofit teams for one weekend. You bring a
+             project that matters; we bring the developers, designers and project managers.</p>
+          <p><strong>When:</strong> October 15–17, 2027<br>
+             <strong>Where:</strong> <span class="nullval">venue announced soon</span><br>
+             <strong>Cost:</strong> nothing</p>
+          <p>Applications close in three weeks.</p>
+          <p><a class="mailbtn">Submit a project idea</a></p>
+          <p>Mike<br>Seattle GiveCamp</p>
+          <p class="mailfoot"><a>Unsubscribe</a></p>
+        </div>
+      </div>
+      <div class="pane-f"><span style="font-size:11.6px;color:var(--muted)">Rendered with facts.yaml v41 · 3,613 recipients</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Checks</h2></div>
+      <div class="card-b">
+        <div class="lint ok"><span>✓</span>Uses <code>{{venue_line}}</code> — cannot print a stale venue</div>
+        <div class="lint ok"><span>✓</span>Uses <code>{{event_dates}}</code> — cannot print a stale date</div>
+        <div class="lint ok"><span>✓</span>Unsubscribe link present</div>
+        <div class="lint warn"><span>⚠</span>156 recipients have a <code>Delinquent</code> or <code>Merged</code> status in this list</div>
+        <div class="lint warn"><span>⚠</span>No plain-text body — some clients will show HTML only</div>
+      </div>
+      <div class="card-f">That second warning is the list rule doing its job before the send, not after a bounce.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>156 of 3,613 would bounce or complain.</b> 129 merged entities and 27 delinquent filings are inside the
+  contacted list. A template editor that shows that number before you press send is worth more than a bounce
+  report after.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

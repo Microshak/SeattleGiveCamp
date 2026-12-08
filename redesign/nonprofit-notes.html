@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nonprofit notes · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item active" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><b>Notes</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Notes</h1>
+    <p>Provenance, caveats and open questions for the nonprofit list — an editable page, not a markdown file
+       buried in a folder.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">History</button>
+    <button class="btn primary">Save</button>
+  </div>
+</div>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>Notes</h2>
+      <div class="grow"></div>
+      <div class="seg"><button class="on">Markdown</button><button>Preview</button></div>
+    </div>
+    <div class="pane-b" style="padding:0">
+      <textarea class="mdedit" spellcheck="false"># Where the nonprofit list came from
+
+6,417 Washington and Oregon charities, filtered from the IRS Exempt
+Organizations export and imported on 5 December 2026. This page is the
+provenance record — if a number here disagrees with the database, the
+database wins and this page needs updating.
+
+## How it was built
+
+1. Exported the Exempt Organizations Business Master File.
+2. Kept Washington (6,193) and Oregon (224).
+3. Deduplicated on `charity_id`, then website domain, then normalised name.
+4. Mapped addresses into legal / entity / mailing. Mailing is the default.
+5. Carried the filing email across as an unverified address.
+
+## What each record contains
+
+- `attributes.charity_id` — the IRS EIN fragment used as the key
+- `attributes.irs_status` — Active 6,088 · Delinquent 200 · Merged 129
+- `attributes.purpose` — the organisation's own description, sometimes one line, sometimes a paragraph
+- three postal addresses; the mailing address is what we use for the city
+- one email address, taken from the filing, **never verified**
+
+## Things to remember
+
+> The email is a filing contact, not a person. There is no first name anywhere in this data set — so templates
+> greet the organisation, not an individual.
+
+- **Delinquent** means the IRS has not received a required filing. The organisation is still real and worth
+  talking to; just do not treat it as a validated record.
+- **Merged** means the entity was absorbed into another EIN. Mail to these will bounce.
+- 3,613 of the 6,417 have received the 2026 invite. The remaining 2,804 have never been contacted.
+
+## Known gaps
+
+- No contact name, no role, no phone verification.
+- 4 records have no email address at all.
+- No reply, bounce or open was ever recorded — the ledger says `sent` and stops there.
+- The `org_kind` field on the ledger is blank for 3,899 of 3,918 rows, including all 3,613 nonprofits.
+
+## Open questions
+
+- Do we keep sending to the 2,804 who have never been contacted, or re-approach the 3,613 first?
+- Should delinquent filings be excluded by default?
+- Where do the 13 proposal submissions live — the Google Form, or GiveButter?
+</textarea>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.6px;color:var(--muted)">Saved just now · edited by Mike · 2 revisions</span>
+      <span class="pill">autosave on</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>Preview</h2></div>
+      <div class="pane-b">
+        <div class="mdoc">
+          <h1>Where the nonprofit list came from</h1>
+          <p>6,417 Washington and Oregon charities, filtered from the IRS Exempt Organizations export and
+             imported on 5 December 2026. This page is the provenance record — if a number here disagrees with
+             the database, the database wins and this page needs updating.</p>
+          <h2>How it was built</h2>
+          <ol>
+            <li>Exported the Exempt Organizations Business Master File.</li>
+            <li>Kept Washington (6,193) and Oregon (224).</li>
+            <li>Deduplicated on <code>charity_id</code>, then website domain, then normalised name.</li>
+          </ol>
+          <blockquote>The email is a filing contact, not a person. There is no first name anywhere in this data
+            set — so templates greet the organisation, not an individual.</blockquote>
+          <h2>Known gaps</h2>
+          <ul>
+            <li>4 records have no email address at all.</li>
+            <li>No reply, bounce or open was ever recorded — the ledger says <code>sent</code> and stops there.</li>
+            <li><code>org_kind</code> is blank for 3,899 of 3,918 ledger rows.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><h2>Sources</h2><div class="grow"></div><span class="hint">where the data came in</span></div>
+      <div class="card-b">
+        <div class="attach">
+          <div class="ai" style="background:#1e482b;color:#abeac3">▦</div>
+          <div class="at"><b>“Filtered Charities” sheet</b><span>IRS export · deduped</span></div>
+          <div class="am">6,417</div>
+        </div>
+        <div class="attach">
+          <div class="ai" style="background:#19314d;color:#abc8e9">▤</div>
+          <div class="at"><b>Outreach Tracking tab</b><span>Charity · Assignee · Notes</span></div>
+          <div class="am">3,613</div>
+        </div>
+        <div class="attach">
+          <div class="ai" style="background:#2a194d;color:#a884e0">◈</div>
+          <div class="at"><b>Proposal form</b><span>forms.gle/5achqSG6…</span></div>
+          <div class="am">13</div>
+        </div>
+        <div class="attach">
+          <div class="ai" style="background:#4d3419;color:#e5aa97">◎</div>
+          <div class="at"><b>GiveButter Engage</b><span>nonprofit campaign, PRD 11</span></div>
+          <div class="am">—</div>
+        </div>
+      </div>
+      <div class="card-f">Every import is recorded in the <code>runs</code> collection with a row count and a hash.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>To do on this page</h2></div>
+      <div class="card-b">
+        <div class="check done"><div class="box"></div><div class="lbl">Record the source and the filter<small>done above</small></div></div>
+        <div class="check"><div class="box"></div><div class="lbl">Decide whether delinquent filings are sendable<small>affects 200 records</small></div></div>
+        <div class="check"><div class="box"></div><div class="lbl">Confirm where proposal submissions are stored<small>13 so far</small></div></div>
+        <div class="check"><div class="box"></div><div class="lbl">Note the exclusion rule before the next send<small>129 merged entities</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Why this is a page and not a file.</b> Today the provenance lives in a comment in a spreadsheet, a note in
+  a README and your memory. A notes page next to the list it describes is the difference between “we think this
+  came from the IRS export” and pointing at the row count and the import date.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

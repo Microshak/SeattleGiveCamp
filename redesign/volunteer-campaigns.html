@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaigns · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item active" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Campaigns</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Campaigns</h1>
+    <p>A campaign is a list, a template, and an interval. Pick the audience, pick the words, set the pace — then
+       the pipeline sends them one at a time.</p>
+  </div>
+  <div class="actions">
+    <button class="btn primary">+ New campaign</button>
+  </div>
+</div>
+
+<div class="grid g3" style="margin-bottom:18px">
+  <div class="stat "><div class="k">Campaigns</div><div class="v">5</div><div class="d">for the 2026 volunteer season</div></div>
+  <div class="stat "><div class="k">Queued</div><div class="v">0</div><div class="d">nothing sending right now</div></div>
+  <div class="stat teal"><div class="k">Sent this season</div><div class="v">408</div><div class="d">267 alumni · 141 groups</div></div>
+</div>
+
+<div class="note info" style="margin-bottom:16px">
+  <span class="i">ℹ</span>
+  <div><b>Lists and templates stopped being sidebar pages.</b> They are still objects, but a template with no list
+  is just HTML, and a list with no template is just a CSV — the campaign is the thing you actually work on. Both
+  are reachable from inside a campaign, which is the only place you need them.</div>
+</div>
+
+<div class="cgrid">
+<div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>2026 volunteers</b><span class="chip st-new"><span class="d"></span>draft</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>2026 volunteers</b><span>128 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>Volunteer info &amp; schedule</b><span>128 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="warn" style="width:0%"></i></div><span class="cr-n">queued <b>0</b> / 128</span></div><div class="cr-foot"><span>one unit · every 10 min</span><span class="nx">not started</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-2026-volunteers"><label class="dots" for="rm-2026-volunteers" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div><div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>2026 alumni</b><span class="chip st-green"><span class="d"></span>done</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Alumni (all years)</b><span>267 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>Alumni — annual invite</b><span>267 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div><span class="cr-n">sent <b>267</b> / 267</span></div><div class="cr-foot"><span>one unit · every 10 min</span><span class="nx">finished 12 Sep</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-2026-alumni"><label class="dots" for="rm-2026-alumni" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div><div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>Student groups</b><span class="chip st-green"><span class="d"></span>done</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Student clubs</b><span>7 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>Student groups</b><span>7 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div><span class="cr-n">sent <b>7</b> / 7</span></div><div class="cr-foot"><span>one unit · every 10 min</span><span class="nx">finished 2 Sep</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-student-groups"><label class="dots" for="rm-student-groups" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div><div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>College career centres</b><span class="chip st-green"><span class="d"></span>done</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Colleges</b><span>6 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>College career centres</b><span>6 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div><span class="cr-n">sent <b>6</b> / 6</span></div><div class="cr-foot"><span>one unit · every 10 min</span><span class="nx">finished 2 Sep</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-college-career-centres"><label class="dots" for="rm-college-career-centres" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div><div class="crowx"><a class="crow" href="volunteer-campaign.html"><div class="cr-h"><b>University departments</b><span class="chip st-green"><span class="d"></span>done</span></div><div class="cpair"><div class="half"><span class="lbl">Audience</span><b>Colleges</b><span>6 people</span></div><div class="join">⇄</div><div class="half"><span class="lbl">Template</span><b>University departments</b><span>6 recipients</span></div></div><div class="cr-prog"><div class="bar" style="margin:0"><i class="good" style="width:100%"></i></div><span class="cr-n">sent <b>6</b> / 6</span></div><div class="cr-foot"><span>one unit · every 10 min</span><span class="nx">finished 2 Sep</span></div></a><div class="rowmenu"><input type="checkbox" id="rm-university-departments"><label class="dots" for="rm-university-departments" title="Rename, duplicate or delete">⋯</label><div class="mm"><button>Rename…</button><button>Duplicate</button><div class="sepr"></div><button class="danger">Delete campaign…</button></div></div></div>
+  <a class="crowx crow new" href="volunteer-campaign.html">
+    <div class="cn">+</div>
+    <b>New campaign</b>
+    <p>Choose a list, choose a template, set the interval.</p>
+  </a>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What a campaign holds</h2><div class="grow"></div><span class="hint">three bindings</span></div>
+    <div class="card-b">
+      <div class="bind">
+        <div class="bi">▤</div>
+        <div class="bt"><div class="lbl">Audience</div><b>2026 volunteers</b><span>128 people · 0 suppressed · 4 with no email</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">✉</div>
+        <div class="bt"><div class="lbl">Message</div><b>Volunteer info &amp; schedule</b><span>Subject rendered from facts.yaml</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">⏱</div>
+        <div class="bt"><div class="lbl">Delivery</div><b>One every 10 minutes</b><span>08:00–20:00 · 128 recipients</span></div>
+      </div>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>Nothing here is an <code>.env</code> file. Twelve of those used to express exactly these three
+        things, one per template.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Why the interval is a field, not a constant</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">The Python sender hardcodes a 600-second
+        floor — one email every ten minutes, forever. That is the right default and the wrong rule: it means
+        128 volunteers take 21 hours, and 3,613 nonprofits take 25 days.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">As a campaign field it can be
+        tuned per audience — 2 minutes for a 7-person student group, 10 for volunteers, 45 for a cold sponsor
+        list — and the estimate updates before you commit.</p>
+      <div class="calc" style="background:var(--t-amber);border-color:var(--b-amber)">
+        <div class="cv" style="color:#e5aa97">25 days</div>
+        <div class="cl" style="color:#e9bfa7">how long the nonprofit campaign would take at 10 minutes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Today · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>GiveCamp</span><span class="sep">/</span><b>Today</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Today</h1>
+    <p>Sunday, 7 December 2026 — two weeks since the venue search started, event date still unconfirmed.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Add organization</button>
+    <button class="btn primary">New campaign</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat warn"><div class="k">Volunteer signups</div><div class="v">38 <small>/ 251</small></div><div class="d">15% of target · 213 to go</div></div>
+  <div class="stat teal"><div class="k">Emails sent</div><div class="v">128</div><div class="d">this week · 96% delivered</div></div>
+  <div class="stat bad"><div class="k">Replies waiting</div><div class="v">12</div><div class="d">oldest 3 days</div></div>
+  <div class="stat bad"><div class="k">Venue calls</div><div class="v">1 <small>/ 69</small></div><div class="d">0 confirmed · urgent</div></div>
+  <div class="stat good"><div class="k">Sponsors committed</div><div class="v">4</div><div class="d">of 709 prospects</div></div>
+  <div class="stat good"><div class="k">Donations MTD</div><div class="v">$6,275</div><div class="d">12 gifts · 4 unacknowledged</div></div>
+</div>
+
+<div class="grid g2" style="align-items:start">
+
+  <div class="card">
+    <div class="card-h"><h2>Needs you</h2><div class="grow"></div><span class="hint">26 items across 5 pipelines</span></div>
+    <div class="card-b tight">
+      <a class="need" href="venues.html"><div class="n red">3</div><div class="t"><b>3 venue calls overdue</b><span>Priority-1 venues from the call list · oldest 6 days ago</span></div><div class="arrow">→</div></a>
+      <a class="need" href="pipeline.html"><div class="n amber">12</div><div class="t"><b>12 volunteers registered but unassigned</b><span>Registered more than 7 days ago, no team yet</span></div><div class="arrow">→</div></a>
+      <a class="need" href="sponsors.html"><div class="n amber">2</div><div class="t"><b>2 sponsors committed, logo missing</b><span>Benefits owed before the shirt order closes</span></div><div class="arrow">→</div></a>
+      <a class="need" href="#"><div class="n red">9</div><div class="t"><b>TEEEM mid-year report due in 9 days</b><span>Final report 2027-06-30 · funder reporting obligation</span></div><div class="arrow">→</div></a>
+      <a class="need" href="outbox.html"><div class="n blue">5</div><div class="t"><b>5 replies awaiting your approval</b><span>Drafted, unsent — sitting in the Outbox</span></div><div class="arrow">→</div></a>
+      <a class="need" href="money.html"><div class="n teal">4</div><div class="t"><b>4 donations to acknowledge</b><span>$250+ requires written substantiation</span></div><div class="arrow">→</div></a>
+    </div>
+    <div class="card-f">Everything on this screen is derived from pipeline stage + next action. No separate to-do list.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Pipelines at a glance</h2><div class="grow"></div><span class="hint">in flight</span></div>
+    <div class="card-b">
+      <div class="pipe">
+        <div class="pipe-h"><b>Venues</b><span class="lbl">80 in flight</span><span class="tot">0 confirmed</span></div>
+        <div class="segbar">
+          <i style="width:98.75%;background:#34465b"></i>
+          <i style="width:1.25%;background:#dcb472"></i>
+        </div>
+        <div class="pipe-legend">
+          <span><i style="background:#34465b"></i>new 79</span>
+          <span><i style="background:#dcb472"></i>contacted 1</span>
+          <span><i style="background:#9ce6e0"></i>confirmed 0</span>
+        </div>
+      </div>
+      <div class="pipe">
+        <div class="pipe-h"><b>Volunteers</b><span class="lbl">128 in flight</span><span class="tot">41 registered</span></div>
+        <div class="segbar">
+          <i style="width:58.6%;background:#34465b"></i>
+          <i style="width:32%;background:#7791dd"></i>
+          <i style="width:9.4%;background:#9ce6e0"></i>
+        </div>
+        <div class="pipe-legend">
+          <span><i style="background:#34465b"></i>invited 75</span>
+          <span><i style="background:#7791dd"></i>registered 41</span>
+          <span><i style="background:#9ce6e0"></i>assigned 12</span>
+        </div>
+      </div>
+      <div class="pipe">
+        <div class="pipe-h"><b>Sponsors</b><span class="lbl">19 in flight</span><span class="tot">4 committed</span></div>
+        <div class="segbar">
+          <i style="width:73.7%;background:#34465b"></i>
+          <i style="width:15.8%;background:#dcb472"></i>
+          <i style="width:5.3%;background:#7791dd"></i>
+          <i style="width:5.2%;background:#a1e7bb"></i>
+        </div>
+        <div class="pipe-legend">
+          <span><i style="background:#34465b"></i>research 14</span>
+          <span><i style="background:#dcb472"></i>contacted 3</span>
+          <span><i style="background:#7791dd"></i>replied 1</span>
+          <span><i style="background:#a1e7bb"></i>committed 1</span>
+        </div>
+      </div>
+      <div class="pipe">
+        <div class="pipe-h"><b>Nonprofits</b><span class="lbl">31 in flight</span><span class="tot">6,417 known</span></div>
+        <div class="segbar">
+          <i style="width:58%;background:#34465b"></i>
+          <i style="width:19.4%;background:#dcb472"></i>
+          <i style="width:12.9%;background:#7791dd"></i>
+          <i style="width:6.5%;background:#9ce6e0"></i>
+          <i style="width:3.2%;background:#a1e7bb"></i>
+        </div>
+        <div class="pipe-legend">
+          <span><i style="background:#34465b"></i>applied 18</span>
+          <span><i style="background:#dcb472"></i>reviewing 6</span>
+          <span><i style="background:#7791dd"></i>accepted 4</span>
+          <span><i style="background:#9ce6e0"></i>scoped 2</span>
+          <span><i style="background:#a1e7bb"></i>matched 1</span>
+        </div>
+      </div>
+      <div class="pipe">
+        <div class="pipe-h"><b>Donors</b><span class="lbl">47 in flight</span><span class="tot">$18,450 YTD</span></div>
+        <div class="segbar">
+          <i style="width:76.6%;background:#a1e7bb"></i>
+          <i style="width:14.9%;background:#9ce6e0"></i>
+          <i style="width:8.5%;background:#dcb472"></i>
+        </div>
+        <div class="pipe-legend">
+          <span><i style="background:#a1e7bb"></i>acknowledged 36</span>
+          <span><i style="background:#9ce6e0"></i>thanked 7</span>
+          <span><i style="background:#dcb472"></i>awaiting ack 4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Recent activity</h2><div class="grow"></div><span class="hint">last 48 hours</span></div>
+    <div class="card-b">
+      <div class="timeline">
+        <div class="tl good"><div class="when">today 09:12</div><div class="what"><b>14 emails sent</b> — campaign alumni-2026 · 0 bounces</div></div>
+        <div class="tl"><div class="when">today 08:40</div><div class="what"><b>GiveButter import</b> — 3 new volunteer signups, 1 donation ($250)</div></div>
+        <div class="tl"><div class="when">today 08:02</div><div class="what"><b>Inbound reply</b> from Cascadia College — asked about parking capacity</div></div>
+        <div class="tl good"><div class="when">yesterday 17:26</div><div class="what"><b>Sponsor logo received</b> — Tableau · benefits now complete</div></div>
+        <div class="tl"><div class="when">yesterday 14:10</div><div class="what"><b>26 channel copies re-rendered</b> from facts — venue line set to “announced soon”</div></div>
+        <div class="tl warn"><div class="when">2 days ago</div><div class="what"><b>Venue call logged</b> — Museum of Flight → callback scheduled Thursday</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Outbound this week</h2><div class="grow"></div><span class="hint">128 sends</span></div>
+    <div class="card-b">
+      <div class="spark">
+        <div class="b" style="height:38%"></div><div class="b" style="height:52%"></div>
+        <div class="b" style="height:44%"></div><div class="b" style="height:78%"></div>
+        <div class="b on" style="height:100%"></div><div class="b" style="height:30%"></div>
+        <div class="b" style="height:18%"></div>
+      </div>
+      <div class="spark-x"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div style="margin-top:14px;font-size:12.4px;color:var(--muted)">
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Email · alumni-2026</span><b style="font-family:var(--mono)">96</b></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Reddit · 7 channels</span><b style="font-family:var(--mono)">4</b></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Meetup DMs</span><b style="font-family:var(--mono)">2</b></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Forms submitted</span><b style="font-family:var(--mono)">1</b></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line-2);margin-top:4px"><span>Discord / LinkedIn</span><b style="font-family:var(--mono)">0</b></div>
+      </div>
+    </div>
+    <div class="card-f">Rate limit: 600 seconds between sends · enforced by the queue, not by you</div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Why this screen matters.</b> Every number here is a query over the same pipeline fields — there is no
+  separate dashboard table to maintain. If a venue call is logged, the count changes; if a volunteer is assigned,
+  the “needs you” row drops to 11. That is the whole argument for a console over a folder of scripts.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

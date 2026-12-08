@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrations · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item active" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Settings</span><span class="sep">/</span><b>Integrations</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Integrations</h1>
+    <p>Every outside system this console touches, what it is actually used for, and whether it is answering
+       right now. A dead key or a missing model should be a screen you glance at, not a stack trace at 2am.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Test all</button>
+    <button class="btn primary">+ Add integration</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:8px">
+  <div class="stat good"><div class="k">Connected</div><div class="v">5</div><div class="d">answering now</div></div>
+  <div class="stat warn"><div class="k">Needs attention</div><div class="v">2</div><div class="d">working, but will break</div></div>
+  <div class="stat bad"><div class="k">Broken</div><div class="v">3</div><div class="d">failing right now</div></div>
+  <div class="stat "><div class="k">Not configured</div><div class="v">2</div><div class="d">never connected</div></div>
+</div>
+
+<div class="note bad" style="margin-bottom:6px">
+  <span class="i">⛔</span>
+  <div><b>Three are broken today and nothing told you.</b> The local LLM points at a disk that is not mounted,
+  the reply classifier has no knowledge base to search, and the LinkedIn poster needs a browser driver that was
+  never installed. All three fail inside a script you only notice after it has run.</div>
+</div>
+<div class="mgroup"><div class="mgh"><h2>Email</h2><span class="cnt">3 integrations</span></div><div class="lgrid"><div class="ltile itile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">G</span><b>Gmail SMTP</b><span class="chip st-green"><span class="d"></span>connected</span></div><div class="desc">All outbound mail — 3,918 sends since 2025</div><div class="meta2"><b>auth</b> app password, per profile<br><b>config</b> 12 <code>.env</code> files</div><div class="lf"><button class="btn  sm">Test connection</button><span class="due">used 2 Sep</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#33280c;border:1px solid #5e4a15;color:#e8c274">G</span><b>Gmail inbox (IMAP)</b><span class="chip st-amber"><span class="d"></span>needs attention</span></div><div class="desc">Replies are read from here by the reply classifier</div><div class="meta2"><b>auth</b> OAuth token, no refresh<br><b>stored</b> 574 threads</div><div class="lf"><button class="btn  sm">Reconnect</button><span class="due">token 40 days old</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#3a1519;border:1px solid #6d2229;color:#f0929c">✉</span><b>email-monitor</b><span class="chip st-red"><span class="d"></span>broken</span></div><div class="desc">Classifies replies and drafts an answer</div><div class="meta2"><b>needs</b> <code>kb/</code> directory<br><b>indexed</b> 0 vectors</div><div class="lf"><button class="btn  sm">Repair</button><span class="due">534 logs, no answers</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>Money</h2><span class="cnt">2 integrations</span></div><div class="lgrid"><div class="ltile itile off"><div class="lh"><span class="ico" style="background:#1d2338;border:1px solid #2f3a5c;color:#8f9cc0">◈</span><b>GiveButter</b><span class="chip st-new"><span class="d"></span>not configured</span></div><div class="desc">Donations platform and the donate link</div><div class="meta2"><b>auth</b> none — no API key yet<br><b>sync</b> never</div><div class="lf"><button class="btn  sm">Connect</button><span class="due">gifts arrive by CSV</span></div></div>
+<div class="ltile itile off"><div class="lh"><span class="ico" style="background:#1d2338;border:1px solid #2f3a5c;color:#8f9cc0">▤</span><b>Google Sheets</b><span class="chip st-slate"><span class="d"></span>retired</span></div><div class="desc">Where every audience lived until Dec 2026</div><div class="meta2"><b>replaced by</b> Mongo lists<br><b>archived</b> 4 workbooks</div><div class="lf"><button class="btn  sm">View archive</button><span class="due">retired 5 Dec</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>Publishing &amp; recruiting</h2><span class="cnt">3 integrations</span></div><div class="lgrid"><div class="ltile itile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">◉</span><b>Chrome (CDP)</b><span class="chip st-green"><span class="d"></span>connected</span></div><div class="desc">Real browser for listings, grant forms and portals</div><div class="meta2"><b>auth</b> persistent profile<br><b>channels</b> 17 listings, 13 communities</div><div class="lf"><button class="btn  sm">Test session</button><span class="due">used today</span></div></div>
+<div class="ltile itile off"><div class="lh"><span class="ico" style="background:#1d2338;border:1px solid #2f3a5c;color:#8f9cc0">◧</span><b>WordPress</b><span class="chip st-slate"><span class="d"></span>not ours</span></div><div class="desc">The public site and the event pages</div><div class="meta2"><b>owner</b> another volunteer<br><b>access</b> read-only</div><div class="lf"><button class="btn  sm">Open site</button><span class="due">out of scope</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#33280c;border:1px solid #5e4a15;color:#e8c274">◍</span><b>Reddit · Meetup · Discord</b><span class="chip st-amber"><span class="d"></span>manual</span></div><div class="desc">Community posting — 26 channels tracked</div><div class="meta2"><b>auth</b> none — no APIs<br><b>mode</b> manual, tile gives the steps</div><div class="lf"><button class="btn  sm">See channels</button><span class="due">13 open</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>Data</h2><span class="cnt">2 integrations</span></div><div class="lgrid"><div class="ltile itile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">▦</span><b>MongoDB (sgc)</b><span class="chip st-green"><span class="d"></span>connected</span></div><div class="desc">The kernel — 9 collections, 30 indexes</div><div class="meta2"><b>host</b> localhost:27017<br><b>auth</b> none, bound to loopback</div><div class="lf"><button class="btn  sm">Test connection</button><span class="due">6,417 organisations</span></div></div>
+<div class="ltile itile off"><div class="lh"><span class="ico" style="background:#1d2338;border:1px solid #2f3a5c;color:#8f9cc0">▥</span><b>IRS Exempt Organizations</b><span class="chip st-slate"><span class="d"></span>static</span></div><div class="desc">Source of the 6,417 nonprofits</div><div class="meta2"><b>mode</b> annual bulk file<br><b>imported</b> by hand, 12 Sep</div><div class="lf"><button class="btn  sm">Re-import</button><span class="due">next file 2027</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>Local AI</h2><span class="cnt">4 integrations</span></div><div class="lgrid"><div class="ltile itile"><div class="lh"><span class="ico" style="background:#3a1519;border:1px solid #6d2229;color:#f0929c">◇</span><b>StackShak LLM</b><span class="chip st-red"><span class="d"></span>broken</span></div><div class="desc">Text generation for drafts and summaries</div><div class="meta2"><b>model</b> <code>/media/microshak/Data2</code><br><b>status</b> disk not mounted</div><div class="lf"><button class="btn  sm">Repair</button><span class="due">0 tokens today</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#33280c;border:1px solid #5e4a15;color:#e8c274">◉</span><b>Vision (:8080)</b><span class="chip st-amber"><span class="d"></span>needs attention</span></div><div class="desc">Screenshots, PDFs and OCR</div><div class="meta2"><b>auth</b> API key required<br><b>clients</b> 5 still send <code>not-needed</code></div><div class="lf"><button class="btn  sm">Set key</button><span class="due">10.5 / 12 GB VRAM</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">◎</span><b>SearXNG (:8888)</b><span class="chip st-green"><span class="d"></span>connected</span></div><div class="desc">Web search for research jobs</div><div class="meta2"><b>host</b> local container<br><b>auth</b> none needed</div><div class="lf"><button class="btn  sm">Test connection</button><span class="due">self-hosted</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">✈</span><b>Telegram</b><span class="chip st-green"><span class="d"></span>connected</span></div><div class="desc">Notifications and quick capture</div><div class="meta2"><b>auth</b> bot token via telegram-mcp<br><b>chat</b> bound at startup</div><div class="lf"><button class="btn  sm">Send test</button><span class="due">last ping 3 Sep</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>Not wired up</h2><span class="cnt">2 integrations</span></div><div class="lgrid"><div class="ltile itile off"><div class="lh"><span class="ico" style="background:#1d2338;border:1px solid #2f3a5c;color:#8f9cc0">▦</span><b>Microsoft Graph</b><span class="chip st-new"><span class="d"></span>not configured</span></div><div class="desc">Fundraising mail service — 365 sending</div><div class="meta2"><b>auth</b> tenant + client secret<br><b>present</b> neither</div><div class="lf"><button class="btn  sm">Configure</button><span class="due">0 attempts ever</span></div></div>
+<div class="ltile itile"><div class="lh"><span class="ico" style="background:#3a1519;border:1px solid #6d2229;color:#f0929c">◍</span><b>LinkedIn</b><span class="chip st-red"><span class="d"></span>broken</span></div><div class="desc">Posting and outreach automation</div><div class="meta2"><b>needs</b> <code>selenium</code><br><b>installed</b> no</div><div class="lf"><button class="btn  sm">Install</button><span class="due">never run</span></div></div>
+</div></div>
+
+<div class="grid g2" style="margin-top:26px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Where the credentials live</h2><div class="grow"></div><span class="hint">today</span></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">Twelve <code>.env</code> files, plain
+        text, in a <b>public repository</b>. One of them held the GiveCamp mailbox password in clear until it was
+        found in <code>Notes.md</code>.</p>
+      <div class="flow" style="margin-top:12px">
+        <span class="st">.env files</span><span class="ar">→</span>
+        <span class="st">one keyring</span><span class="ar">→</span>
+        <span class="st">this screen</span>
+      </div>
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>Until credentials move out of <code>.env</code>, “connected” on this screen means “a secret is
+        sitting in a text file”, and the tile should say so rather than showing a green tick.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>What this screen is for</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">Not documentation. Three questions, answered
+        per row: <b>what is it</b>, <b>what do I need to keep it working</b>, and <b>is it working now</b>.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">The middle column is the one
+        that saves an afternoon. “App password, 12 <code>.env</code> files” tells you what to rotate when the
+        password leaks; “needs <code>kb/</code> directory” tells you why the classifier has never answered
+        anything.</p>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div><b>Test all</b> re-checks every row in one pass and writes the result to the run log, so a failure
+        has a timestamp instead of a shrug.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Sixteen integrations, five of them healthy.</b> Every status on this page comes from the systems review —
+  the unmounted model disk, the keyed vision container, the missing <code>kb/</code>, the absent selenium, the
+  Graph credentials that were never created. Only the VRAM figure and the “used” timestamps are illustrative.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

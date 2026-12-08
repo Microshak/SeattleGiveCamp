@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grants · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item active" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Money</span><span class="sep">/</span><b>Grants</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Grants</h1>
+    <p>Every funder the programme is applying to, grouped by the month the application falls due. Each tile
+       opens the funder's own form with the answers already filled in — you review, correct and submit.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Grant calendar</button>
+    <button class="btn primary">+ Add grant</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:6px">
+  <div class="stat teal"><div class="k">Open applications</div><div class="v">10</div><div class="d">$158,500 asked in total</div></div>
+  <div class="stat warn"><div class="k">Due this month</div><div class="v">2</div><div class="d">both in December</div></div>
+  <div class="stat "><div class="k">Drafted</div><div class="v">3</div><div class="d">waiting on you to finish</div></div>
+  <div class="stat good"><div class="k">Reports owed</div><div class="v">2</div><div class="d">Feb and Jun — money already committed</div></div>
+</div>
+
+<div class="note info" style="margin-bottom:14px">
+  <span class="i">ℹ</span>
+  <div><b>The forms are filled in Chrome, not by hand.</b> The tile opens the funder's portal in the
+  instrumented browser, types the answers from <code>facts.yaml</code> and this year's numbers, attaches the
+  documents, then <b>stops before submit</b>. You read it, fix whatever the form disagrees with, and press submit
+  yourself. The run log records what was entered and when.</div>
+</div>
+
+<div class="toolbar" style="border-radius:var(--r);margin-bottom:4px">
+  <div class="seg"><button class="on">All 12</button><button>Applications 10</button><button>Reports 2</button><button>Due this month 2</button></div>
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">1 needs answers · 3 drafted · 6 not started · 2 reports</span>
+</div>
+<div class="mgroup"><div class="mgh now"><h2>December 2026</h2><span class="cnt">2 grants</span><span class="tot">$15,000</span></div><div class="lgrid"><div class="ltile"><div class="lh"><span class="ico" style="background:#33280c;border:1px solid #5e4a15;color:#e8c274">B</span><b>BECU Foundation</b><span class="chip st-amber"><span class="d"></span>needs answers</span></div><div class="desc">Community tech grant</div><div class="req">12 fields · 1 doc</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due hot">15 Dec</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#10243f;border:1px solid #22456f;color:#8bb8f0">M</span><b>Medina Foundation</b><span class="chip st-blue"><span class="d"></span>drafted</span></div><div class="desc">General operating</div><div class="req">9 fields · 2 docs</div><div class="lf"><button class="btn  sm">Review draft</button><span class="due">31 Dec</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>January 2027</h2><span class="cnt">3 grants</span><span class="tot">$47,500</span></div><div class="lgrid"><div class="ltile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">M</span><b>M.J. Murdock Charitable Trust</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Capacity building</div><div class="req">22 fields · 3 docs</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due">15 Jan</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">A</span><b>Apex Foundation</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Volunteer programme</div><div class="req">14 fields · 1 doc</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due">22 Jan</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#10243f;border:1px solid #22456f;color:#8bb8f0">N</span><b>Norcliffe Foundation</b><span class="chip st-blue"><span class="d"></span>drafted</span></div><div class="desc">Equipment & software</div><div class="req">11 fields · 2 docs</div><div class="lf"><button class="btn  sm">Review draft</button><span class="due">30 Jan</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>February 2027</h2><span class="cnt">2 grants</span><span class="tot">$12,000</span></div><div class="lgrid"><div class="ltile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">S</span><b>Seattle Foundation</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Neighbourhood technology</div><div class="req">18 fields · 2 docs</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due">12 Feb</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#33280c;border:1px solid #5e4a15;color:#e8c274">T</span><b>TEEEM — progress report</b><span class="chip st-amber"><span class="d"></span>report due</span></div><div class="desc">Reporting obligation, not an application</div><div class="req">5 sections · outcomes table</div><div class="lf"><button class="btn  sm">Open report</button><span class="due">28 Feb</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>March 2027</h2><span class="cnt">3 grants</span><span class="tot">$34,000</span></div><div class="lgrid"><div class="ltile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">W</span><b>WA Dept. of Commerce</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Community facilities</div><div class="req">26 fields · 4 docs</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due">5 Mar</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">R</span><b>Russell Family Foundation</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Youth & environment</div><div class="req">10 fields · 1 doc</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due">20 Mar</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#10243f;border:1px solid #22456f;color:#8bb8f0">T</span><b>Tulalip Tribes Charitable Fund</b><span class="chip st-blue"><span class="d"></span>drafted</span></div><div class="desc">Community partnership</div><div class="req">8 fields · 1 doc</div><div class="lf"><button class="btn  sm">Review draft</button><span class="due">31 Mar</span></div></div>
+</div></div>
+<div class="mgroup"><div class="mgh"><h2>June 2027</h2><span class="cnt">2 items</span><span class="tot">$50,000</span></div><div class="lgrid"><div class="ltile"><div class="lh"><span class="ico" style="background:#0b2f22;border:1px solid #1c5c45;color:#63e0ae">G</span><b>Gates Foundation — community</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Digital equity</div><div class="req">30 fields · 5 docs</div><div class="lf"><button class="btn primary sm">Fill form</button><span class="due">15 Jun</span></div></div>
+<div class="ltile"><div class="lh"><span class="ico" style="background:#33280c;border:1px solid #5e4a15;color:#e8c274">T</span><b>TEEEM — final report</b><span class="chip st-amber"><span class="d"></span>report due</span></div><div class="desc">Second reporting obligation</div><div class="req">5 sections · outcomes table</div><div class="lf"><button class="btn  sm">Open report</button><span class="due">30 Jun</span></div></div>
+</div></div>
+
+<div class="grid g2" style="margin-top:26px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What the form filler knows</h2><div class="grow"></div><span class="hint">one source</span></div>
+    <div class="card-b">
+      <div class="bind">
+        <div class="bi">◈</div>
+        <div class="bt"><div class="lbl">From facts.yaml</div><b>Legal name, EIN 47-2723225, address, 501(c)(3) date</b>
+          <span>These never change between forms, so they are never retyped</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">▤</div>
+        <div class="bt"><div class="lbl">From the console</div><b>6,417 nonprofits reached · 3,613 contacted · 268 volunteers</b>
+          <span>Drawn from the same ledger the campaigns write to</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">✎</div>
+        <div class="bt"><div class="lbl">By hand, once</div><b>Mission statement, project narrative, budget</b>
+          <span>Long answers live in a grant profile you edit, not in each form</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Why month grouping and not a list</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">Grant deadlines cluster. Nothing is due in
+        April, and four things land in the same fortnight in January. A sorted table hides that; months make the
+        crunch visible before it arrives.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">It also gives the year a
+        shape: two obligations in February and June are <i>reports</i>, not applications — money already committed
+        that has to be accounted for. Those sit in the same calendar so they cannot be forgotten behind the next
+        application.</p>
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>The two TEEEM reports are real: <b>28 Feb 2027</b> and <b>30 Jun 2027</b>. Missing a report is how a
+        grant gets clawed back.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Ten applications open, two reports owed.</b> The mockup invents funders and amounts — the repo has the EIN, the two TEEEM
+  reporting dates and the programme's real numbers, but no grant records. The screen is the design; the
+  deadlines become real when you enter them.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

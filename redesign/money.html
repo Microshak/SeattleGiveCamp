@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donations · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Money</span><span class="sep">/</span><b>Donations</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Donations</h1>
+    <p>A ledger, not an accounting system. Record the gift, acknowledge it properly, reconcile against
+       GiveButter, and know who to ask again.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Import from GiveButter</button>
+    <button class="btn primary">+ Record gift</button>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat good"><div class="k">Year to date</div><div class="v">$18,450</div><div class="d">47 gifts</div></div>
+  <div class="stat teal"><div class="k">This month</div><div class="v">$6,275</div><div class="d">12 gifts</div></div>
+  <div class="stat warn"><div class="k">Pledged</div><div class="v">$4,000</div><div class="d">1 unpaid sponsor invoice</div></div>
+  <div class="stat bad"><div class="k">Awaiting ack</div><div class="v">4</div><div class="d">$250+ needs substantiation</div></div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>4 gifts of $250 or more have no acknowledgment letter.</b> Under US 501(c)(3) rules a donor needs
+  written substantiation — amount, date, the EIN, and a statement that no goods or services were received.
+  Each of these is one click away on this screen.</div>
+</div>
+
+<div class="split">
+  <div>
+    <div class="toolbar">
+      <select class="select"><option>This year</option><option>Last 30 days</option><option>All time</option></select>
+      <select class="select"><option>All sources</option><option>GiveButter</option><option>Check</option><option>Invoice</option></select>
+      <select class="select"><option>All acknowledgment states</option><option>Awaiting</option><option>Sent</option></select>
+      <div class="grow"></div>
+      <span class="hint" style="font-size:11.5px;color:var(--faint)">7 of 47</span>
+    </div>
+    <div class="tablewrap">
+      <table class="data">
+        <thead><tr><th>Donor</th><th class="num">Amount</th><th>Fund</th><th>Source</th><th>Date</th><th>Status</th><th>Acknowledgment</th></tr></thead>
+        <tbody><tr>
+      <td class="strong">Dana Reyes<span class="sub">Tableau</span></td>
+      <td class="num">$5,000</td>
+      <td class="dim">Sponsorship · Gold</td>
+      <td><span class="pill">GiveButter</span></td>
+      <td class="dim">2 Dec</td>
+      <td><span class="pill money">paid</span></td>
+      <td class="dim"><span style='color:#15803d'>✓</span> sent 2 Dec</td>
+    </tr><tr>
+      <td class="strong">Priya Raman<span class="sub">individual</span></td>
+      <td class="num">$250</td>
+      <td class="dim">General fund</td>
+      <td><span class="pill">GiveButter</span></td>
+      <td class="dim">4 Dec</td>
+      <td><span class="pill money">paid</span></td>
+      <td class="dim"><span style='color:#b45309'>⚠</span> needs letter</td>
+    </tr><tr>
+      <td class="strong">Anonymous<span class="sub">individual</span></td>
+      <td class="num">$1,000</td>
+      <td class="dim">Venue fund</td>
+      <td><span class="pill">Check #1042</span></td>
+      <td class="dim">28 Nov</td>
+      <td><span class="pill money">paid</span></td>
+      <td class="dim"><span style='color:#15803d'>✓</span> sent 29 Nov</td>
+    </tr><tr>
+      <td class="strong">Omar Farouk<span class="sub">individual</span></td>
+      <td class="num">$75</td>
+      <td class="dim">General fund</td>
+      <td><span class="pill">GiveButter</span></td>
+      <td class="dim">3 Dec</td>
+      <td><span class="pill money">paid</span></td>
+      <td class="dim"><span style='color:#15803d'>✓</span> sent 3 Dec</td>
+    </tr><tr>
+      <td class="strong">Slalom<span class="sub">Slalom</span></td>
+      <td class="num">$2,500</td>
+      <td class="dim">Sponsorship · Silver</td>
+      <td><span class="pill">Invoice</span></td>
+      <td class="dim">1 Dec</td>
+      <td><span class="pill warn">unpaid</span></td>
+      <td class="dim">—</td>
+    </tr><tr>
+      <td class="strong">Marcus Bell<span class="sub">individual</span></td>
+      <td class="num">$500</td>
+      <td class="dim">General fund</td>
+      <td><span class="pill">GiveButter</span></td>
+      <td class="dim">5 Dec</td>
+      <td><span class="pill money">paid</span></td>
+      <td class="dim"><span style='color:#b45309'>⚠</span> needs letter</td>
+    </tr><tr>
+      <td class="strong">Jill Tanaka<span class="sub">individual</span></td>
+      <td class="num">$1,200</td>
+      <td class="dim">Childcare fund</td>
+      <td><span class="pill">GiveButter</span></td>
+      <td class="dim">20 Nov</td>
+      <td><span class="pill money">paid</span></td>
+      <td class="dim"><span style='color:#15803d'>✓</span> sent 21 Nov</td>
+    </tr></tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h2>Reconciliation</h2><div class="grow"></div><span class="hint">GiveButter → ledger</span></div>
+      <div class="card-b">
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px"><span>GiveButter payout (Nov)</span><b style="font-family:var(--mono)">$6,100.00</b></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px"><span>Less fees (2.9% + $0.30)</span><b style="font-family:var(--mono)">−$201.40</b></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px"><span>Gifts recorded</span><b style="font-family:var(--mono)">$5,898.60</b></div>
+        <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-top:1px solid var(--line);margin-top:5px"><b>Unmatched</b><b style="font-family:var(--mono);color:var(--green)">$0.00 ✓</b></div>
+      </div>
+      <div class="card-f">Payouts are cash. This is the only place the fee haircut is visible — and the only place it should be.</div>
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-h"><h2>Acknowledgment letter</h2><div style="margin-left:auto"><span class="chip st-violet">draft</span></div></div>
+    <div class="pane-b" style="background:#212f45">
+      <div class="letter">
+        <div class="lh">
+          <div>
+            <div class="org">Seattle GiveCamp</div>
+            <div class="addr">501(c)(3) · EIN 47-2723225<br>Seattle, Washington<br>seattlegivecamp.org</div>
+          </div>
+          <div style="text-align:right;font-size:11.2px;color:var(--muted)">4 Dec 2026<br>Letter 2026-0412</div>
+        </div>
+        <p>Dear Priya Raman,</p>
+        <p style="margin-top:10px">Thank you for your generous contribution to Seattle GiveCamp.</p>
+        <div class="tot">
+          <div style="font-size:10.6px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700">Amount received</div>
+          <div class="amt">$250.00</div>
+          <div style="font-size:11.4px;color:var(--muted)">4 December 2026 · General fund</div>
+        </div>
+        <p>No goods or services were provided in exchange for this contribution. Seattle GiveCamp is a
+        501(c)(3) charitable organization; our EIN is 47-2723225. Please retain this letter for your tax
+        records.</p>
+        <div class="sig">
+          <p>With thanks,</p>
+          <div class="name">Mike — Seattle GiveCamp</div>
+          <div style="font-size:11.4px;color:var(--muted)">michael@seattlegivecamp.org</div>
+        </div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <button class="btn go sm">Generate &amp; send</button>
+      <button class="btn sm">Preview PDF</button>
+      <div style="flex:1"></div>
+      <button class="btn ghost sm">Skip</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Rendered, not typed.</b> The letter is a Jinja template over <code>facts.yaml</code> and one donation
+  row — the same template engine as the emails, and Playwright's Chromium turns it into a PDF. No new
+  dependency, and the EIN exists in exactly one place.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

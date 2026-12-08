@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communities · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item active" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><b>Communities</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Communities</h1>
+    <p>Every forum and group worth reaching, as tiles. Click one and Chrome posts it with an AI draft written for
+       that community's rules — or gives you the steps when there is nothing to automate.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">+ Add community</button>
+    <button class="btn primary">Draft all remaining</button>
+  </div>
+</div>
+
+<div class="seasonbar">
+  <span class="sy">Season</span>
+  <select class="select" style="width:auto"><option>2026</option><option>2027 — not started</option></select>
+  <span class="cnt">4 of 17 done</span>
+  <div class="bar" style="flex:1;margin:0;max-width:280px"><i style="width:24%"></i></div>
+  <div class="grow"></div>
+  <span class="pill">Chrome DevTools MCP · CDP</span>
+  <span class="pill" style="background:var(--t-violet);border-color:var(--b-violet);color:#a884e0">AI drafts per channel</span>
+</div>
+
+<div class="toolbar" style="border-radius:var(--r);border-bottom:1px solid var(--line);margin-bottom:16px">
+  <div class="seg"><button class="on">All 17</button><button>Reddit 7</button><button>Meetup 6</button><button>Discord 4</button></div>
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">3 ready to draft · 4 need a human</span>
+</div>
+
+<div class="lgrid">
+<div class="ltile new"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/Seattle</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Reddit · weekly pinned thread</div><div class="lf"><button class="btn primary sm">Draft &amp; post</button><span class="meta">AI draft ready</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/SeattleWA</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Reddit · city sub</div><div class="lf"><button class="btn sm">View thread</button><span class="meta">12 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/hackathon</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Reddit · hackathon sub</div><div class="lf"><button class="btn sm">View thread</button><span class="meta">12 Sep</span></div></div><div class="ltile skipped"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/programming</b><span class="chip st-new"><span class="d"></span>skipped</span></div><div class="desc">Reddit · no self-promo allowed</div><div class="lf"><button class="btn ghost sm">Why</button><span class="meta">3 Sep</span></div></div><div class="ltile failed"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/webdev</b><span class="chip st-red"><span class="d"></span>failed</span></div><div class="desc">Reddit · removed by moderators</div><div class="lf"><button class="btn sm">See reason</button><span class="meta">3 Sep</span></div></div><div class="ltile failed"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/csMajors</b><span class="chip st-red"><span class="d"></span>failed</span></div><div class="desc">Reddit · removed by moderators</div><div class="lf"><button class="btn sm">See reason</button><span class="meta">3 Sep</span></div></div><div class="ltile skipped"><div class="lh"><span class="ico" style="background:#4d2019;border:1px solid #683127;color:#e19987">r</span><b>r/cscareerquestions</b><span class="chip st-new"><span class="d"></span>skipped</span></div><div class="desc">Reddit · weekly thread only</div><div class="lf"><button class="btn ghost sm">Why</button><span class="meta">3 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#4d1919;border:1px solid #682727;color:#e08383">m</span><b>GDG Seattle</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Meetup · organizer DM</div><div class="lf"><button class="btn sm">Open chat</button><span class="meta">12 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#4d1919;border:1px solid #682727;color:#e08383">m</span><b>Seattle Python</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Meetup · organizer DM</div><div class="lf"><button class="btn sm">Open chat</button><span class="meta">12 Sep</span></div></div><div class="ltile posted"><div class="lh"><span class="ico" style="background:#4d1919;border:1px solid #682727;color:#e08383">m</span><b>New Tech Seattle</b><span class="chip st-green"><span class="d"></span>posted</span></div><div class="desc">Meetup · organizer DM</div><div class="lf"><button class="btn sm">Open chat</button><span class="meta">12 Sep</span></div></div><div class="ltile new"><div class="lh"><span class="ico" style="background:#4d1919;border:1px solid #682727;color:#e08383">m</span><b>Seattle DevOps</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Meetup · organizer DM</div><div class="lf"><button class="btn primary sm">Draft &amp; send</button><span class="meta">AI draft ready</span></div></div><div class="ltile new"><div class="lh"><span class="ico" style="background:#4d1919;border:1px solid #682727;color:#e08383">m</span><b>AWS / Azure UG</b><span class="chip st-new"><span class="d"></span>not started</span></div><div class="desc">Meetup · organizer DM</div><div class="lf"><button class="btn primary sm">Draft &amp; send</button><span class="meta">AI draft ready</span></div></div><div class="ltile skipped"><div class="lh"><span class="ico" style="background:#4d1919;border:1px solid #682727;color:#e08383">m</span><b>Seattle JS</b><span class="chip st-new"><span class="d"></span>skipped</span></div><div class="desc">Meetup · messaging disabled</div><div class="lf"><button class="btn ghost sm">Why</button><span class="meta">3 Sep</span></div></div><div class="ltile manual"><div class="lh"><span class="ico" style="background:#1f194d;border:1px solid #2f2768;color:#766cd8">d</span><b>UW CSE</b><span class="chip st-violet"><span class="d"></span>manual</span></div><div class="desc">Discord · no bot in server</div><div class="lf"><button class="btn sm">Steps</button><span class="meta">4 steps</span></div></div><div class="ltile manual"><div class="lh"><span class="ico" style="background:#1f194d;border:1px solid #2f2768;color:#766cd8">d</span><b>UW ACM</b><span class="chip st-violet"><span class="d"></span>manual</span></div><div class="desc">Discord · no bot in server</div><div class="lf"><button class="btn sm">Steps</button><span class="meta">4 steps</span></div></div><div class="ltile manual"><div class="lh"><span class="ico" style="background:#1f194d;border:1px solid #2f2768;color:#766cd8">d</span><b>UW Bothell ACM</b><span class="chip st-violet"><span class="d"></span>manual</span></div><div class="desc">Discord · no bot in server</div><div class="lf"><button class="btn sm">Steps</button><span class="meta">4 steps</span></div></div><div class="ltile manual"><div class="lh"><span class="ico" style="background:#1f194d;border:1px solid #2f2768;color:#766cd8">d</span><b>Seattle tech Discords</b><span class="chip st-violet"><span class="d"></span>manual</span></div><div class="desc">Discord · invite link needed</div><div class="lf"><button class="btn sm">Find invite</button><span class="meta">no invite</span></div></div>
+</div>
+
+<div class="split" style="margin-top:20px">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>AI draft — r/Seattle</h2>
+      <div style="margin-left:auto"><span class="chip st-violet"><span class="d"></span>written for this channel</span></div>
+    </div>
+    <div class="pane-b">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px">
+        <span class="pill">weekly thread only</span>
+        <span class="pill">no links in body</span>
+        <span class="pill">≤120 words</span>
+        <span class="pill">local angle</span>
+      </div>
+      <div class="draft">
+        <div class="dh"><b>Drafted</b><span>facts.yaml v41 · 1.2s</span></div>
+        <textarea>Seattle folks — Seattle GiveCamp is back for its next weekend of building software for local nonprofits.
+
+About 30 of us spend a weekend pairing with nonprofit teams on real projects: a volunteer scheduling tool, a donations page, an intake form that actually works. Devs, designers and PMs all welcome, and first-timers are the point, not the exception.
+
+Sign-ups open now — details in my profile. Happy to answer questions here.</textarea>
+        <div class="cite"><span>From:</span><span class="pill">facts.event</span><span class="pill">channel rules</span><span class="pill">past post r/SeattleWA</span></div>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>The link sits in the profile, not the body — because this sub removes posts with links from new
+        accounts. That rule came from the channel record, not from the model guessing.</div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <button class="btn go sm">Approve &amp; post</button>
+      <button class="btn sm">Regenerate</button>
+      <button class="btn ghost sm">Edit myself</button>
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-h"><h2>Chrome DevTools run</h2><div style="margin-left:auto"><span class="chip st-blue"><span class="d"></span>CDP</span></div></div>
+    <div class="pane-b">
+      <div class="runlog">
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">draft generated — <span class="u">llm-gateway :8090 · fast</span></span><span class="ms">1.2s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">real Chrome on profile <span class="u">sgc-reddit</span> — session live</span><span class="ms">1.1s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">attached over CDP :9223 — <span class="u">chrome-devtools MCP :3006</span></span><span class="ms">0.6s</span></div>
+<div class="rstep ok"><span class="ic">✓</span><span class="tx">opened r/Seattle → this week's pinned thread</span><span class="ms">1.8s</span></div>
+<div class="rstep wait"><span class="ic">●</span><span class="tx">comment staged — waiting for your approval</span><span class="ms">waiting</span></div>
+      </div>
+      <div class="runmeta">
+        <span><b>on approve</b> posts the comment, stores the live URL and a screenshot</span>
+        <span><b>if removed</b> the tile flips to <i>failed</i> with the moderator reason</span>
+      </div>
+    </div>
+    <div class="pane-f">
+      <span style="font-size:11.5px;color:var(--muted);flex:1">Nothing posts without this button.</span>
+      <button class="btn sm">Bring window forward</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-h"><h2>When there is nothing to automate — Discord</h2><div class="grow"></div><span class="hint">4 channels</span></div>
+  <div class="card-b">
+    <div class="split" style="gap:16px">
+      <div>
+        <p style="font-size:12.7px;color:var(--muted);margin-bottom:12px">No bot sits in these servers and the
+          channel records carry no URL, so the tile gives you the steps and the copy instead of pretending.</p>
+        <ol class="steps">
+          <li>Join <b>UW CSE Discord</b> and open <b>#opportunities</b>.</li>
+          <li>Check the pinned message — post only in the weekly thread.</li>
+          <li>Paste the copy, then sign your name.</li>
+          <li>Come back and press <b>Mark posted</b>.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="copyme">Seattle GiveCamp 2026 — a weekend building software for Seattle nonprofits. Devs, designers and PMs all welcome, first-timers especially. Sign up: givebutter.com/WlAKai</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn sm">Copy text</button>
+          <button class="btn go sm">Mark posted</button>
+        </div>
+        <div class="note ok" style="margin-top:12px">
+          <span class="i">✓</span>
+          <div>A manual channel still counts toward the season total — the tile just needs a different button.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>One grid, four behaviours.</b> Draft-and-post where Chrome can drive it, open-the-thread where it is already
+  done, explain-the-steps where it cannot, and show-the-reason where a moderator said no. Every one of them is the
+  same tile — only the footer changes.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

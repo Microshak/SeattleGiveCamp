@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alumni — annual invite · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item active" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Volunteers</span><span class="sep">/</span><span>Templates</span><span class="sep">/</span><b>Alumni — annual invite</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>
+      <input class="titleinput" value="Alumni — annual invite">
+      <span class="pill" style="vertical-align:4px">volunteer</span>
+    </h1>
+    <p>Edit the HTML on the left, watch it render on the right. Merge fields come from the roster and from
+       <code>facts.yaml</code>.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Duplicate</button>
+    <button class="btn">Preview email</button>
+    <button class="btn primary">Save</button>
+  </div>
+</div>
+
+<div class="tplbar">
+  <div class="tbf">
+    <label>Subject</label>
+    <input class="input" style="flex:1" value="Seattle GiveCamp 2027 — come back and volunteer">
+  </div>
+  <div class="tbf">
+    <label>Used by</label>
+    <span class="pill">2025 volunteers (128)</span>
+    <span class="pill">Alumni (268)</span>
+    <button class="btn sm">Change</button>
+  </div>
+</div>
+
+<div class="split wide-detail">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>HTML</h2>
+      <div class="grow"></div>
+      <div class="seg"><button class="on">Source</button><button>Blocks</button></div>
+    </div>
+    <div class="pane-b" style="padding:0">
+      <textarea class="editor" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
+&lt;body style="font-family:Arial;margin:0;padding:24px"&gt;
+
+  &lt;p&gt;Hi {{first_name}},&lt;/p&gt;
+
+  &lt;p&gt;As a Seattle GiveCamp alumn, we'd love to have you back.
+     &lt;strong&gt;Seattle GiveCamp&lt;/strong&gt; is on
+     &lt;strong&gt;{{event_dates}}&lt;/strong&gt;.&lt;/p&gt;
+
+  &lt;p&gt;
+    &lt;strong&gt;When:&lt;/strong&gt; {{event_dates}}&lt;br&gt;
+    &lt;strong&gt;Where:&lt;/strong&gt; {{venue_line}}&lt;br&gt;
+    &lt;strong&gt;What:&lt;/strong&gt; one weekend building real
+    software for local nonprofits.
+  &lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{signup_link}}"&gt;Volunteer sign-up&lt;/a&gt;&lt;/p&gt;
+
+  &lt;p&gt;Best,&lt;br&gt;Mike&lt;/p&gt;
+
+  &lt;p&gt;&lt;a href="{{unsubscribe_url}}"&gt;Unsubscribe&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</textarea>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.6px;color:var(--muted)">Saved 12 Sep · 2,678 bytes · no unsaved changes</span>
+      <button class="btn sm">Insert field</button>
+      <button class="btn go sm">Save</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>Preview</h2><div style="margin-left:auto"><span class="chip st-new"><span class="d"></span>as Aisha Okafor</span></div></div>
+      <div class="pane-b" style="background:#212f45">
+        <div class="mail">
+          <div class="mail-h"><b>Seattle GiveCamp 2027 — come back and volunteer</b><span>to aisha.o@example.com</span></div>
+          <p>Hi Aisha,</p>
+          <p>As a Seattle GiveCamp alumn, we'd love to have you back.
+             <strong>Seattle GiveCamp</strong> is on
+             <strong>October 15–17, 2027</strong>.</p>
+          <p><strong>When:</strong> October 15–17, 2027<br>
+             <strong>Where:</strong> <span class="nullval">venue announced soon</span><br>
+             <strong>What:</strong> one weekend building real software for local nonprofits.</p>
+          <p><a class="mailbtn">Volunteer sign-up</a></p>
+          <p>Best,<br>Mike</p>
+          <p class="mailfoot"><a>Unsubscribe</a></p>
+        </div>
+      </div>
+      <div class="pane-f">
+        <span style="font-size:11.6px;color:var(--muted)">Rendered with facts.yaml v41 · 128 recipients</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Checks</h2></div>
+      <div class="card-b">
+        <div class="lint ok"><span>✓</span>Uses <code>{{venue_line}}</code> — cannot print a stale venue</div>
+        <div class="lint ok"><span>✓</span>Uses <code>{{event_dates}}</code> — cannot print a stale date</div>
+        <div class="lint ok"><span>✓</span>Unsubscribe link present</div>
+        <div class="lint warn"><span>⚠</span>Plain-text body missing — some clients will show HTML only</div>
+        <div class="lint warn"><span>⚠</span>No plain-text version of the button label for screen readers</div>
+      </div>
+      <div class="card-f">These checks are what stops the Building 122 problem coming back.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Why HTML and not a drag-and-drop builder.</b> You already have ten working HTML emails and you know how to
+  edit them. A raw editor plus a live preview keeps that skill, adds the merge fields, and avoids inventing a
+  visual builder that would only handle 90% of what you already wrote.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

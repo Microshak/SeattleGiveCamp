@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbox · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Outreach</span><span class="sep">/</span><b>Inbox</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Inbox</h1>
+    <p>Replies arrive classified, with a draft already written from the knowledge base. You approve, edit or
+       bin — you never retype a FAQ answer.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Mark all read</button>
+    <button class="btn primary">Export threads</button>
+  </div>
+</div>
+
+<div class="split wide-detail">
+  <div class="pane">
+    <div class="pane-h"><h2>Cascadia College</h2><div style="margin-left:auto"><span class="chip st-teal"><span class="d"></span>venue inquiry · 0.94</span></div></div>
+    <div class="thread">
+      <div class="msg">
+        <div class="mh"><b>Sarah Lindqvist</b><span>facilities@cascadia.edu · 3 Dec 09:14</span></div>
+        <p>Hi — thanks for reaching out. We may have space in the Mobius Hall building. Two questions:
+        what's your expected headcount, and do you need the space Friday evening for setup?</p>
+        <p>Also, is this a one-time event or annual?</p>
+      </div>
+      <div class="msg out">
+        <div class="mh"><b>You</b><span>4 Dec 08:31 · sent</span></div>
+        <p>Hi Sarah — about 120 people Saturday and Sunday, with optional Friday evening setup for a small
+        crew of 10. It's annual, and 2027 would be our 16th.</p>
+        <p>Happy to send a one-pager with power and parking needs if that helps.</p>
+      </div>
+      <div class="msg">
+        <div class="mh"><b>Sarah Lindqvist</b><span>today 08:02</span></div>
+        <p>That works. Send the one-pager and I'll take it to our events committee on Thursday. One thing —
+        we'd need a certificate of insurance from you beforehand.</p>
+      </div>
+    </div>
+    <div class="pane-f" style="justify-content:space-between">
+      <span style="font-size:11.5px;color:var(--muted)">3 messages · thread started 3 Dec · no bounce</span>
+      <span class="pill">thread #c1442</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>Classification</h2></div>
+      <div class="pane-b">
+        <dl class="kv">
+          <dt>Intent</dt><dd>venue_inquiry <span class="pill">0.94</span></dd>
+          <dt>Sender</dt><dd>venue contact · Cascadia College</dd>
+          <dt>Pipeline</dt><dd>venue → <b style="color:var(--blue)">visit_scheduled</b></dd>
+          <dt>Needs human</dt><dd>yes — insurance is a policy question</dd>
+        </dl>
+        <div class="note ok" style="margin-top:12px">
+          <span class="i">✓</span>
+          <div><b>Stage moved automatically.</b> Replying to a venue inquiry advances the pipeline from
+          <code>contacted</code> to <code>visit_scheduled</code>. You don't update two places.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-h"><h2>Draft reply</h2><div style="margin-left:auto"><span class="chip st-violet">ai draft</span></div></div>
+      <div class="pane-b">
+        <div class="draft">
+          <div class="dh"><b>Generated</b><span>3 citations · 0.7s</span></div>
+          <textarea>Hi Sarah,
+
+Thanks — Thursday works well. I've attached the one-pager with our power, parking and accessibility needs.
+
+On insurance: we carry general liability and can provide a certificate naming Cascadia College as
+additional insured. I'll have that to you before Thursday's meeting.
+
+Would a 30-minute visit this week help? I can walk the space with whoever runs the committee.
+
+Best,
+Mike</textarea>
+          <div class="cite"><span>From KB:</span><span class="pill">logistics.md</span><span class="pill">nonprofit_status.md</span><span class="pill">venue_requirements.md</span></div>
+        </div>
+        <div class="note warn" style="margin-top:12px">
+          <span class="i">⚠</span>
+          <div>The insurance sentence is grounded in <code>logistics.md</code>; the attachment is not — attach
+          it manually before sending, or remove that line.</div>
+        </div>
+      </div>
+      <div class="pane-f">
+        <button class="btn go sm">Approve &amp; send</button>
+        <button class="btn sm">Regenerate</button>
+        <div style="flex:1"></div>
+        <button class="btn ghost sm">Write it myself</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What this replaces</h2></div>
+    <div class="card-b">
+      <div class="check done"><div class="box"></div><div class="lbl">LangGraph pipeline with 20 nodes<small>the flow was linear in practice</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Milvus + SentenceTransformers<small>the whole KB is 8.4 KB — it fits in the prompt thirty times over</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Arize Phoenix + OpenTelemetry<small>silently dropped spans when the container was down</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">356 lines of Telegram escalation relay<small>replaced by a Telegram ping that links back here</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">SQLite thread store, 574 threads<small>imported into Mongo so this screen can read it</small></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Inbound volume</h2><div class="grow"></div><span class="hint">last 30 days</span></div>
+    <div class="card-b">
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.6px"><span>Spam (auto-binned)</span><b style="font-family:var(--mono)">214</b></div>
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.6px"><span>Bounces (auto-suppressed)</span><b style="font-family:var(--mono)">31</b></div>
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.6px"><span>Auto-answered from KB</span><b style="font-family:var(--mono)">18</b></div>
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.6px;border-top:1px solid var(--line-2);margin-top:4px"><span>Needed you</span><b style="font-family:var(--mono)">12</b></div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>About 4% of inbound actually needs a human. That is why a single Inbox screen beats a
+        twenty-node state machine.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>

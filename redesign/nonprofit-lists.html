@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nonprofit lists · GiveCamp Console</title>
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">
+    <span class="dot"></span><b>Design prototype</b>
+    <span>· static mockup · sample data · not connected to anything</span>
+    <span class="spacer"></span>
+    <a href="index.html">all screens</a>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">SG</div>
+      <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+    </div>
+    <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search"></div>
+    <nav class="nav">
+<div class="nav-group">Volunteers</div>
+<a class="nav-item" href="volunteers.html"><span class="ico">☰</span>Roster</a>
+<a class="nav-item" href="volunteer-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count warn">5</span></a>
+<a class="nav-item" href="volunteer-listings.html"><span class="ico">◎</span>Websites & listings<span class="count">3</span></a>
+<a class="nav-item" href="volunteer-communities.html"><span class="ico">◍</span>Communities<span class="count">7</span></a>
+<a class="nav-item" href="volunteer-report.html"><span class="ico">▥</span>Report</a>
+<div class="nav-group">Nonprofits</div>
+<a class="nav-item" href="nonprofits.html"><span class="ico">◻</span>Roster</a>
+<a class="nav-item active" href="nonprofit-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">3</span></a>
+<a class="nav-item" href="nonprofit-notes.html"><span class="ico">✎</span>Notes</a>
+<div class="nav-group">Money</div>
+<a class="nav-item" href="money-campaigns.html"><span class="ico">✈</span>Campaigns<span class="count">2</span></a>
+<a class="nav-item" href="sponsors.html"><span class="ico">◆</span>Sponsors</a>
+<a class="nav-item" href="grants.html"><span class="ico">◈</span>Grants<span class="count">9</span></a>
+<div class="nav-group">Event</div>
+<a class="nav-item" href="venues.html"><span class="ico">⌖</span>Venues<span class="count warn">68</span></a>
+<div class="nav-group">Settings</div>
+<a class="nav-item" href="facts.html"><span class="ico">⚙</span>Facts</a>
+<a class="nav-item" href="integrations.html"><span class="ico">⇄</span>Integrations<span class="count">3</span></a>
+<a class="nav-item" href="data.html"><span class="ico">▣</span>Data & backups</a>
+    </nav>
+    <div class="sb-foot">
+      <b>local · 127.0.0.1:8100</b>
+      no auth · last backup 2h ago
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumbs"><span>Nonprofits</span><span class="sep">/</span><b>Lists</b></div>
+      <div class="grow"></div>
+      
+      <span class="local"><span class="dot"></span> running locally</span>
+      <div class="avatar">M</div>
+    </header>
+    <main class="page">
+
+<div class="page-head">
+  <div>
+    <h1>Lists</h1>
+    <p>Named subsets of the 6,417, each paired with the template that goes to it — the same three objects as
+       Volunteers, applied to organizations instead of people.</p>
+  </div>
+  <div class="actions"><button class="btn primary">+ New list</button></div>
+</div>
+
+<div class="note info" style="margin-bottom:18px">
+  <span class="i">ℹ</span>
+  <div><b>Same list engine, different record type.</b> A list holds pointers to <i>people</i> or to
+  <i>organizations</i>; nothing else about it changes. That is why this module is a configuration of the
+  Volunteer one rather than a second system.</div>
+</div>
+
+<div class="listgrid">
+<a class="listcard " href="nonprofit-notes.html"><div class="lc-h"><b>Contacted — nonprofits-2026</b><span class="pill">3,613</span></div><p>Everyone who received the 2026 invite. Matches the old Outreach Tracking tab row for row.</p><div class="lc-foot"><span class="tpl">✉ Nonprofit invite</span><span class="when">last used 12 Sep</span></div></a><a class="listcard " href="nonprofit-notes.html"><div class="lc-h"><b>Not yet contacted</b><span class="pill">2,804</span></div><p>The remaining segment. Rule-based: not in the contacted list.</p><div class="lc-foot"><span class="tpl">✉ Nonprofit invite (2027)</span><span class="when">never used</span></div></a><a class="listcard " href="nonprofit-notes.html"><div class="lc-h"><b>Proposal submitted</b><span class="pill">13</span></div><p>Came in through the proposal form, not through email.</p><div class="lc-foot"><span class="tpl">✉ Thank you — you're in</span><span class="when">18 Nov</span></div></a><a class="listcard empty" href="nonprofit-notes.html"><div class="lc-h"><b>Delinquent filings</b><span class="pill">200</span></div><p>IRS hasn't received a required filing. Real organizations, but check before a big ask.</p><div class="lc-foot"><span class="tpl">— none paired —</span><span class="when">never used</span></div></a><a class="listcard empty" href="nonprofit-notes.html"><div class="lc-h"><b>Merged entities</b><span class="pill">129</span></div><p>These absorbed into another EIN. Sending will bounce.</p><div class="lc-foot"><span class="tpl">— do not send —</span><span class="when">never used</span></div></a><a class="listcard empty" href="nonprofit-notes.html"><div class="lc-h"><b>No email address</b><span class="pill">4</span></div><p>Four records with nothing to send to. They need a phone call or a form.</p><div class="lc-foot"><span class="tpl">— none paired —</span><span class="when">never used</span></div></a>
+  <a class="listcard new" href="nonprofit-notes.html">
+    <div class="lc-new">+</div>
+    <b>New list</b>
+    <p>Name it, add organizations, pair a template.</p>
+  </a>
+</div>
+
+<div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Coverage</h2><div class="grow"></div><span class="hint">6,417 total</span></div>
+    <div class="card-b">
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.8px"><span>Contacted (3,613)</span><b style="font-family:var(--mono);color:#aeebe5">56.3%</b></div>
+      <div class="bar"><i class="good" style="width:56.3%"></i></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0 5px;font-size:12.8px"><span>Not yet contacted (2,804)</span><b style="font-family:var(--mono);color:#e3b48f">43.7%</b></div>
+      <div class="bar"><i class="warn" style="width:43.7%"></i></div>
+      <div class="note warn" style="margin-top:14px">
+        <span class="i">⚠</span>
+        <div>The ledger records all 3,613 as <code>sent</code> — and nothing else. No opens, no replies, no
+        bounces. Which means the list knows who was asked but not who answered.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>What a nonprofit list holds</h2></div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>Name</dt><dd>“Contacted — nonprofits-2026”</dd>
+        <dt>Members</dt><dd>Organization refs, not copies</dd>
+        <dt>Rule</dt><dd>Optional: “has an outreach event”, “status ≠ Merged”</dd>
+        <dt>Template</dt><dd>“Nonprofit invite” — shared with any other list you point at it</dd>
+        <dt>Guard</dt><dd>Merged and suppressed records can never enter a sendable list</dd>
+      </dl>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>The 129 merged entities and 200 delinquent filings are the reason a list needs rules rather than a
+        manual selection: they got into the 6,417 legitimately and must not be emailed blindly.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>The list you asked for.</b> “Contacted — nonprofits-2026”, 3,613 organizations, is exactly the list of who
+  received something. It is a view over the ledger, so it can never drift from the truth the way a pasted sheet
+  can.
+</div>
+
+    </main>
+  </div>
+</div>
+
+<a class="fab" href="assistant.html" title="Ask the assistant">
+  <span class="sp">✦</span><span class="lb">Ask</span>
+</a>
+</body>
+</html>
