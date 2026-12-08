@@ -60,3 +60,10 @@ build one, read that section first.
 
 Move a completed PRD to `docs/prds/completed/` and tick it in this table. Leave the file unchanged otherwise —
 the execution notes are the interesting part.
+
+A PRD is ticked only after every §7 criterion was re-run by the build lead against the committed tree, not on
+the implementing agent's report.
+
+| # | PRD | |
+|---|---|---|
+| 40 | Console foundation | ✅ |

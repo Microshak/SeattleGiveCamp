@@ -1,0 +1,23 @@
+<aside class="sidebar">
+  <div class="brand">
+    <div class="mark">SG</div>
+    <div class="txt"><b>GiveCamp</b><span>Operations</span></div>
+  </div>
+  <div class="search"><input placeholder="Search people, orgs, anything…" aria-label="Search" disabled title="Not in this prototype"></div>
+  <nav class="nav">
+    {% for group in nav_groups() %}
+    <div class="nav-group">{{ group.label }}</div>
+    {% for item in group["items"] %}
+    {% if item.href %}
+    <a class="nav-item{% if item.key == active_nav %} active{% endif %}" href="{{ item.href }}"><span class="ico">{{ item.icon }}</span>{{ item.label }}</a>
+    {% else %}
+    <span class="nav-item soon"><span class="ico">{{ item.icon }}</span>{{ item.label }}</span>
+    {% endif %}
+    {% endfor %}
+    {% endfor %}
+  </nav>
+  <div class="sb-foot">
+    <b>local · no auth</b>
+    single user · 127.0.0.1 only
+  </div>
+</aside>

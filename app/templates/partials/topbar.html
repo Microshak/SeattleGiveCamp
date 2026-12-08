@@ -1,0 +1,12 @@
+{% set trail = crumbs | default(["Console"], true) %}
+<header class="topbar">
+  <div class="crumbs">
+    {% for crumb in trail %}
+    {% if not loop.first %}<span class="sep">/</span>{% endif %}
+    {% if loop.last %}<b>{{ crumb }}</b>{% else %}<span>{{ crumb }}</span>{% endif %}
+    {% endfor %}
+  </div>
+  <div class="grow"></div>
+  <span class="local"><span class="dot"></span> running locally</span>
+  <div class="avatar">M</div>
+</header>

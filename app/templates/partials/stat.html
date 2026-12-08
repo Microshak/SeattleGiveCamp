@@ -1,0 +1,8 @@
+{# Stat card: .stat plus an optional tone class defined in console.css. #}
+{% macro stat(label, value, detail="", tone="") -%}
+<div class="stat{% if tone %} {{ tone }}{% endif %}">
+  <div class="k">{{ label }}</div>
+  <div class="v">{{ value }}</div>
+  {% if detail %}<div class="d">{{ detail }}</div>{% endif %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/empty.html" import empty %}
+
+{% block title %}Roster · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Roster</h1>
+    <p>{{ total }} {% if total == 1 %}person{% else %}people{% endif %} — the roster every list and every template reads from.</p>
+  </div>
+</div>
+
+<div class="tablewrap">
+  <table class="table data sheet">
+    <thead><tr>
+      <th><input type="checkbox" class="rowck" aria-label="Select all rows" disabled></th>
+      <th>Name</th><th>Email</th><th>Lists</th><th class="num">First year</th><th>Stage</th><th>Last contact</th><th></th>
+    </tr></thead>
+  </table>
+  {{ empty("No one on the roster yet. Import a CSV or add someone by hand.") }}
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{# Stage chip: .chip plus a tone class defined in console.css. #}
+{% macro chip(label, tone="new") -%}
+<span class="chip st-{{ tone }}"><span class="d"></span>{{ label }}</span>
+{%- endmacro %}
