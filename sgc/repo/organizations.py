@@ -10,8 +10,6 @@ from sgc.db import get_db
 from sgc.normalize import normalize_domain, normalize_name, org_dedupe_key, slugify
 from sgc.repo._util import (
     as_object_id,
-    envelope,
-    legacy_tuple,
     merge_emails,
     merge_legacy,
     merge_mapping,
