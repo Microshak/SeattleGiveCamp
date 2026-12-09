@@ -1,0 +1,28 @@
+{# One editable cell, reused by both rosters.
+
+   Without JavaScript this is a normal form that POSTs and redirects.  With
+   console.js the same form is fetched and the returned <td> replaces this one. #}
+{% macro cell(url, next_url, field, value, label, kind="text", options=None) -%}
+<td data-cell="{{ field }}">
+  <form class="cellform" method="post" action="{{ url }}">
+    <input type="hidden" name="field" value="{{ field }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    {% if kind == "select" %}
+    <select class="cell" name="value" aria-label="{{ label }}">
+      {% for option in options or [] %}
+      <option value="{{ option }}"{% if option == value %} selected{% endif %}>{% if option %}{{ option|replace("_", " ")|title }}{% else %}—{% endif %}</option>
+      {% endfor %}
+      {% if value and value not in (options or []) %}
+      <option value="{{ value }}" selected>{{ value }}</option>
+      {% endif %}
+    </select>
+    {% elif kind == "year" %}
+    <input class="cell" name="value" type="number" min="1900" max="2100" value="{{ value if value is not none else '' }}" placeholder="—" aria-label="{{ label }}">
+    {% elif kind == "email" %}
+    <input class="cell" name="value" type="email" value="{{ value }}" placeholder="email@example.org" aria-label="{{ label }}">
+    {% else %}
+    <input class="cell" name="value" value="{{ value }}" placeholder="{{ label }}" aria-label="{{ label }}">
+    {% endif %}
+  </form>
+</td>
+{%- endmacro %}

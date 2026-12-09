@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "partials/empty.html" import empty %}
+
+{% block title %}Notes · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Notes</h1>
+    <p>Provenance, caveats and open questions for the nonprofit list — an editable page, not a markdown file
+       buried in a folder. The text is stored in <code>settings</code> under the key <code>nonprofit_notes</code>.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" disabled title="Not in this prototype">History</button>
+    <button class="btn primary" type="submit" form="notes-form">Save</button>
+  </div>
+</div>
+
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Notes unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+{% if saved %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Saved.</b> The markdown was written to <code>settings.nonprofit_notes</code>.</div>
+</div>
+{% endif %}
+
+<div class="split">
+  <form id="notes-form" method="post" action="/nonprofits/notes">
+    <div class="pane">
+      <div class="pane-h">
+        <h2>Notes</h2>
+        <div class="grow"></div>
+        <span class="hint">markdown · saved in the database</span>
+      </div>
+      <div class="pane-b" style="padding:0">
+        <textarea class="mdedit" name="value" spellcheck="false" aria-label="Nonprofit notes, markdown">{% if has_notes %}{{ content }}{% endif %}</textarea>
+      </div>
+      <div class="pane-f">
+        {% if has_notes %}
+        <span style="flex:1;font-size:11.6px;color:var(--muted)">Stored in <code>settings</code> · key <code>nonprofit_notes</code></span>
+        {% else %}
+        <span style="flex:1;font-size:11.6px;color:var(--muted)">No notes saved yet — paste the provenance record above.</span>
+        {% endif %}
+        <span class="pill">markdown</span>
+      </div>
+    </div>
+  </form>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>Preview</h2></div>
+      <div class="pane-b">
+        {% if has_notes %}
+        <div class="mdoc">{{ preview }}</div>
+        {% else %}
+        {{ empty("No notes saved yet. The provenance record for this list lives here once you write it.") }}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Sources</h2><div class="grow"></div><span class="hint">counts read from the database</span></div>
+      <div class="card-b">
+        <div class="attach">
+          <div class="ai" style="background:#1e482b;color:#abeac3">▦</div>
+          <div class="at"><b>IRS exempt-organization export</b><span>kind: nonprofit</span></div>
+          <div class="am">{{ "{:,}".format(sources.organizations) }}</div>
+        </div>
+        <div class="attach">
+          <div class="ai" style="background:#19314d;color:#abc8e9">▤</div>
+          <div class="at"><b>Outreach ledger</b><span>sends to nonprofit campaigns</span></div>
+          <div class="am">{{ "{:,}".format(sources.sends) }}</div>
+        </div>
+        <div class="attach">
+          <div class="ai" style="background:#2a194d;color:#a884e0">◈</div>
+          <div class="at"><b>Proposal forms</b><span>rows in <code>forms</code></span></div>
+          <div class="am">{{ "{:,}".format(sources.forms) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>Why this is a page and not a file.</b> A notes page next to the list it describes is the difference
+  between “we think this came from the IRS export” and pointing at the row count and the import date.
+</div>
+{% endblock %}

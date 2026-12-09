@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
@@ -225,3 +226,175 @@ def add_tag(org_id: str | ObjectId, tag: str) -> bool:
         {"_id": oid}, {"$addToSet": {"tags": tag}, "$set": {"updated_at": utcnow()}}
     )
     return result.matched_count == 1
+
+
+# ---------------------------------------------------------------------------
+# Roster helpers (PRD 42)
+# ---------------------------------------------------------------------------
+
+#: Whitelisted sort keys for the nonprofit roster.
+ORG_SORTS: dict[str, str] = {
+    "name": "name_normalized",
+    "city": "address.city",
+    "email": "emails.address_normalized",
+    "irs": "attributes.irs_status",
+    "stage": "pipeline.stage",
+    "updated": "updated_at",
+}
+
+MAX_PAGE_SIZE = 500
+
+
+def _roster_query(
+    *,
+    kind: Optional[str] = None,
+    q: Optional[str] = None,
+    state: Optional[str] = None,
+    irs_status: Optional[str] = None,
+    stage: Optional[str] = None,
+    contacted: Optional[bool] = None,
+    contacted_emails: Optional[Iterable[str]] = None,
+) -> dict[str, Any]:
+    """Build the nonprofit roster filter from whitelisted parts."""
+    clauses: list[dict[str, Any]] = []
+    if kind:
+        clauses.append({"kind": kind})
+    if state:
+        clauses.append({"address.state": str(state).strip().upper()})
+    if irs_status:
+        clauses.append({"attributes.irs_status": irs_status})
+    if stage:
+        clauses.append({"pipeline.stage": stage})
+    if contacted is not None:
+        emails = [email for email in (contacted_emails or []) if email]
+        clauses.append(
+            {
+                "emails.address_normalized": (
+                    {"$in": emails} if contacted else {"$nin": emails}
+                )
+            }
+        )
+    if q:
+        pattern = {"$regex": re.escape(str(q).strip()), "$options": "i"}
+        clauses.append(
+            {
+                "$or": [
+                    {"name": pattern},
+                    {"name_normalized": pattern},
+                    {"emails.address": pattern},
+                    {"address.city": pattern},
+                ]
+            }
+        )
+    if not clauses:
+        return {}
+    if len(clauses) == 1:
+        return clauses[0]
+    return {"$and": clauses}
+
+
+def roster_page(
+    *,
+    kind: str = "nonprofit",
+    q: Optional[str] = None,
+    state: Optional[str] = None,
+    irs_status: Optional[str] = None,
+    stage: Optional[str] = None,
+    contacted: Optional[bool] = None,
+    contacted_emails: Optional[Iterable[str]] = None,
+    sort: str = "name",
+    direction: str = "asc",
+    page: int = 1,
+    per_page: int = 100,
+) -> tuple[list[dict[str, Any]], int]:
+    """Return one page of organizations plus the unpaged match count."""
+    query = _roster_query(
+        kind=kind,
+        q=q,
+        state=state,
+        irs_status=irs_status,
+        stage=stage,
+        contacted=contacted,
+        contacted_emails=contacted_emails,
+    )
+    total = _coll().count_documents(query)
+    if total == 0:
+        return [], 0
+    key = ORG_SORTS.get(sort, ORG_SORTS["name"])
+    order = -1 if str(direction).lower() in ("desc", "down", "-1") else 1
+    page = max(1, int(page))
+    per_page = max(1, min(int(per_page), MAX_PAGE_SIZE))
+    cursor = (
+        _coll()
+        .find(query)
+        .sort([(key, order), ("_id", 1)])
+        .skip((page - 1) * per_page)
+        .limit(per_page)
+    )
+    return list(cursor), total
+
+
+def count_orgs(
+    *,
+    kind: Optional[str] = "nonprofit",
+    state: Optional[str] = None,
+    irs_status: Optional[str] = None,
+    contacted: Optional[bool] = None,
+    contacted_emails: Optional[Iterable[str]] = None,
+) -> int:
+    """Count organizations matching a subset of the roster filters."""
+    return _coll().count_documents(
+        _roster_query(
+            kind=kind,
+            state=state,
+            irs_status=irs_status,
+            contacted=contacted,
+            contacted_emails=contacted_emails,
+        )
+    )
+
+
+def update_org(
+    org_id: str | ObjectId,
+    updates: dict[str, Any],
+    *,
+    unset: Iterable[str] = (),
+) -> bool:
+    """Apply a partial update to one organization; returns whether it matched."""
+    oid = as_object_id(org_id)
+    if not oid or (not updates and not unset):
+        return False
+    payload = dict(updates)
+    payload["updated_at"] = utcnow()
+    operation: dict[str, Any] = {"$set": payload}
+    removed = {key: "" for key in unset}
+    if removed:
+        operation["$unset"] = removed
+    result = _coll().update_one({"_id": oid}, operation)
+    return result.matched_count == 1
+
+
+def delete_org(org_id: str | ObjectId) -> bool:
+    """Delete one organization row.  The outreach ledger is never touched."""
+    oid = as_object_id(org_id)
+    if not oid:
+        return False
+    return _coll().delete_one({"_id": oid}).deleted_count == 1
+
+
+def find_org_for_import(
+    *, kind: str = "nonprofit", email: Optional[str] = None, name: Optional[str] = None
+) -> Optional[dict[str, Any]]:
+    """Find the row a CSV import would update: email first, then exact name."""
+    normalized = normalize_email(email)
+    if normalized:
+        found = _coll().find_one(
+            {"kind": kind, "emails.address_normalized": normalized}
+        )
+        if found is not None:
+            return found
+    if name:
+        return _coll().find_one(
+            {"kind": kind, "name_normalized": normalize_name(name)}
+        )
+    return None

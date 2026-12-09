@@ -1,0 +1,10 @@
+{# Server-side pager.  Links keep every filter already in the query string. #}
+{% macro pager(state, total) -%}
+<div class="pager">
+  <span>{{ state.first }}–{{ state.last }} of {{ total }}</span>
+  <div class="grow"></div>
+  <span>page {{ state.page }} of {{ state.pages }}</span>
+  {% if state.prev_url %}<a class="btn sm" href="{{ state.prev_url }}">← Previous</a>{% endif %}
+  {% if state.next_url %}<a class="btn sm" href="{{ state.next_url }}">Next →</a>{% endif %}
+</div>
+{%- endmacro %}

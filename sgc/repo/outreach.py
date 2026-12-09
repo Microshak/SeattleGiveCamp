@@ -272,3 +272,86 @@ def pending_recipients(
         if limit and len(selected) >= limit:
             break
     return selected
+
+
+# ---------------------------------------------------------------------------
+# Reference lookups for the roster delete screen (PRD 42)
+# ---------------------------------------------------------------------------
+
+
+def _reference_query(
+    person_id: Optional[Any] = None, emails: Optional[Iterable[str]] = None
+) -> dict[str, Any]:
+    clauses: list[dict[str, Any]] = []
+    oid = as_object_id(person_id) if person_id is not None else None
+    if oid is not None:
+        clauses.append({"person_id": oid})
+    normalized = [email for email in (emails or []) if email]
+    if normalized:
+        clauses.append({"recipient.email_normalized": {"$in": normalized}})
+    if not clauses:
+        return {"_id": None}
+    if len(clauses) == 1:
+        return clauses[0]
+    return {"$or": clauses}
+
+
+def references_for_person(
+    person_id: Any, emails: Optional[Iterable[str]] = None, *, limit: int = 20
+) -> tuple[int, list[dict[str, Any]]]:
+    """Count and list the ledger rows that mention one person by id or email."""
+    query = _reference_query(person_id, emails)
+    total = _coll().count_documents(query)
+    rows = list(
+        _coll()
+        .find(
+            query,
+            {
+                "campaign_slug": 1,
+                "channel": 1,
+                "status": 1,
+                "at": 1,
+                "created_at": 1,
+                "recipient": 1,
+            },
+        )
+        .sort([("at", -1), ("created_at", -1)])
+        .limit(max(1, int(limit)))
+    )
+    return total, rows
+
+
+def references_for_emails(
+    emails: Optional[Iterable[str]], *, limit: int = 20
+) -> tuple[int, list[dict[str, Any]]]:
+    """Count and list the ledger rows addressed to any of *emails*."""
+    normalized = [email for email in (emails or []) if email]
+    if not normalized:
+        return 0, []
+    query = {"recipient.email_normalized": {"$in": normalized}}
+    total = _coll().count_documents(query)
+    rows = list(
+        _coll()
+        .find(
+            query,
+            {
+                "campaign_slug": 1,
+                "channel": 1,
+                "status": 1,
+                "at": 1,
+                "created_at": 1,
+                "recipient": 1,
+            },
+        )
+        .sort([("at", -1), ("created_at", -1)])
+        .limit(max(1, int(limit)))
+    )
+    return total, rows
+
+
+def count_for_campaigns(slugs: Iterable[str]) -> int:
+    """Count every ledger row belonging to the given campaigns."""
+    keys = [slug for slug in slugs if slug]
+    if not keys:
+        return 0
+    return _coll().count_documents({"campaign_slug": {"$in": keys}})

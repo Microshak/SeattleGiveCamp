@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "partials/empty.html" import empty %}
+
+{% block title %}Remove {{ row.name }} · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Remove {{ row.name }}</h1>
+    <p>This removes the {{ kind_label }} record only. Nothing in the outreach ledger is deleted, because a send
+       is a record of something that already happened.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ back_url }}">Cancel</a>
+  </div>
+</div>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h"><h2>What will happen</h2><div class="grow"></div><span class="hint">one row</span></div>
+    <div class="pane-b">
+      <div class="check done"><div class="box"></div><div class="lbl">Delete the {{ kind_label }} record<small>{{ row.name }}{% if row.email %} · {{ row.email }}{% endif %}</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Keep the {{ references.send_count }} outreach row{% if references.send_count != 1 %}s{% endif %}<small>orphaned by design — the ledger is immutable</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Leave campaigns untouched<small>audiences are rules, not copies of this record</small></div></div>
+
+      <div class="note warn" style="margin-top:14px">
+        <span class="i">⚠</span>
+        <div><b>This cannot be undone.</b> The {{ references.send_count }} send{% if references.send_count != 1 %}s{% endif %}
+          addressed to this {{ kind_label }} will still exist in <code>outreach</code>, with no {{ kind_label }} row
+          behind {% if references.send_count == 1 %}it{% else %}them{% endif %}.</div>
+      </div>
+
+      <form method="post" action="{{ action }}" style="margin-top:16px">
+        <button class="btn danger" type="submit">Remove {{ row.name }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>Campaigns that target this {{ kind_label }}</h2><div class="grow"></div><span class="hint">{{ references.campaigns|length }}</span></div>
+      <div class="pane-b">
+        {% if references.campaigns %}
+        {% for campaign in references.campaigns %}
+        <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">✈</div><b>{{ campaign.name }}</b><span class="m">{{ campaign.slug }}</span></div>
+        {% endfor %}
+        {% else %}
+        {{ empty("No campaign audience names this " ~ kind_label ~ " yet.") }}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-h"><h2>Outreach rows kept</h2><div class="grow"></div><span class="hint">{{ references.send_count }} total{% if references.shown < references.send_count %} · showing {{ references.shown }}{% endif %}</span></div>
+      <div class="pane-b" style="padding:0">
+        {% if references.sends %}
+        <div class="tablewrap standalone">
+          <table class="data">
+            <thead><tr><th>Campaign</th><th>Channel</th><th>Status</th><th>When</th></tr></thead>
+            <tbody>
+              {% for send in references.sends %}
+              <tr><td>{{ send.campaign }}</td><td class="dim">{{ send.channel }}</td><td>{{ send.status }}</td><td class="dim">{{ send.when }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        {{ empty("No sends reference this " ~ kind_label ~ ". The record can be removed with no ledger trace.") }}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

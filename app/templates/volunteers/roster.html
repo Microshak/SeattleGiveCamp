@@ -1,23 +1,148 @@
 {% extends "base.html" %}
 {% from "partials/empty.html" import empty %}
+{% from "partials/cell.html" import cell %}
+{% from "partials/pager.html" import pager %}
 
-{% block title %}Roster · GiveCamp Console{% endblock %}
+{% block title %}Volunteers · GiveCamp Console{% endblock %}
 
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Roster</h1>
-    <p>{{ total }} {% if total == 1 %}person{% else %}people{% endif %} — the roster every list and every template reads from.</p>
+    <h1>Volunteers</h1>
+    <p>{{ "{:,}".format(total) }} people —
+       <a href="/volunteers?stage=volunteer">{{ "{:,}".format(stats.volunteers) }} volunteers</a> ·
+       <a href="/volunteers?stage=alumni">{{ "{:,}".format(stats.alumni) }} alumni</a> ·
+       <a href="/volunteers?missing=1">{{ "{:,}".format(stats.missing_email) }} missing email</a>.
+       The roster every list and every template reads from. Edit any cell in place, or add someone in the
+       empty row at the bottom. No import step, no spreadsheet.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/volunteers/import">Import CSV</a>
+    <a class="btn primary" href="#new-row">+ Add volunteer</a>
   </div>
 </div>
 
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Roster unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+{% if saved %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Saved.</b> The value was written to <code>people</code>; a reload shows the same cell.</div>
+</div>
+{% endif %}
+
+{% if imported %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Import applied.</b> {{ import_counts.new }} new · {{ import_counts.updated }} updated ·
+    {{ import_counts.duplicate }} duplicate{% if import_counts.skipped %} · {{ import_counts.skipped }} skipped{% endif %}.</div>
+</div>
+{% endif %}
+
+{% if deleted %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Removed.</b> The person row is gone; their outreach rows were kept, orphaned by design.</div>
+</div>
+{% endif %}
+
+{% if not data_error %}
+<div class="grid g4" style="margin-bottom:16px">
+  <a class="stat" href="/volunteers" style="text-decoration:none">
+    <div class="k">People on the roster</div>
+    <div class="v">{{ "{:,}".format(stats.total) }}</div>
+    <div class="d">{{ stats.volunteers }} volunteers · {{ stats.alumni }} alumni</div>
+  </a>
+  <a class="stat teal" href="/volunteers?stage=volunteer" style="text-decoration:none">
+    <div class="k">Volunteers</div>
+    <div class="v">{{ "{:,}".format(stats.volunteers) }}</div>
+    <div class="d">role: volunteer</div>
+  </a>
+  <a class="stat violet" href="/volunteers?stage=alumni" style="text-decoration:none">
+    <div class="k">Alumni</div>
+    <div class="v">{{ "{:,}".format(stats.alumni) }}</div>
+    <div class="d">role: alumni</div>
+  </a>
+  <a class="stat{% if stats.missing_email %} warn{% else %} good{% endif %}" href="/volunteers?missing=1" style="text-decoration:none">
+    <div class="k">Missing email</div>
+    <div class="v">{{ "{:,}".format(stats.missing_email) }}</div>
+    <div class="d">{% if stats.missing_email %}someone to tidy up{% else %}everyone is reachable{% endif %}</div>
+  </a>
+</div>
+{% endif %}
+
+<form class="toolbar" method="get" action="/volunteers">
+  <input class="input" name="q" value="{{ q }}" placeholder="Search name or email…" style="width:250px">
+  <select class="select" name="stage" aria-label="Stage">
+    <option value="">Any stage</option>
+    {% for option in stages %}
+    <option value="{{ option }}"{% if option == stage %} selected{% endif %}>{{ option|replace("_", " ")|title }}</option>
+    {% endfor %}
+  </select>
+  <select class="select" name="year" aria-label="First year">
+    <option value="">Any year</option>
+    {% for option in years %}
+    <option value="{{ option }}"{% if option == year %} selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn sm" type="submit">Filter</button>
+  <a class="btn ghost sm" href="/volunteers">Clear</a>
+  {% if missing_email %}<input type="hidden" name="missing" value="1">{% endif %}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ direction }}">
+  <div class="grow"></div>
+  {% if missing_email %}<span class="pill warn">missing email only</span>{% endif %}
+  <span style="font-size:11.5px;color:var(--faint)">{{ state.first }}–{{ state.last }} of {{ "{:,}".format(total) }}</span>
+</form>
+
+<form id="add-person" method="post" action="/volunteers"></form>
+
 <div class="tablewrap">
-  <table class="table data sheet">
+  <table class="data sheet">
     <thead><tr>
-      <th><input type="checkbox" class="rowck" aria-label="Select all rows" disabled></th>
-      <th>Name</th><th>Email</th><th>Lists</th><th class="num">First year</th><th>Stage</th><th>Last contact</th><th></th>
+      <th><a class="th-sort" href="{{ sort_links.name }}">Name{% if sort == "name" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th><a class="th-sort" href="{{ sort_links.email }}">Email{% if sort == "email" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th class="num"><a class="th-sort" href="{{ sort_links.first_year }}">First year{% if sort == "first_year" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th><a class="th-sort" href="{{ sort_links.stage }}">Stage{% if sort == "stage" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th></th>
     </tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        {{ cell("/volunteers/" ~ item.id ~ "/field", next_url, "name", item.name, "Name") }}
+        {{ cell("/volunteers/" ~ item.id ~ "/field", next_url, "email", item.email, "Email", "email") }}
+        {{ cell("/volunteers/" ~ item.id ~ "/field", next_url, "first_year", item.first_year, "First year", "year") }}
+        {{ cell("/volunteers/" ~ item.id ~ "/field", next_url, "stage", item.stage, "Stage", "select", stages) }}
+        <td style="width:34px;text-align:right">
+          <form method="get" action="/volunteers/{{ item.id }}/delete">
+            <button class="rowx" title="Remove from roster">×</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      <tr class="newrow" id="new-row">
+        <td><input class="cell" form="add-person" name="name" placeholder="New volunteer name…" aria-label="New volunteer name"></td>
+        <td><input class="cell" form="add-person" name="email" type="email" placeholder="email@example.com" aria-label="New volunteer email"></td>
+        <td class="num"><input class="cell" form="add-person" name="first_year" type="number" min="1900" max="2100" placeholder="Year" aria-label="New volunteer first year"></td>
+        <td>
+          <select class="cell" form="add-person" name="stage" aria-label="New volunteer stage">
+            {% for option in stages %}
+            <option value="{{ option }}"{% if option == "volunteer" %} selected{% endif %}>{{ option|replace("_", " ")|title }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td style="text-align:right"><button class="btn sm primary" form="add-person" type="submit">Add</button></td>
+      </tr>
+    </tbody>
   </table>
-  {{ empty("No one on the roster yet. Import a CSV or add someone by hand.") }}
+  {% if not items %}{{ empty(empty_message) }}{% endif %}
+  {{ pager(state, total) }}
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

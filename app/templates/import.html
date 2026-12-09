@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Import {{ roster_label }}s · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Import {{ roster_label }}s</h1>
+    <p>Upload a CSV, map its columns, and read the dry-run diff before anything is written.
+       <a href="{{ roster_path }}">Back to the roster</a>.</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Nothing was read.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if mode == "upload" %}
+<div class="card">
+  <div class="card-h"><h2>Choose a CSV</h2><div class="grow"></div><span class="hint">UTF-8 · first row is the header</span></div>
+  <div class="card-b">
+    <form class="form" method="post" action="{{ action }}" enctype="multipart/form-data">
+      <div class="field">
+        <label for="file">CSV file</label>
+        <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+        <div class="hint">Nothing is written on this step. The next screen maps the columns and shows the diff.</div>
+      </div>
+      <div><button class="btn primary" type="submit">Read the file</button></div>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="note info" style="margin-bottom:16px">
+  <span class="i">ℹ</span>
+  <div><b>Dry run.</b> This screen has only read the roster. Press <b>Apply</b> to write
+    <b>{{ preview.new_count }}</b> new and <b>{{ preview.updated_count }}</b> updated rows.</div>
+</div>
+
+<div class="grid g2" style="align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Map the columns</h2><div class="grow"></div><span class="hint">{{ headers|length }} columns in the file</span></div>
+    <div class="card-b">
+      <form id="import-form" class="form" method="post" action="{{ action }}">
+        <textarea name="raw" hidden>{{ raw }}</textarea>
+        {% for key, label in import_fields %}
+        <div class="field">
+          <label for="map_{{ key }}">{{ label }}</label>
+          <select class="select" id="map_{{ key }}" name="map_{{ key }}">
+            <option value="">(not mapped)</option>
+            {% for value, heading in columns %}
+            <option value="{{ value }}"{% if mapping.get(key) == value %} selected{% endif %}>{{ heading }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+        <div><button class="btn" type="submit">Re-check the diff</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Dry-run diff</h2><div class="grow"></div><span class="hint">nothing written yet</span></div>
+    <div class="card-b">
+      <div class="who"><div class="avatar" style="background:#1e482b;color:#abeac3">+</div><b>{{ preview.new_count }} new</b><span class="m">will be added</span></div>
+      <div class="who"><div class="avatar" style="background:#19314d;color:#abc8e9">↻</div><b>{{ preview.updated_count }} updated</b><span class="m">existing rows with a changed field</span></div>
+      <div class="who"><div class="avatar" style="background:#223144;color:#abbbce">=</div><b>{{ preview.duplicate }} duplicate</b><span class="m">already match, so nothing to write</span></div>
+      <div class="who"><div class="avatar" style="background:#4d1c19;color:#e49393">!</div><b>{{ row_errors|length }} row{% if row_errors|length != 1 %}s{% endif %} with errors</b><span class="m">skipped until fixed</span></div>
+
+      {% if preview.new_count + preview.updated_count == 0 and not row_errors %}
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div><b>Nothing to apply.</b> Every row already matches the roster — that is what a second import of the same file should show.</div>
+      </div>
+      {% endif %}
+
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn primary" type="submit" form="import-form" formaction="{{ apply_action }}"
+          {% if preview.new_count + preview.updated_count == 0 %}disabled{% endif %}>
+          Apply {{ preview.new_count + preview.updated_count }} change{% if preview.new_count + preview.updated_count != 1 %}s{% endif %}
+        </button>
+        <a class="btn ghost" href="{{ roster_path }}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if preview.updates %}
+<div class="card" style="margin-top:16px">
+  <div class="card-h"><h2>Changed rows</h2><div class="grow"></div><span class="hint">first {{ preview.updates|length }}</span></div>
+  <div class="card-b tight">
+    <div class="tablewrap standalone">
+      <table class="data">
+        <thead><tr><th class="num">CSV row</th><th>Name</th><th>Fields that change</th></tr></thead>
+        <tbody>
+          {% for update in preview.updates %}
+          <tr><td class="num">{{ update.row }}</td><td>{{ update.name }}</td><td>{{ update.changes|join(", ") }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if preview.new %}
+<div class="card" style="margin-top:16px">
+  <div class="card-h"><h2>New rows</h2><div class="grow"></div><span class="hint">first {{ preview.new|length }}</span></div>
+  <div class="card-b tight">
+    <div class="tablewrap standalone">
+      <table class="data">
+        <thead><tr><th class="num">CSV row</th><th>Name</th><th>Email</th></tr></thead>
+        <tbody>
+          {% for row in preview.new %}
+          <tr><td class="num">{{ row.row }}</td><td>{{ row.name }}</td><td class="dim">{{ row.email or "—" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if row_errors %}
+<div class="card" style="margin-top:16px">
+  <div class="card-h"><h2>Rows with errors</h2><div class="grow"></div><span class="hint">never written</span></div>
+  <div class="card-b tight">
+    <div class="tablewrap standalone">
+      <table class="data">
+        <thead><tr><th class="num">CSV row</th><th>Name</th><th>Problem</th></tr></thead>
+        <tbody>
+          {% for row in row_errors %}
+          <tr><td class="num">{{ row.row }}</td><td>{{ row.name or "—" }}</td><td>{{ row.error }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -70,3 +70,4 @@ the implementing agent's report.
 | 41 | Facts | ✅ |
 | 52 | Integrations | ✅ |
 | 53 | Data & backups | ✅ |
+| 42 | Rosters | ✅ |

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
 
 from sgc.db import get_db
-from sgc.normalize import normalize_name, person_dedupe_key
+from sgc.normalize import normalize_email, normalize_name, person_dedupe_key
 from sgc.repo._util import (
     as_object_id,
     merge_emails,
@@ -126,3 +127,150 @@ def find_people(
 def get_person(person_id: str | ObjectId) -> Optional[dict[str, Any]]:
     oid = as_object_id(person_id)
     return _coll().find_one({"_id": oid}) if oid else None
+
+
+# ---------------------------------------------------------------------------
+# Roster helpers (PRD 42)
+# ---------------------------------------------------------------------------
+
+#: Whitelisted sort keys for the roster; anything else falls back to name.
+PERSON_SORTS: dict[str, str] = {
+    "name": "name_normalized",
+    "email": "emails.address_normalized",
+    "first_year": "attributes.first_year",
+    "stage": "roles",
+    "updated": "updated_at",
+}
+
+MAX_PAGE_SIZE = 500
+
+
+def _roster_query(
+    *,
+    q: Optional[str] = None,
+    role: Optional[str] = None,
+    year: Optional[int] = None,
+    missing_email: bool = False,
+) -> dict[str, Any]:
+    """Build the roster filter without ever interpolating user text as a regex."""
+    clauses: list[dict[str, Any]] = []
+    if role:
+        clauses.append({"roles": role})
+    if year is not None:
+        clauses.append({"attributes.first_year": int(year)})
+    if missing_email:
+        clauses.append(
+            {
+                "$or": [
+                    {"emails": {"$exists": False}},
+                    {"emails.0": {"$exists": False}},
+                ]
+            }
+        )
+    if q:
+        pattern = {"$regex": re.escape(str(q).strip()), "$options": "i"}
+        clauses.append(
+            {
+                "$or": [
+                    {"name.full": pattern},
+                    {"name_normalized": pattern},
+                    {"emails.address": pattern},
+                    {"emails.address_normalized": pattern},
+                ]
+            }
+        )
+    if not clauses:
+        return {}
+    if len(clauses) == 1:
+        return clauses[0]
+    return {"$and": clauses}
+
+
+def roster_page(
+    *,
+    q: Optional[str] = None,
+    role: Optional[str] = None,
+    year: Optional[int] = None,
+    missing_email: bool = False,
+    sort: str = "name",
+    direction: str = "asc",
+    page: int = 1,
+    per_page: int = 100,
+) -> tuple[list[dict[str, Any]], int]:
+    """Return one page of people plus the unpaged match count."""
+    query = _roster_query(q=q, role=role, year=year, missing_email=missing_email)
+    total = _coll().count_documents(query)
+    if total == 0:
+        return [], 0
+    key = PERSON_SORTS.get(sort, PERSON_SORTS["name"])
+    order = -1 if str(direction).lower() in ("desc", "down", "-1") else 1
+    page = max(1, int(page))
+    per_page = max(1, min(int(per_page), MAX_PAGE_SIZE))
+    cursor = (
+        _coll()
+        .find(query)
+        .sort([(key, order), ("_id", 1)])
+        .skip((page - 1) * per_page)
+        .limit(per_page)
+    )
+    return list(cursor), total
+
+
+def count_people(
+    *, role: Optional[str] = None, missing_email: Optional[bool] = None
+) -> int:
+    """Count everyone, or the subset matching a role / email-presence rule."""
+    return _coll().count_documents(
+        _roster_query(
+            role=role,
+            missing_email=bool(missing_email) if missing_email is not None else False,
+        )
+    )
+
+
+def update_person(
+    person_id: str | ObjectId,
+    updates: dict[str, Any],
+    *,
+    unset: Iterable[str] = (),
+) -> bool:
+    """Apply a partial update to one person; returns whether it matched."""
+    oid = as_object_id(person_id)
+    if not oid or (not updates and not unset):
+        return False
+    payload = dict(updates)
+    payload["updated_at"] = utcnow()
+    operation: dict[str, Any] = {"$set": payload}
+    removed = {key: "" for key in unset}
+    if removed:
+        operation["$unset"] = removed
+    result = _coll().update_one({"_id": oid}, operation)
+    return result.matched_count == 1
+
+
+def delete_person(person_id: str | ObjectId) -> bool:
+    """Delete one person row.  The outreach ledger is never touched."""
+    oid = as_object_id(person_id)
+    if not oid:
+        return False
+    return _coll().delete_one({"_id": oid}).deleted_count == 1
+
+
+def find_person_for_import(
+    *, email: Optional[str] = None, name: Optional[str] = None
+) -> Optional[dict[str, Any]]:
+    """Find the row a CSV import would update: email first, then exact name."""
+    normalized = normalize_email(email)
+    if normalized:
+        found = _coll().find_one({"emails.address_normalized": normalized})
+        if found is not None:
+            return found
+    if name:
+        return _coll().find_one({"name_normalized": normalize_name(name)})
+    return None
+
+
+def first_years() -> list[int]:
+    """Distinct stored ``attributes.first_year`` values, ascending."""
+    values = _coll().distinct("attributes.first_year")
+    return sorted(int(value) for value in values if value)

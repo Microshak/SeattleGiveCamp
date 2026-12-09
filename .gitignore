@@ -165,6 +165,8 @@ Fundraising/mail_service/token_cache.bin
 
 # Sensitive / generated data and local artifacts
 *.csv
+# Test fixtures are fake data, not exports.
+!tests/fixtures/*.csv
 *.json
 *.db
 *.sqlite

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "partials/empty.html" import empty %}
+{% from "partials/cell.html" import cell %}
+{% from "partials/pager.html" import pager %}
+
+{% block title %}Nonprofits · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Nonprofits</h1>
+    <p>{{ "{:,}".format(total) }} organizations from the IRS exempt-organization export.
+       <a href="/nonprofits?contacted=1">{{ "{:,}".format(stats.contacted) }} contacted</a>;
+       <a href="/nonprofits?contacted=0">{{ "{:,}".format(stats.not_contacted) }} still untouched</a>.
+       <a href="/nonprofits?state=WA">{{ "{:,}".format(stats.wa) }} Washington</a> ·
+       <a href="/nonprofits?state=OR">{{ "{:,}".format(stats.or) }} Oregon</a>.
+       Edit any cell in place, exactly like the volunteer roster.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/nonprofits/import">Import CSV</a>
+    <a class="btn primary" href="#new-row">+ Add nonprofit</a>
+  </div>
+</div>
+
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Roster unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+{% if saved %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Saved.</b> The value was written to <code>organizations</code>; a reload shows the same cell.</div>
+</div>
+{% endif %}
+
+{% if imported %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Import applied.</b> {{ import_counts.new }} new · {{ import_counts.updated }} updated ·
+    {{ import_counts.duplicate }} duplicate{% if import_counts.skipped %} · {{ import_counts.skipped }} skipped{% endif %}.</div>
+</div>
+{% endif %}
+
+{% if deleted %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Removed.</b> The organization row is gone; its outreach rows were kept, orphaned by design.</div>
+</div>
+{% endif %}
+
+{% if not data_error %}
+<div class="grid g4" style="margin-bottom:14px">
+  <a class="stat" href="/nonprofits" style="text-decoration:none">
+    <div class="k">Nonprofits</div>
+    <div class="v">{{ "{:,}".format(stats.total) }}</div>
+    <div class="d">{{ "{:,}".format(stats.wa) }} WA · {{ "{:,}".format(stats.or) }} OR</div>
+  </a>
+  <a class="stat teal" href="/nonprofits?contacted=1" style="text-decoration:none">
+    <div class="k">Contacted</div>
+    <div class="v">{{ "{:,}".format(stats.contacted) }}</div>
+    <div class="d">{{ "{:,}".format(stats.sends) }} sends on record</div>
+  </a>
+  <a class="stat warn" href="/nonprofits?contacted=0" style="text-decoration:none">
+    <div class="k">Not yet contacted</div>
+    <div class="v">{{ "{:,}".format(stats.not_contacted) }}</div>
+    <div class="d">the remaining segment</div>
+  </a>
+  <div class="stat bad">
+    <div class="k">Replies recorded</div>
+    <div class="v">0</div>
+    <div class="d">no inbound tracking yet</div>
+  </div>
+</div>
+
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>The Stage column is empty for all {{ "{:,}".format(total) }}.</b> Not an oversight in this design —
+    <code>nonprofit</code> has an <b>empty stage tuple</b> in <code>PIPELINE_STAGES</code>, so the database
+    cannot record progress for a nonprofit. Filling that enum is what turns this column on.</div>
+</div>
+{% endif %}
+
+<form class="toolbar" method="get" action="/nonprofits">
+  <input class="input" name="q" value="{{ q }}" placeholder="Search name, email, city…" style="width:250px">
+  <select class="select" name="contacted" aria-label="Contact state">
+    <option value="">Any contact state</option>
+    <option value="1"{% if contacted == "1" %} selected{% endif %}>Contacted</option>
+    <option value="0"{% if contacted == "0" %} selected{% endif %}>Not contacted</option>
+  </select>
+  <select class="select" name="irs" aria-label="IRS status">
+    <option value="">Any IRS status</option>
+    {% for option in irs_statuses %}
+    <option value="{{ option }}"{% if option == irs %} selected{% endif %}>{{ option }} ({{ "{:,}".format(stats.irs[option]) }})</option>
+    {% endfor %}
+  </select>
+  <select class="select" name="state" aria-label="State">
+    <option value="">Any state</option>
+    <option value="WA"{% if state_filter == "WA" %} selected{% endif %}>WA ({{ "{:,}".format(stats.wa) }})</option>
+    <option value="OR"{% if state_filter == "OR" %} selected{% endif %}>OR ({{ "{:,}".format(stats.or) }})</option>
+  </select>
+  <button class="btn sm" type="submit">Filter</button>
+  <a class="btn ghost sm" href="/nonprofits">Clear</a>
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ direction }}">
+  <div class="grow"></div>
+  <span style="font-size:11.5px;color:var(--faint)">{{ state.first }}–{{ state.last }} of {{ "{:,}".format(total) }}</span>
+</form>
+
+<form id="add-nonprofit" method="post" action="/nonprofits"></form>
+
+<div class="tablewrap">
+  <table class="data sheet">
+    <thead><tr>
+      <th><a class="th-sort" href="{{ sort_links.name }}">Organization{% if sort == "name" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th><a class="th-sort" href="{{ sort_links.city }}">City{% if sort == "city" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th><a class="th-sort" href="{{ sort_links.email }}">Email{% if sort == "email" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th><a class="th-sort" href="{{ sort_links.irs }}">IRS status{% if sort == "irs" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th><a class="th-sort" href="{{ sort_links.stage }}">Stage{% if sort == "stage" %} {{ "↑" if direction == "asc" else "↓" }}{% endif %}</a></th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        {{ cell("/nonprofits/" ~ item.id ~ "/field", next_url, "name", item.name, "Organization") }}
+        {{ cell("/nonprofits/" ~ item.id ~ "/field", next_url, "city", item.city, "City") }}
+        {{ cell("/nonprofits/" ~ item.id ~ "/field", next_url, "email", item.email, "Email", "email") }}
+        {{ cell("/nonprofits/" ~ item.id ~ "/field", next_url, "irs_status", item.irs_status, "IRS status", "select", ("",) + irs_statuses) }}
+        <td class="dim" style="width:96px" title="nonprofit has no defined pipeline stages yet">—</td>
+        <td style="width:34px;text-align:right">
+          <form method="get" action="/nonprofits/{{ item.id }}/delete">
+            <button class="rowx" title="Remove">×</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      <tr class="newrow" id="new-row">
+        <td><input class="cell" form="add-nonprofit" name="name" placeholder="New nonprofit name…" aria-label="New nonprofit name"></td>
+        <td><input class="cell" form="add-nonprofit" name="city" placeholder="City" aria-label="New nonprofit city"></td>
+        <td><input class="cell" form="add-nonprofit" name="email" type="email" placeholder="email@example.org" aria-label="New nonprofit email"></td>
+        <td>
+          <select class="cell" form="add-nonprofit" name="irs_status" aria-label="New nonprofit IRS status">
+            {% for option in irs_statuses %}
+            <option value="{{ option }}"{% if option == "Active" %} selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td class="dim">—</td>
+        <td style="text-align:right"><button class="btn sm primary" form="add-nonprofit" type="submit">Add</button></td>
+      </tr>
+    </tbody>
+  </table>
+  {% if not items %}{{ empty(empty_message) }}{% endif %}
+  {{ pager(state, total) }}
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

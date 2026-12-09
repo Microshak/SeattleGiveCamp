@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Not saved · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Not saved</h1>
+    <p>{{ message }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-b">
+    <div class="note bad">
+      <span class="i">⛔</span>
+      <div><b>The roster is unchanged.</b> Fix the value and try again; nothing was written.</div>
+    </div>
+    <p style="margin-top:14px"><a class="btn" href="{{ back_url }}">Back to {{ back_label }}</a></p>
+  </div>
+</div>
+{% endblock %}

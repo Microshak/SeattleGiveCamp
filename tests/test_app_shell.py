@@ -14,6 +14,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.roster_stores import (
+    get_notes_store,
+    get_organizations_store,
+    get_people_store,
+)
 from app.settings import Settings
 from app.templating import templates
 
@@ -29,10 +34,29 @@ EXPECTED_GROUPS = [
 ]
 
 
+def build_app(people_store, organizations_store, notes_store):
+    """A console whose roster dependencies are offline fakes."""
+    application = create_app()
+    application.dependency_overrides[get_people_store] = lambda: people_store
+    application.dependency_overrides[get_organizations_store] = (
+        lambda: organizations_store
+    )
+    application.dependency_overrides[get_notes_store] = lambda: notes_store
+    return application
+
+
 @pytest.fixture()
-def client(monkeypatch):
+def client(
+    monkeypatch,
+    empty_people_store,
+    empty_organizations_store,
+    empty_notes_store,
+):
     monkeypatch.setenv("SGC_ENV", "test")
-    with TestClient(create_app()) as test_client:
+    application = build_app(
+        empty_people_store, empty_organizations_store, empty_notes_store
+    )
+    with TestClient(application) as test_client:
         yield test_client
 
 
@@ -70,8 +94,8 @@ def test_roster_renders_in_the_console_shell(client):
         'class="page"',
     ):
         assert marker in body
-    assert "<title>Roster · GiveCamp Console</title>" in body
-    assert "<h1>Roster</h1>" in body
+    assert "<title>Volunteers · GiveCamp Console</title>" in body
+    assert "<h1>Volunteers</h1>" in body
 
 
 def test_sidebar_has_five_groups_in_order(client):
@@ -95,27 +119,27 @@ def test_sidebar_items_match_the_design_order(client):
 def test_unbuilt_items_are_spans_not_links(client):
     nav = nav_html(client.get("/volunteers").text)
     anchors = re.findall(r'<a class="nav-item[^"]*"[^>]*>(.*?)</a>', nav, re.S)
-    assert len(anchors) == 4
+    assert len(anchors) == 6
     assert "Roster" in anchors[0]
-    assert "Facts" in anchors[1]
-    assert "Integrations" in anchors[2]
-    assert "Data &amp; backups" in anchors[3]
-    assert nav.count('<span class="nav-item soon">') == 11
+    assert "Roster" in anchors[1]
+    assert "Notes" in anchors[2]
+    assert "Facts" in anchors[3]
+    assert "Integrations" in anchors[4]
+    assert "Data &amp; backups" in anchors[5]
+    assert nav.count('<span class="nav-item soon">') == 9
     assert '<a class="nav-item soon"' not in nav
     soon_labels = re.findall(
         r'<span class="nav-item soon"><span class="ico">[^<]*</span>([^<]+)</span>',
         nav,
     )
-    assert len(soon_labels) == 11
-    # Only the four built screens are links.
+    assert len(soon_labels) == 9
+    # Only the six built screens are links.
     assert [html.unescape(label) for label in soon_labels] == [
         "Campaigns",
         "Websites & listings",
         "Communities",
         "Report",
-        "Roster",
         "Campaigns",
-        "Notes",
         "Campaigns",
         "Sponsors",
         "Grants",
@@ -133,7 +157,8 @@ def test_empty_roster_explains_itself(client):
     assert "No one on the roster yet. Import a CSV or add someone by hand." in body
     assert '<div class="empty">' in body
     assert "<thead>" in body
-    assert "<tbody" not in body
+    assert body.count("<tr") == 2  # header row plus the empty add row
+    assert '<tr class="newrow" id="new-row">' in body
     assert "0 people" in body
     # Nothing from the mockup's sample dataset may leak onto the real screen.
     for sample in ("268", "Aisha", "sample data", "Design prototype"):
@@ -145,7 +170,8 @@ def test_page_uses_the_local_stylesheet_only(client):
     assert '<link rel="stylesheet" href="/static/console.css">' in body
     lowered = body.lower()
     assert "<style" not in lowered
-    assert "<script" not in lowered
+    assert lowered.count("<script") == 1
+    assert '<script src="/static/console.js" defer></script>' in body
     assert "http://" not in body
     assert "https://" not in body
 
@@ -179,9 +205,14 @@ def test_evil_host_is_rejected(client):
         assert response.text == "Invalid Host header"
 
 
-def test_loopback_hosts_are_allowed(monkeypatch):
+def test_loopback_hosts_are_allowed(
+    monkeypatch, empty_people_store, empty_organizations_store, empty_notes_store
+):
     monkeypatch.setenv("SGC_ENV", "test")
-    with TestClient(create_app(), base_url="http://127.0.0.1:8100") as test_client:
+    application = build_app(
+        empty_people_store, empty_organizations_store, empty_notes_store
+    )
+    with TestClient(application, base_url="http://127.0.0.1:8100") as test_client:
         assert test_client.get("/volunteers").status_code == 200
         assert test_client.get("/volunteers", headers={"host": "localhost"}).status_code == 200
         assert (
@@ -235,7 +266,7 @@ def test_template_globals_expose_nav_chip_and_stat():
         for item in group["items"]
         if not item.get("href")
     ]
-    assert len(soon) == 11
+    assert len(soon) == 9
     assert len([item for group in groups for item in group["items"]]) == 15
 
     chip = str(templates.env.globals["chip"]("Registered", "blue"))
