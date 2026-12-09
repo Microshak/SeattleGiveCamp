@@ -73,3 +73,4 @@ the implementing agent's report.
 | 42 | Rosters | ✅ |
 | 43 | Campaigns | ✅ |
 | 44 | Campaign audience | ✅ |
+| 45 | Campaign template | ✅ |

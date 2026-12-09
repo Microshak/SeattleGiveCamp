@@ -1,0 +1,139 @@
+{% set tpl = template_view %}
+{# Tab 2, ported from redesign/volunteer-campaign.html (02 MESSAGE) and
+   redesign/volunteer-template.html. The editor is a real textarea; the preview
+   is an iframe whose document is rendered by GET /templates/{name}/preview and
+   refreshed by console.js 400ms after typing stops. #}
+
+{% if tpl.used_by > 1 %}
+<div class="note warn" style="margin-bottom:14px">
+  <span class="i">⚠</span>
+  <div style="flex:1">
+    <b>Used by {{ tpl.used_by }} campaigns.</b> Editing this file changes every campaign bound to it.
+    Duplicate first to give this campaign its own copy.
+  </div>
+  <form method="post" action="/templates/{{ tpl.id }}/duplicate">
+    <input type="hidden" name="campaign" value="{{ tpl.campaign.slug }}">
+    <button class="btn sm" type="submit" style="white-space:nowrap">Duplicate first</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="tplbar">
+  <form class="tbf" method="post" action="/campaigns/{{ tpl.campaign.slug }}/template">
+    <label for="tpl-pick">Template</label>
+    <select class="select" id="tpl-pick" name="template" style="flex:1;min-width:170px" required>
+      {% if tpl.has and not tpl.has_file %}
+      <option value="{{ tpl.id }}" selected disabled>{{ tpl.id }} — no file</option>
+      {% elif not tpl.has %}
+      <option value="" selected>Choose a template…</option>
+      {% endif %}
+      {% for item in tpl.templates %}
+      <option value="{{ item.id }}"{% if item.selected %} selected{% endif %}>{{ item.file }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn sm" type="submit">Use template</button>
+  </form>
+  <div class="tbf">
+    <label for="tpl-subject">Subject</label>
+    <input class="input" id="tpl-subject" name="subject" form="template-save" style="flex:1"
+           value="{{ tpl.subject }}" placeholder="Subject for this campaign"
+           aria-label="Email subject"{% if not tpl.has_file %} disabled{% endif %}>
+  </div>
+</div>
+
+<div class="split wide-detail">
+  {% if tpl.has_file %}
+  <form id="template-save" method="post" action="/templates/{{ tpl.id }}/save"
+        data-preview-url="/templates/{{ tpl.id }}/preview?campaign={{ tpl.campaign.slug }}"
+        data-preview="template-preview">
+    <input type="hidden" name="campaign" value="{{ tpl.campaign.slug }}">
+    <div class="pane">
+      <div class="pane-h">
+        <h2>HTML — editable</h2>
+        <div class="grow"></div>
+        <div class="seg"><button type="button" class="on">Source</button><button type="button" disabled title="A block editor is not in this build">Blocks</button></div>
+      </div>
+      <div style="padding:10px 16px;border-bottom:1px solid var(--line-2)">
+        <div class="varwrap">
+          {% for field in tpl.fields %}<code class="var">{{ "{{" ~ field ~ "}}" }}</code>{% endfor %}
+        </div>
+      </div>
+      <div class="pane-b" style="padding:0">
+        <textarea class="editor" name="html" spellcheck="false" aria-label="Template HTML">{{ tpl.html }}</textarea>
+      </div>
+      <div class="pane-f">
+        <span style="flex:1;font-size:11.6px;color:var(--muted)">
+          Saved {{ tpl.saved_label }} · {{ "{:,}".format(tpl.bytes) }} bytes · {{ tpl.file }}
+        </span>
+        <button class="btn go sm" type="submit">Save template</button>
+      </div>
+    </div>
+  </form>
+  {% else %}
+  <div class="pane">
+    <div class="pane-h">
+      <h2>HTML — editable</h2>
+      <div class="grow"></div>
+      <div class="seg"><button type="button" class="on">Source</button><button type="button" disabled>Blocks</button></div>
+    </div>
+    <div class="pane-b">
+      <div class="empty" style="padding:24px 12px">
+        {% if tpl.has %}
+        <b>{{ tpl.name }}</b> is bound, but <code>{{ tpl.file }}</code> is not in <code>GMailer/email/</code>.
+        Pick a real template above, or put the file back. The campaign's binding is untouched.
+        {% else %}
+        No template is bound yet. Pick one above; its HTML appears here, with the checks that catch a stale
+        venue, a stale date, a missing unsubscribe link and an unmerged field.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h">
+        <h2>Preview</h2>
+        <div class="grow"></div>
+        <span class="chip st-new"><span class="d"></span>{% if tpl.recipient %}as {{ tpl.recipient.name }}{% else %}no recipient yet{% endif %}</span>
+      </div>
+      <div class="pane-b" style="background:#212f45;padding:12px">
+        {% if tpl.has_file %}
+        <iframe id="template-preview" src="/templates/{{ tpl.id }}/preview?campaign={{ tpl.campaign.slug }}"
+                title="Rendered email preview"
+                style="display:block;width:100%;height:520px;border:0;border-radius:6px;background:#ffffff"></iframe>
+        {% else %}
+        <div class="empty" style="padding:28px 12px">Choose a template to see it rendered as the recipient will.</div>
+        {% endif %}
+      </div>
+      <div class="pane-f">
+        <span style="font-size:11.6px;color:var(--muted)">
+          Rendered with facts.yaml{% if tpl.recipients %} · {{ "{:,}".format(tpl.recipients) }} recipient{% if tpl.recipients != 1 %}s{% endif %}{% else %} · no one on this list yet{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h2>Checks</h2>
+        <div class="grow"></div>
+        <span class="hint">
+          {% if tpl.errors %}{{ tpl.errors }} error{% if tpl.errors != 1 %}s{% endif %}{% if tpl.warnings %} · {{ tpl.warnings }} warning{% if tpl.warnings != 1 %}s{% endif %}{% endif %}
+          {% elif tpl.warnings %}{{ tpl.warnings }} warning{% if tpl.warnings != 1 %}s{% endif %}
+          {% elif tpl.checks %}all clear{% else %}not run yet{% endif %}
+        </span>
+      </div>
+      <div class="card-b">
+        {% for check in tpl.checks %}
+        <div class="lint {{ check.level }}"><span>{% if check.level == "ok" %}✓{% elif check.level == "warn" %}⚠{% else %}✗{% endif %}</span>{{ check.message }}</div>
+        {% endfor %}
+        {% if not tpl.checks %}
+        <div class="empty" style="padding:18px 8px">The checks run against the saved file; choose a template first.</div>
+        {% endif %}
+      </div>
+      {% if tpl.checks %}
+      <div class="card-f">These checks stop the Building 122 problem coming back. Save the file to refresh them.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>

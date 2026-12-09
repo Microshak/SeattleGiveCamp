@@ -16,6 +16,8 @@ import re
 from typing import Any, Iterable, Optional
 
 from sgc import audience as audience_lib
+from sgc import template_checks
+from sgc import templates_store
 from sgc.repo import campaigns as campaigns_repo
 from sgc.repo import organizations as orgs_repo
 from sgc.repo import outreach
@@ -156,6 +158,27 @@ def _month_day(value: Any) -> str:
 
 def _norm_header(value: Any) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+def first_recipient(audience: dict[str, Any]) -> Optional[dict[str, str]]:
+    """The first person or organisation the campaign would actually email.
+
+    Skipped rows (bounced, unsubscribed, already contacted, duplicate, no
+    address) are not recipients, so they never stand in for one in the preview.
+    """
+    for row in audience.get("rows") or []:
+        if not isinstance(row, dict) or row.get("skip"):
+            continue
+        email = _text(row.get("email"))
+        if not email:
+            continue
+        name = _text(row.get("name"))
+        return {
+            "name": name or email,
+            "first_name": name.split()[0] if name else "",
+            "email": email,
+        }
+    return None
 
 
 def _column(headers: list[str], *names: str) -> Optional[int]:
@@ -375,6 +398,116 @@ class CampaignStore:
     def audience(self, slug: str) -> dict[str, Any]:
         """The audience tab's read model for one campaign."""
         return self._audience_view(self._campaign_row(slug))
+
+    # -- template (PRD 45) ------------------------------------------------
+
+    def template_view(
+        self, slug: str, audience: Optional[dict[str, Any]] = None
+    ) -> dict[str, Any]:
+        """The template tab's read model: the file, the binding, the checks.
+
+        Reads the filesystem and (for the "used by" count) the campaign rows;
+        never writes.  A campaign whose ``template_id`` has no file still renders,
+        with an honest "no file" state instead of an empty editor.
+        """
+        row = self._campaign_row(slug)
+        template_id = _text(row.get("template_id"))
+        record = (
+            campaigns_repo.get_template_record(template_id) if template_id else None
+        )
+        name = (
+            _text(row.get("template_name"))
+            or _text((record or {}).get("name"))
+            or template_id
+        )
+        subject = _text((row.get("email_defaults") or {}).get("subject"))
+        files = templates_store.list_templates()
+        has_file = bool(template_id) and templates_store.exists(template_id)
+        body = templates_store.read(template_id) if has_file else ""
+        plain = templates_store.read_plain_text(template_id) if has_file else None
+        saved_at = None
+        for item in files:
+            if item["id"] == template_id:
+                saved_at = item["saved_at"]
+                break
+        if audience is None:
+            audience = self.audience(slug)
+        checks = (
+            template_checks.check_template(body, subject, plain_text=plain)
+            if has_file
+            else []
+        )
+        return {
+            "campaign": {
+                "slug": _text(row.get("slug")),
+                "name": _text(row.get("name")) or _text(row.get("slug")),
+                "year": row.get("year"),
+            },
+            "id": template_id,
+            "name": name,
+            "subject": subject,
+            "has": bool(template_id),
+            "has_file": has_file,
+            "file": f"{template_id}.html" if template_id else "",
+            "html": body,
+            "bytes": len(body.encode("utf-8")),
+            "saved_at": saved_at,
+            "saved_label": (
+                saved_at.strftime("%d %b %H:%M") if saved_at is not None else ""
+            ),
+            "templates": [
+                {**item, "selected": item["id"] == template_id} for item in files
+            ],
+            "used_by": (
+                campaigns_repo.count_for_template(template_id) if template_id else 0
+            ),
+            "recipients": _int(audience.get("audience")),
+            "recipient": first_recipient(audience),
+            "checks": checks,
+            "errors": template_checks.count_level(checks, template_checks.ERROR),
+            "warnings": template_checks.count_level(checks, template_checks.WARN),
+            "fields": template_checks.KNOWN_FIELDS,
+        }
+
+    def bind_template(
+        self, slug: str, name: str, subject: Optional[str] = None
+    ) -> dict[str, Any]:
+        """Point the campaign at an existing template file (PRD 45)."""
+        self._campaign_row(slug)
+        clean = templates_store.normalize_name(name)
+        if not templates_store.exists(clean):
+            raise CampaignError(
+                "template_not_found", f"No template file is named {clean}.html."
+            )
+        row = campaigns_repo.set_template(slug, clean, clean, subject=subject)
+        campaigns_repo.save_template_record(clean, clean, file=f"{clean}.html")
+        return row
+
+    def template_saved(
+        self, slug: str, template_id: str, *, subject: Optional[str] = None
+    ) -> None:
+        """Record a saved file; update the subject only for its own campaign."""
+        clean = templates_store.normalize_name(template_id)
+        campaigns_repo.save_template_record(clean, clean, file=f"{clean}.html")
+        if not slug or subject is None:
+            return
+        row = self._campaign_row(slug)
+        if _text(row.get("template_id")) != clean:
+            return
+        campaigns_repo.set_template(
+            slug,
+            clean,
+            _text(row.get("template_name")) or clean,
+            subject=subject,
+        )
+
+    def duplicate_template(self, slug: str, name: str) -> str:
+        """Copy the file and rebind this campaign to the copy (PRD 45)."""
+        self._campaign_row(slug)
+        new_id = templates_store.duplicate(name)
+        campaigns_repo.save_template_record(new_id, new_id, file=f"{new_id}.html")
+        campaigns_repo.set_template(slug, new_id, new_id, subject=None)
+        return new_id
 
     def _write_members(
         self,
@@ -731,6 +864,7 @@ __all__ = [
     "MEMBER_KINDS",
     "SECTION_KIND",
     "audience_size",
+    "first_recipient",
     "get_campaign_store",
     "interval_label",
     "window_label",

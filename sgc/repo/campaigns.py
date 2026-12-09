@@ -271,6 +271,7 @@ def delete_campaign(slug: str, *, confirm: bool = False) -> dict[str, Any]:
 
 
 LIST_KEY_PREFIX = "list:"
+TEMPLATE_KEY_PREFIX = "template:"
 
 
 def get_list(list_id: str) -> Optional[dict[str, Any]]:
@@ -356,6 +357,94 @@ def count_for_list(list_id: str) -> int:
     """How many campaigns currently bind this list id."""
     clean = _clean(list_id)
     return _coll().count_documents({"list_id": clean}) if clean else 0
+
+
+# ---------------------------------------------------------------------------
+# Durable template records (PRD 45)
+#
+# A template is a file in ``GMailer/email``; the file is the content and the
+# sender reads it directly.  The console also keeps a small record under
+# ``settings`` → ``template:<id>``, following the ``list:<id>`` precedent from
+# PRD 44 rather than inventing a tenth collection.  The record carries the
+# display name and the file name, so a template can still be named after the
+# campaign that bound it is gone.
+# ---------------------------------------------------------------------------
+
+
+def get_template_record(template_id: str) -> Optional[dict[str, Any]]:
+    """The durable record for *template_id*, or ``None`` when never bound/saved."""
+    from sgc.repo import settings as settings_repo
+
+    clean = _clean(template_id)
+    if not clean:
+        return None
+    value = settings_repo.get_setting(f"{TEMPLATE_KEY_PREFIX}{clean}")
+    return dict(value) if isinstance(value, dict) else None
+
+
+def save_template_record(
+    template_id: str, name: str = "", *, file: str = ""
+) -> dict[str, Any]:
+    """Create or update the ``template:<id>`` record; the file is not touched."""
+    from sgc.repo import settings as settings_repo
+
+    clean_id = _clean(template_id)
+    if not clean_id:
+        raise CampaignError("invalid_template", "A template needs an id.")
+    existing = get_template_record(clean_id) or {}
+    record = dict(existing)
+    record.update(
+        {
+            "id": clean_id,
+            "name": _clean(name) or _clean(existing.get("name")) or clean_id,
+            "file": _clean(file)
+            or _clean(existing.get("file"))
+            or f"{clean_id}.html",
+        }
+    )
+    record.setdefault("created_at", utcnow())
+    record["updated_at"] = utcnow()
+    settings_repo.set_setting(f"{TEMPLATE_KEY_PREFIX}{clean_id}", record)
+    return record
+
+
+def count_for_template(template_id: str) -> int:
+    """How many campaigns currently bind this template id."""
+    clean = _clean(template_id)
+    return _coll().count_documents({"template_id": clean}) if clean else 0
+
+
+def set_template(
+    slug: str,
+    template_id: str,
+    template_name: str = "",
+    *,
+    subject: Optional[str] = None,
+) -> dict[str, Any]:
+    """Bind a template (and optionally a subject) to one campaign.
+
+    ``subject=None`` leaves the stored subject alone; ``subject=""`` clears it.
+    The template file and its record are never touched here.
+    """
+    row = get_campaign(slug)
+    if row is None:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    values: dict[str, Any] = {
+        "template_id": _clean(template_id),
+        "template_name": _clean(template_name) or _clean(template_id),
+        "updated_at": utcnow(),
+    }
+    if subject is not None:
+        defaults = dict(row.get("email_defaults") or {})
+        defaults["subject"] = _clean(subject)
+        values["email_defaults"] = defaults
+    result = _coll().update_one({"slug": slug}, {"$set": values})
+    if not result.matched_count:  # pragma: no cover - the row was just read
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    updated = get_campaign(slug)
+    if updated is None:  # pragma: no cover - the update just matched this slug
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    return updated
 
 
 def campaign_references(slug: str) -> dict[str, Any]:
@@ -445,19 +534,24 @@ def list_for_kind(kind: str) -> list[dict[str, Any]]:
 __all__ = [
     "CampaignError",
     "LIST_KEY_PREFIX",
+    "TEMPLATE_KEY_PREFIX",
     "campaign_references",
     "count_for_list",
+    "count_for_template",
     "create_campaign",
     "delete_campaign",
     "duplicate_campaign",
     "get_campaign",
     "get_list",
+    "get_template_record",
     "list_campaigns",
     "list_for_kind",
     "list_for_roles",
     "rename_campaign",
     "save_list",
+    "save_template_record",
     "set_audience",
+    "set_template",
     "slugs_for_kind",
     "slugs_for_roles",
     "upsert_campaign",

@@ -1154,3 +1154,7 @@ td[data-cell]{position:relative}
   color:var(--green);white-space:nowrap;
 }
 .cell-tick.bad{color:var(--red)}
+
+/* 17 · template checks (PRD 45) ------------------------------------------ */
+.lint.error span{color:var(--red)}
+.lint.error{border-bottom-color:rgba(255,95,109,.28)}

@@ -24,6 +24,7 @@ from app.routes import (
     integrations,
     nonprofits,
     settings,
+    templates as template_routes,
     volunteers,
 )
 from app.settings import load_settings
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     application.include_router(volunteers.router)
     application.include_router(campaigns.router)
     application.include_router(audience.router)
+    application.include_router(template_routes.router)
     application.include_router(nonprofits.router)
 
     @application.exception_handler(FactsError)

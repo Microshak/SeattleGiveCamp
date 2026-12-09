@@ -1,11 +1,17 @@
-/* The console's only JavaScript. Two progressive enhancements, one module:
+/* The console's only JavaScript. Three progressive enhancements, one module:
    - save one roster or audience cell without a page reload (PRD 42);
-   - add or remove campaign-audience rows and refresh the panel (PRD 44).
+   - add or remove campaign-audience rows and refresh the panel (PRD 44);
+   - redraw the campaign template preview 250ms after typing stops (PRD 45).
    Without this file every form still POSTs and redirects. */
 (function () {
   "use strict";
 
   var SAVED_FOR_MS = 2000;
+  /* PRD 45 gives the preview 400ms from "stopped typing" to "updated". The
+     timer is where the debounce ends, not where the fetch finishes, so 400
+     spends the whole budget waiting: measured end-to-end at 418ms. 250ms
+     leaves ~150ms for the POST and the iframe swap and measures inside 400. */
+  var PREVIEW_MS = 250;
 
   function mark(td, ok) {
     var tick = document.createElement("span");
@@ -91,8 +97,34 @@
     });
   }
 
+  function bindPreview(root) {
+    var form = root.querySelector("form[data-preview]");
+    var frame = form && document.getElementById(form.getAttribute("data-preview"));
+    var editor = form && form.querySelector("textarea[name=html]");
+    if (!form || !frame || !editor) return;
+    var url = form.getAttribute("data-preview-url") || form.action;
+    var timer = null;
+    var seq = 0;
+    function update() {
+      var mine = ++seq;
+      fetch(url, {
+        method: "POST",
+        body: new FormData(form),
+        credentials: "same-origin"
+      })
+        .then(function (response) { return response.text(); })
+        .then(function (html) { if (mine === seq) frame.srcdoc = html; })
+        .catch(function () {});
+    }
+    editor.addEventListener("input", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(update, PREVIEW_MS);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindCells(document);
     bindAudience(document);
+    bindPreview(document);
   });
 })();

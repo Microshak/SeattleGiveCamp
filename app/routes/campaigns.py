@@ -176,6 +176,8 @@ def campaign_detail(
     already: str = "0",
     unknown: str = "0",
     duplicate: str = "0",
+    tab: str = "1",
+    template_event: str = Query("", alias="template"),
     store: CampaignStore = Depends(get_campaign_store),
 ) -> HTMLResponse:
     """The detail shell: audience, template, delivery and queue tabs."""
@@ -183,6 +185,7 @@ def campaign_detail(
         campaign = store.get(slug)
         references = store.references(slug)
         audience = store.audience(slug)
+        template_view = store.template_view(slug, audience=audience)
         if import_screen.strip().lower() in ("1", "true", "yes", "on"):
             audience["show_import"] = True
     except CampaignError as exc:
@@ -212,6 +215,9 @@ def campaign_detail(
             "campaign": campaign,
             "references": references,
             "audience": audience,
+            "template_view": template_view,
+            "active_tab": "2" if str(tab).strip() == "2" or template_event else "1",
+            "template_event": template_event,
             "created": bool(created),
             "duplicated": bool(duplicated),
             "renamed": bool(renamed),

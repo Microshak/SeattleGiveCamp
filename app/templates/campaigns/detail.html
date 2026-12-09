@@ -74,6 +74,26 @@
 </div>
 {% endif %}
 
+{% if template_event == "bound" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Template bound.</b> This campaign now edits <b>{{ template_view.name }}</b>. The file was not changed and
+    no other campaign's binding moved.</div>
+</div>
+{% elif template_event == "saved" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Template saved.</b> The file was written and the previous version is in <code>GMailer/email/.bak/</code>.
+    Nothing was sent.</div>
+</div>
+{% elif template_event == "duplicated" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Duplicated.</b> This campaign now edits its own copy, <b>{{ template_view.file }}</b>. The campaigns that
+    shared the old template keep it.</div>
+</div>
+{% endif %}
+
 <div class="bindbar">
   <div class="bitem">
     <div class="bi">▤</div>
@@ -96,8 +116,8 @@
 </div>
 
 <div class="vtabs" style="margin-top:18px">
-  <input type="radio" name="ct" id="ct1" checked>
-  <input type="radio" name="ct" id="ct2">
+  <input type="radio" name="ct" id="ct1"{% if active_tab != "2" %} checked{% endif %}>
+  <input type="radio" name="ct" id="ct2"{% if active_tab == "2" %} checked{% endif %}>
   <input type="radio" name="ct" id="ct3">
   <input type="radio" name="ct" id="ct4">
 
@@ -113,26 +133,8 @@
       {% include "campaigns/_audience.html" %}
     </div>
 
-    <div class="panel">
-      <div class="pane">
-        <div class="pane-h"><h2>Template</h2><div class="grow"></div><span class="hint">the binding, not the editor</span></div>
-        <div class="pane-b">
-          {% if campaign.template.has %}
-          <div class="bind">
-            <div class="bi">✉</div>
-            <div class="bt"><div class="lbl">Template</div><b>{{ campaign.template.name }}</b><span>{{ "{:,}".format(campaign.template.recipients) }} recipients</span></div>
-          </div>
-          {% if campaign.email_defaults.subject %}
-          <div class="note info" style="margin-top:12px">
-            <span class="i">ℹ</span>
-            <div>The subject saved with this campaign: <b>{{ campaign.email_defaults.subject }}</b>.</div>
-          </div>
-          {% endif %}
-          {% else %}
-          {{ empty("No template yet. This campaign is a draft; it has no message bound to it.") }}
-          {% endif %}
-        </div>
-      </div>
+    <div class="panel" id="template-panel">
+      {% include "campaigns/_template.html" %}
     </div>
 
     <div class="panel">

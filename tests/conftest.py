@@ -19,10 +19,12 @@ import pytest
 from app.campaign_stores import (
     SENT_STATUSES,
     STATE_TONES,
+    first_recipient,
     interval_label,
     window_label,
 )
 from app.rosters import changed_fields
+from sgc import template_checks, templates_store
 from sgc.audience import audience_summary
 from sgc.config import load_settings
 from sgc.db import get_db, ping, reset_client
@@ -596,6 +598,8 @@ class FakeCampaignStore:
                 sends if sends is not None else data["sends"]
             ).items()
         }
+        #: Optional canned audience rows for the template-preview tests.
+        self.audience_rows: list[dict[str, Any]] = []
         self.writes: list[str] = []
 
     # -- view models ------------------------------------------------------
@@ -696,6 +700,17 @@ class FakeCampaignStore:
         row = self._row(slug)
         summary = audience_summary(row)
         list_id = str(row.get("list_id") or "")
+        rows = summary["rows"]
+        audience = summary["audience"]
+        will_send = summary["will_send"]
+        empty = summary["audience"] == 0
+        if self.audience_rows:
+            rows = [dict(item) for item in self.audience_rows]
+            audience = len(rows)
+            will_send = sum(
+                1 for item in rows if not item.get("skip") and item.get("email")
+            )
+            empty = audience == 0
         return {
             "campaign": {
                 "slug": str(row.get("slug") or ""),
@@ -709,21 +724,114 @@ class FakeCampaignStore:
                 "source": "",
                 "built_at": "",
                 "used_by": 0,
-                "count": summary["audience"],
+                "count": audience,
             },
-            "audience": summary["audience"],
+            "audience": audience,
             "skipped": summary["skipped"],
-            "will_send": summary["will_send"],
+            "will_send": will_send,
             "reasons": summary["reasons"],
-            "rows": summary["rows"],
+            "rows": rows,
             "contacted_detail": summary["contacted_detail"],
             "contacted_hint": summary["contacted_hint"],
             "domain_header": "First year",
-            "empty": summary["audience"] == 0,
+            "empty": empty,
             "show_import": False,
             "preview": None,
             "import_counts": None,
         }
+
+    # -- template tab (PRD 45) -------------------------------------------
+
+    def template_view(
+        self, slug: str, audience: Optional[dict[str, Any]] = None
+    ) -> dict[str, Any]:
+        """The real view model, reading the temp template dir the test sets."""
+        row = self._row(slug)
+        template_id = str(row.get("template_id") or "")
+        subject = str((row.get("email_defaults") or {}).get("subject") or "")
+        files = templates_store.list_templates()
+        has_file = bool(template_id) and templates_store.exists(template_id)
+        body = templates_store.read(template_id) if has_file else ""
+        plain = templates_store.read_plain_text(template_id) if has_file else None
+        saved_at = next(
+            (item["saved_at"] for item in files if item["id"] == template_id), None
+        )
+        if audience is None:
+            audience = self.audience(slug)
+        checks = (
+            template_checks.check_template(body, subject, plain_text=plain)
+            if has_file
+            else []
+        )
+        return {
+            "campaign": {
+                "slug": str(row.get("slug") or ""),
+                "name": str(row.get("name") or ""),
+                "year": row.get("year"),
+            },
+            "id": template_id,
+            "name": str(row.get("template_name") or template_id),
+            "subject": subject,
+            "has": bool(template_id),
+            "has_file": has_file,
+            "file": f"{template_id}.html" if template_id else "",
+            "html": body,
+            "bytes": len(body.encode("utf-8")),
+            "saved_at": saved_at,
+            "saved_label": (
+                saved_at.strftime("%d %b %H:%M") if saved_at is not None else ""
+            ),
+            "templates": [
+                {**item, "selected": item["id"] == template_id} for item in files
+            ],
+            "used_by": sum(
+                1 for item in self.rows if item.get("template_id") == template_id
+            )
+            if template_id
+            else 0,
+            "recipients": int(audience.get("audience") or 0),
+            "recipient": first_recipient(audience),
+            "checks": checks,
+            "errors": template_checks.count_level(checks, template_checks.ERROR),
+            "warnings": template_checks.count_level(checks, template_checks.WARN),
+            "fields": template_checks.KNOWN_FIELDS,
+        }
+
+    def bind_template(
+        self, slug: str, name: str, subject: Optional[str] = None
+    ) -> dict[str, Any]:
+        clean = templates_store.normalize_name(name)
+        if not templates_store.exists(clean):
+            raise CampaignError(
+                "template_not_found", f"No template file is named {clean}.html."
+            )
+        row = self._row(slug)
+        row["template_id"] = clean
+        row["template_name"] = clean
+        if subject is not None:
+            defaults = dict(row.get("email_defaults") or {})
+            defaults["subject"] = str(subject)
+            row["email_defaults"] = defaults
+        self.writes.append("bind_template")
+        return dict(row)
+
+    def template_saved(
+        self, slug: str, template_id: str, *, subject: Optional[str] = None
+    ) -> None:
+        row = self._row(slug)
+        if subject is not None and row.get("template_id") == template_id:
+            defaults = dict(row.get("email_defaults") or {})
+            defaults["subject"] = str(subject)
+            row["email_defaults"] = defaults
+        self.writes.append("template_saved")
+
+    def duplicate_template(self, slug: str, name: str) -> str:
+        new_id = templates_store.duplicate(name)
+        row = self._row(slug)
+        row["template_id"] = new_id
+        row["template_name"] = new_id
+        self.writes.append("duplicate_template")
+        return new_id
 
     # -- verbs ------------------------------------------------------------
 
