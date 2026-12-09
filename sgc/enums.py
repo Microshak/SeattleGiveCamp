@@ -80,6 +80,7 @@ FORM_STATUS = ("pending", "submitted", "failed", "skipped", "requires_w9")
 
 # ``meetup_send`` and ``reddit_post`` are needed by PRD 27's rate-limit state.
 # They are declared here (PRD 24) so no later PRD has to change the schema.
+# ``campaign.*`` records one audit row per campaign verb (PRD 43).
 RUN_KINDS = (
     "sheet_import",
     "email_send",
@@ -90,6 +91,10 @@ RUN_KINDS = (
     "report",
     "meetup_send",
     "reddit_post",
+    "campaign.create",
+    "campaign.rename",
+    "campaign.duplicate",
+    "campaign.delete",
 )
 
 RUN_STATUS = ("running", "ok", "failed", "partial")
@@ -101,9 +106,13 @@ CAMPAIGN_KINDS = (
     "consulting_outreach",
     "venue_search",
     "form_fill",
+    "donor_appeal",
+    "sponsor_renewal",
 )
 
-CAMPAIGN_STATUS = ("active", "paused", "done", "archived")
+# ``draft`` is the state a campaign is created in (PRD 43); the other four
+# values predate the console and already exist on the 11 imported rows.
+CAMPAIGN_STATUS = ("draft", "active", "paused", "done", "archived")
 
 PIPELINE_STAGES: dict[str, tuple[str, ...]] = {
     "nonprofit": (),

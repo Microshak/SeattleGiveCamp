@@ -355,3 +355,39 @@ def count_for_campaigns(slugs: Iterable[str]) -> int:
     if not keys:
         return 0
     return _coll().count_documents({"campaign_slug": {"$in": keys}})
+
+
+def counts_for_campaigns(
+    slugs: Iterable[str], *, statuses: Optional[Iterable[str]] = None
+) -> dict[str, int]:
+    """Count ledger rows per status for the given campaigns (PRD 43 cards)."""
+    keys = [slug for slug in slugs if slug]
+    if not keys:
+        return {}
+    match: dict[str, Any] = {"campaign_slug": {"$in": keys}}
+    if statuses:
+        match["status"] = {"$in": [status for status in statuses if status]}
+    rows = _coll().aggregate(
+        [{"$match": match}, {"$group": {"_id": "$status", "n": {"$sum": 1}}}]
+    )
+    return {
+        str(row["_id"]): int(row["n"])
+        for row in rows
+        if row.get("_id") is not None and row.get("n")
+    }
+
+
+def delete_for_campaign(
+    campaign_slug: str, campaign_id: Any = None
+) -> int:
+    """Delete the ledger rows attributed to one campaign; returns the count.
+
+    A row belongs to the campaign when it names the slug or the campaign's
+    ``_id`` — imported rows sometimes carry only one of the two.
+    """
+    clauses: list[dict[str, Any]] = [{"campaign_slug": campaign_slug}]
+    oid = as_object_id(campaign_id) if campaign_id is not None else None
+    if oid is not None:
+        clauses.append({"campaign_id": oid})
+    query = clauses[0] if len(clauses) == 1 else {"$or": clauses}
+    return int(_coll().delete_many(query).deleted_count)

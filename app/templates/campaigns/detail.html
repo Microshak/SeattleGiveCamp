@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% from "partials/empty.html" import empty %}
+
+{% block title %}{{ campaign.name }} · campaign · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ campaign.name }}
+      <span class="chip st-{{ campaign.state_tone }}" style="vertical-align:5px"><span class="d"></span>{{ campaign.state_label }}</span>
+    </h1>
+    <p>One unit: the list, the template and the pace. The campaign binds all three — delete it and the list and
+       template it borrowed stay exactly as they were.</p>
+  </div>
+  <div class="actions">
+    <div class="rowmenu" style="position:relative;top:0;right:0;align-self:center">
+      <input type="checkbox" id="cmenu">
+      <label class="dots" for="cmenu" title="More actions">⋯</label>
+      <div class="mm">
+        <form method="post" action="/campaigns/{{ campaign.slug }}/duplicate">
+          <button type="submit" formaction="/volunteers/campaigns/{{ campaign.slug }}/rename" formmethod="get">Rename campaign…</button>
+          <button type="submit">Duplicate campaign</button>
+          <div class="sepr"></div>
+          <button type="submit" class="danger" formaction="/volunteers/campaigns/{{ campaign.slug }}/delete" formmethod="get">Delete campaign…</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if created %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Created.</b> It starts as a draft with no list or template bound yet.</div>
+</div>
+{% endif %}
+
+{% if duplicated %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Duplicated.</b> This copy binds the same list and template as the original, which was not changed.</div>
+</div>
+{% endif %}
+
+{% if renamed %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Renamed.</b> Only the name changed; the list and template kept their own names.</div>
+</div>
+{% endif %}
+
+<div class="bindbar">
+  <div class="bitem">
+    <div class="bi">▤</div>
+    <div class="bt">
+      <div class="lbl">Audience</div>
+      <b>{% if campaign.list.has %}{{ campaign.list.name }}{% else %}no audience yet{% endif %}</b>
+      <span>{% if campaign.list.has %}list · {{ "{:,}".format(campaign.list.people) }} people{% else %}no list bound{% endif %}</span>
+    </div>
+  </div>
+  <div class="bjoin">⇄</div>
+  <div class="bitem">
+    <div class="bi">✉</div>
+    <div class="bt">
+      <div class="lbl">Template</div>
+      <b>{% if campaign.template.has %}{{ campaign.template.name }}{% else %}no template yet{% endif %}</b>
+      <span>{% if campaign.template.has %}{% if campaign.email_defaults.subject %}subject set{% else %}no subject yet{% endif %} · {{ "{:,}".format(campaign.template.recipients) }} recipients{% else %}no message bound{% endif %}</span>
+    </div>
+  </div>
+  <div class="bmeta">one unit · {{ campaign.interval_label }}</div>
+</div>
+
+<div class="vtabs" style="margin-top:18px">
+  <input type="radio" name="ct" id="ct1" checked>
+  <input type="radio" name="ct" id="ct2">
+  <input type="radio" name="ct" id="ct3">
+  <input type="radio" name="ct" id="ct4">
+
+  <nav class="tabs">
+    <label for="ct1"><span class="tno">01</span>Audience{% if campaign.list.has %} — {{ "{:,}".format(campaign.list.people) }}{% endif %}</label>
+    <label for="ct2"><span class="tno">02</span>Template</label>
+    <label for="ct3"><span class="tno">03</span>Delivery</label>
+    <label for="ct4"><span class="tno">04</span>Queue</label>
+  </nav>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="pane">
+        <div class="pane-h"><h2>Audience</h2><div class="grow"></div><span class="hint">the binding, not the editor</span></div>
+        <div class="pane-b">
+          {% if campaign.list.has %}
+          <div class="bind">
+            <div class="bi">▤</div>
+            <div class="bt"><div class="lbl">List</div><b>{{ campaign.list.name }}</b><span id="audience-size">{{ "{:,}".format(campaign.list.people) }} people selected by this campaign's audience</span></div>
+          </div>
+          {% else %}
+          {{ empty("No audience yet. This campaign is a draft; it has no list bound to it.") }}
+          {% endif %}
+          {% if campaign.audience.roles or campaign.audience.kinds %}
+          <div class="note info" style="margin-top:12px">
+            <span class="i">ℹ</span>
+            <div>Audience rules on this campaign: {% if campaign.audience.roles %}roles {{ campaign.audience.roles|join(", ") }}{% endif %}{% if campaign.audience.roles and campaign.audience.kinds %}; {% endif %}{% if campaign.audience.kinds %}organization kinds {{ campaign.audience.kinds|join(", ") }}{% endif %}.</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="pane">
+        <div class="pane-h"><h2>Template</h2><div class="grow"></div><span class="hint">the binding, not the editor</span></div>
+        <div class="pane-b">
+          {% if campaign.template.has %}
+          <div class="bind">
+            <div class="bi">✉</div>
+            <div class="bt"><div class="lbl">Template</div><b>{{ campaign.template.name }}</b><span>{{ "{:,}".format(campaign.template.recipients) }} recipients</span></div>
+          </div>
+          {% if campaign.email_defaults.subject %}
+          <div class="note info" style="margin-top:12px">
+            <span class="i">ℹ</span>
+            <div>The subject saved with this campaign: <b>{{ campaign.email_defaults.subject }}</b>.</div>
+          </div>
+          {% endif %}
+          {% else %}
+          {{ empty("No template yet. This campaign is a draft; it has no message bound to it.") }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><h2>Pace</h2><div class="grow"></div><span class="hint">per campaign</span></div>
+          <div class="card-b">
+            <div class="field inline" style="margin-bottom:12px">
+              <label>Interval</label>
+              <span class="pill">{{ campaign.interval_label }}</span>
+            </div>
+            <div class="field inline" style="margin-bottom:12px">
+              <label>Window</label>
+              <span class="pill">{{ campaign.window_label or "not set" }}</span>
+            </div>
+            <div class="field inline">
+              <label>Start</label>
+              <span class="pill">{{ campaign.start_label }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Delivery</h2></div>
+          <div class="card-b">
+            <div class="note info">
+              <span class="i">ℹ</span>
+              <div>These are the values stored on the campaign. This build does not start, pause or send a
+                campaign; nothing here delivers mail.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="pane">
+        <div class="pane-h"><h2>The queue</h2><div class="grow"></div><span class="hint">{{ references.sends }} send record{% if references.sends != 1 %}s{% endif %}</span></div>
+        <div class="pane-b">
+          {{ empty("Nothing is queued. This build creates, renames, copies and deletes campaigns; it does not send anything.") }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

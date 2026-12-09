@@ -168,6 +168,8 @@ Fundraising/mail_service/token_cache.bin
 # Test fixtures are fake data, not exports.
 !tests/fixtures/*.csv
 *.json
+# Test fixtures are fake data, not exports.
+!tests/fixtures/*.json
 *.db
 *.sqlite
 *.sqlite3

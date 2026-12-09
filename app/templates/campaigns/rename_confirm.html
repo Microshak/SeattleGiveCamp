@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Rename {{ campaign.name }} · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Rename {{ campaign.name }}</h1>
+    <p>The campaign's name changes. The list and the template it binds keep their own names, and any other
+       campaign using them is untouched.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/volunteers/campaigns/{{ slug }}">Cancel</a>
+  </div>
+</div>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h"><h2>New name</h2><div class="grow"></div><span class="hint">one field</span></div>
+    <div class="pane-b">
+      <form method="post" action="/campaigns/{{ slug }}/rename">
+        <div class="field" style="margin-bottom:14px">
+          <label for="campaign-name">Campaign name</label>
+          <input class="input" id="campaign-name" name="name" value="{{ campaign.name }}" required style="width:100%">
+        </div>
+        <button class="btn primary" type="submit">Rename campaign</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>What this touches</h2><div class="grow"></div><span class="hint">{{ references.sends }} send{% if references.sends != 1 %}s{% endif %}</span></div>
+      <div class="pane-b">
+        <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">
+          1 campaign, {{ references.sends }} send record{% if references.sends != 1 %}s{% endif %}.
+          {% if references.list.has and references.template.has %}Keeps the list ({{ references.list.people }} people) and the template.
+          {% elif references.list.has %}Keeps the list ({{ references.list.people }} people). No template is bound.
+          {% elif references.template.has %}Keeps the template. No list is bound.
+          {% else %}No list or template is bound, so nothing else changes.{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-h"><h2>The binding</h2><div class="grow"></div><span class="hint">unchanged</span></div>
+      <div class="pane-b">
+        <div class="bind">
+          <div class="bi">▤</div>
+          <div class="bt"><div class="lbl">Audience</div><b>{% if references.list.has %}{{ references.list.name }}{% else %}no audience yet{% endif %}</b><span>{{ references.list.people }} people</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">✉</div>
+          <div class="bt"><div class="lbl">Template</div><b>{% if references.template.has %}{{ references.template.name }}{% else %}no template yet{% endif %}</b><span>kept as it is</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

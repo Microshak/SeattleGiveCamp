@@ -1,0 +1,51 @@
+{# One campaign card: audience ⇄ template are one bound unit, never two fields.
+   The ⋯ menu is a form: Duplicate POSTs, Rename/Delete navigate to their
+   confirmation pages with formmethod="get", so nothing needs JavaScript. #}
+{% macro card(c) -%}
+<div class="crowx">
+  <a class="crow" href="/volunteers/campaigns/{{ c.slug }}">
+    <div class="cr-h"><b>{{ c.name }}</b><span class="chip st-{{ c.state_tone }}"><span class="d"></span>{{ c.state_label }}</span></div>
+    <div class="cpair">
+      <div class="half">
+        <span class="lbl">Audience</span>
+        {% if c.list.has %}
+        <b>{{ c.list.name }}</b><span>{{ "{:,}".format(c.list.people) }} people</span>
+        {% else %}
+        <b>no audience yet</b><span>this draft has no list</span>
+        {% endif %}
+      </div>
+      <div class="join">⇄</div>
+      <div class="half">
+        <span class="lbl">Template</span>
+        {% if c.template.has %}
+        <b>{{ c.template.name }}</b><span>{{ "{:,}".format(c.template.recipients) }} recipients</span>
+        {% else %}
+        <b>no template yet</b><span>this draft has no message</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if c.list.has and c.list.people %}
+    <div class="cr-prog">
+      <div class="bar" style="margin:0"><i class="{% if c.percent >= 100 %}good{% elif c.sent %}warn{% endif %}" style="width:{{ c.percent }}%"></i></div>
+      <span class="cr-n">{% if c.sent %}sent <b>{{ c.sent }}</b> / {{ "{:,}".format(c.list.people) }}{% else %}queued <b>{{ c.queued }}</b> / {{ "{:,}".format(c.list.people) }}{% endif %}</span>
+    </div>
+    {% endif %}
+    <div class="cr-foot">
+      <span>one unit · {{ c.interval_label }}</span>
+      <span class="nx">{% if c.sends %}{{ c.sends }} send{% if c.sends != 1 %}s{% endif %} recorded{% else %}not started{% endif %}</span>
+    </div>
+  </a>
+  <div class="rowmenu">
+    <input type="checkbox" id="rm-{{ c.slug }}">
+    <label class="dots" for="rm-{{ c.slug }}" title="Rename, duplicate or delete">⋯</label>
+    <div class="mm">
+      <form method="post" action="/campaigns/{{ c.slug }}/duplicate">
+        <button type="submit" formaction="/volunteers/campaigns/{{ c.slug }}/rename" formmethod="get">Rename…</button>
+        <button type="submit">Duplicate</button>
+        <div class="sepr"></div>
+        <button type="submit" class="danger" formaction="/volunteers/campaigns/{{ c.slug }}/delete" formmethod="get">Delete campaign…</button>
+      </form>
+    </div>
+  </div>
+</div>
+{%- endmacro %}

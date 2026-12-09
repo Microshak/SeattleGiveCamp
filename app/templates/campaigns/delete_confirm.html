@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ campaign.name }} · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Delete {{ campaign.name }}</h1>
+    <p>This removes the campaign and the send records attributed to it. The list and the template it borrowed
+       stay exactly as they are, because another campaign may use them.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/volunteers/campaigns/{{ slug }}">Cancel</a>
+  </div>
+</div>
+
+{% if not_confirmed %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Not deleted.</b> Delete needs an explicit confirmation. Nothing was changed.</div>
+</div>
+{% endif %}
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h"><h2>What will happen</h2><div class="grow"></div><span class="hint">one campaign</span></div>
+    <div class="pane-b">
+      <div class="check done"><div class="box"></div><div class="lbl">Delete the campaign record<small>{{ campaign.name }} · {{ slug }}</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Delete its {{ references.sends }} outreach row{% if references.sends != 1 %}s{% endif %}<small>send records attributed to this campaign</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Keep the list and the template<small>they are bindings, not parts of the campaign</small></div></div>
+
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65;margin-top:14px">
+        1 campaign, {{ references.sends }} send record{% if references.sends != 1 %}s{% endif %}.
+        {% if references.list.has and references.template.has %}Keeps the list ({{ references.list.people }} people) and the template.
+        {% elif references.list.has %}Keeps the list ({{ references.list.people }} people). No template is bound.
+        {% elif references.template.has %}Keeps the template. No list is bound.
+        {% else %}No list or template is bound, so nothing else changes.{% endif %}
+      </p>
+
+      <div class="note warn" style="margin-top:14px">
+        <span class="i">⚠</span>
+        <div><b>This cannot be undone.</b> The {{ references.sends }} send record{% if references.sends != 1 %}s{% endif %}
+          attributed to this campaign {% if references.sends == 1 %}is{% else %}are{% endif %} deleted with it. Other
+          campaigns keep all of their send records.</div>
+      </div>
+
+      <form method="post" action="/campaigns/{{ slug }}/delete?confirm=1" style="margin-top:16px">
+        <button class="btn danger" type="submit">Delete {{ campaign.name }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>What survives</h2><div class="grow"></div><span class="hint">not deleted</span></div>
+      <div class="pane-b">
+        <div class="bind">
+          <div class="bi">▤</div>
+          <div class="bt"><div class="lbl">List</div><b>{% if references.list.has %}{{ references.list.name }}{% else %}no list bound{% endif %}</b><span>{% if references.list.has %}{{ references.list.people }} people{% else %}nothing to keep{% endif %}</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">✉</div>
+          <div class="bt"><div class="lbl">Template</div><b>{% if references.template.has %}{{ references.template.name }}{% else %}no template bound{% endif %}</b><span>{% if references.template.has %}kept, with its subject{% else %}nothing to keep{% endif %}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-h"><h2>Keep it instead</h2></div>
+      <div class="pane-b">
+        <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">Renaming or duplicating leaves everything
+          in place. A duplicate is a new binding on the same list and template, so it can be changed without
+          touching this campaign.</p>
+        <p style="margin-top:12px"><a class="btn sm" href="/volunteers/campaigns/{{ slug }}">Back to the campaign</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

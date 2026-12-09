@@ -8,6 +8,7 @@ production ``sgc`` database.
 from __future__ import annotations
 
 import csv
+import json
 import os
 from pathlib import Path
 from typing import Any, Optional
@@ -15,9 +16,17 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from app.campaign_stores import (
+    SENT_STATUSES,
+    STATE_TONES,
+    interval_label,
+    window_label,
+)
 from app.rosters import changed_fields
 from sgc.config import load_settings
 from sgc.db import get_db, ping, reset_client
+from sgc.normalize import slugify
+from sgc.repo.campaigns import CampaignError
 from sgc.schema import apply, drop_all
 
 #: The only hosts the destructive repository fixtures may touch.  Anything else
@@ -550,3 +559,237 @@ def empty_organizations_store() -> FakeOrganizationsStore:
 @pytest.fixture()
 def empty_notes_store() -> FakeNotesStore:
     return FakeNotesStore()
+
+
+# ---------------------------------------------------------------------------
+# Offline campaign store for PRD 43
+#
+# The real store lives in ``app.campaign_stores``.  This fake implements the
+# same method surface against ``tests/fixtures/campaigns.json``, so the list,
+# detail, rename and delete routes never open a connection.
+# ---------------------------------------------------------------------------
+
+CAMPAIGN_FIXTURES = FIXTURES / "campaigns.json"
+
+
+def _campaign_fixture() -> dict[str, Any]:
+    with CAMPAIGN_FIXTURES.open() as handle:
+        return json.load(handle)
+
+
+class FakeCampaignStore:
+    SECTION_KIND = "volunteer_recruitment"
+
+    def __init__(
+        self,
+        rows: Optional[list[dict[str, Any]]] = None,
+        sends: Optional[dict[str, list[str]]] = None,
+    ) -> None:
+        data = _campaign_fixture()
+        self.rows = [
+            dict(row) for row in (rows if rows is not None else data["campaigns"])
+        ]
+        self.sends = {
+            slug: list(states)
+            for slug, states in (
+                sends if sends is not None else data["sends"]
+            ).items()
+        }
+        self.writes: list[str] = []
+
+    # -- view models ------------------------------------------------------
+
+    def _card(self, row: dict[str, Any]) -> dict[str, Any]:
+        slug = str(row.get("slug") or "")
+        status = str(row.get("status") or "draft")
+        list_id = str(row.get("list_id") or "")
+        template_id = str(row.get("template_id") or "")
+        people = int(row.get("people") or 0)
+        states = self.sends.get(slug, [])
+        sent = sum(1 for state in states if state in SENT_STATUSES)
+        queued = states.count("queued")
+        return {
+            "slug": slug,
+            "name": str(row.get("name") or slug),
+            "kind": str(row.get("kind") or ""),
+            "status": status,
+            "state_label": status,
+            "state_tone": STATE_TONES.get(status, "new"),
+            "year": row.get("year"),
+            "list": {
+                "id": list_id,
+                "name": str(row.get("list_name") or list_id),
+                "people": people,
+                "has": bool(list_id),
+            },
+            "template": {
+                "id": template_id,
+                "name": str(row.get("template_name") or template_id),
+                "recipients": people,
+                "has": bool(template_id),
+            },
+            "sends": len(states),
+            "sent": sent,
+            "queued": queued,
+            "percent": min(100, round(sent * 100 / people)) if people else 0,
+            "interval_label": interval_label(row.get("delivery")),
+            "window_label": window_label(row.get("delivery")),
+        }
+
+    def list(self, kind: Optional[str] = None) -> list[dict[str, Any]]:
+        wanted = kind or self.SECTION_KIND
+        return [self._card(row) for row in self.rows if row.get("kind") == wanted]
+
+    def stats(self, rows: list[dict[str, Any]]) -> dict[str, int]:
+        return {
+            "campaigns": len(rows),
+            "queued": sum(row["queued"] for row in rows),
+            "sent": sum(row["sent"] for row in rows),
+        }
+
+    def _row(self, slug: str) -> dict[str, Any]:
+        for row in self.rows:
+            if row.get("slug") == slug:
+                return row
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+
+    def get(self, slug: str) -> dict[str, Any]:
+        row = self._row(slug)
+        card = self._card(row)
+        delivery = row.get("delivery") or {}
+        card["delivery"] = delivery
+        start_at = delivery.get("start_at")
+        card["start_label"] = (
+            start_at.strftime("%d %b %Y")
+            if start_at is not None and hasattr(start_at, "strftime")
+            else "not scheduled"
+        )
+        card["audience"] = row.get("audience") or {}
+        card["email_defaults"] = row.get("email_defaults") or {}
+        card["goal_amount"] = row.get("goal_amount")
+        card["sender"] = row.get("sender") or {}
+        return card
+
+    def references(self, slug: str) -> dict[str, Any]:
+        row = self._row(slug)
+        list_id = str(row.get("list_id") or "")
+        template_id = str(row.get("template_id") or "")
+        return {
+            "campaign": row,
+            "sends": len(self.sends.get(slug, [])),
+            "list": {
+                "id": list_id,
+                "name": str(row.get("list_name") or list_id),
+                "people": int(row.get("people") or 0),
+                "has": bool(list_id),
+            },
+            "template": {
+                "id": template_id,
+                "name": str(row.get("template_name") or template_id),
+                "has": bool(template_id),
+            },
+        }
+
+    # -- verbs ------------------------------------------------------------
+
+    def create(self, doc: dict[str, Any]) -> dict[str, Any]:
+        name = str(doc.get("name") or "").strip()
+        if not name:
+            raise CampaignError("invalid_name", "A campaign needs a name.")
+        kind = str(doc.get("kind") or "").strip()
+        if kind != self.SECTION_KIND:
+            raise CampaignError("invalid_kind", "Choose a campaign kind.")
+        slug = str(doc.get("slug") or "").strip() or slugify(name)
+        if any(row.get("slug") == slug for row in self.rows):
+            raise CampaignError(
+                "duplicate_slug",
+                f"A campaign with the slug {slug!r} already exists. Pick another name.",
+            )
+        row = {
+            "slug": slug,
+            "name": name,
+            "kind": kind,
+            "status": "draft",
+            "year": int(doc.get("year") or 2026),
+        }
+        for key in (
+            "list_id",
+            "list_name",
+            "template_id",
+            "template_name",
+            "delivery",
+            "audience",
+            "email_defaults",
+        ):
+            if doc.get(key) not in (None, ""):
+                row[key] = doc[key]
+        self.rows.append(row)
+        self.sends.setdefault(slug, [])
+        self.writes.append("create")
+        return dict(row)
+
+    def rename(self, slug: str, name: str) -> dict[str, Any]:
+        clean = str(name or "").strip()
+        if not clean:
+            raise CampaignError("invalid_name", "A campaign needs a name.")
+        row = self._row(slug)
+        row["name"] = clean
+        self.writes.append("rename")
+        return dict(row)
+
+    def duplicate(self, slug: str) -> str:
+        source = self._row(slug)
+        candidate = f"{slug}-copy"
+        number = 2
+        while any(row.get("slug") == candidate for row in self.rows):
+            candidate = f"{slug}-copy-{number}"
+            number += 1
+        copy = {
+            key: value
+            for key, value in source.items()
+            if key != "slug"
+        }
+        copy["slug"] = candidate
+        copy["status"] = "draft"
+        self.rows.append(copy)
+        self.sends[candidate] = []
+        self.writes.append("duplicate")
+        return candidate
+
+    def delete(self, slug: str, *, confirm: bool = False) -> dict[str, Any]:
+        if not confirm:
+            raise CampaignError(
+                "confirmation_required", "Delete needs an explicit confirmation."
+            )
+        row = self._row(slug)
+        sends = len(self.sends.pop(slug, []))
+        self.rows.remove(row)
+        self.writes.append("delete")
+        return {"slug": slug, "name": str(row.get("name") or ""), "sends": sends}
+
+
+@pytest.fixture()
+def campaign_store() -> FakeCampaignStore:
+    return FakeCampaignStore()
+
+
+@pytest.fixture()
+def sparse_campaign_store() -> FakeCampaignStore:
+    """One campaign with no list and no template, one that binds both."""
+    data = _campaign_fixture()
+    rows = [dict(row) for row in data["campaigns"][:2]]
+    rows.append(
+        {
+            "slug": "bare-draft",
+            "name": "Bare draft",
+            "kind": "volunteer_recruitment",
+            "status": "draft",
+            "year": 2026,
+        }
+    )
+    sends = {
+        slug: list(states)
+        for slug, states in data["sends"].items()
+        if slug in {row["slug"] for row in rows}
+    }
+    return FakeCampaignStore(rows=rows, sends=sends)

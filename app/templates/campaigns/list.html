@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "partials/campaign_card.html" import card %}
+{% from "partials/stat.html" import stat %}
+
+{% block title %}Campaigns · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Campaigns</h1>
+    <p>A campaign is a list, a template, and an interval. Pick the audience, pick the words, set the pace — then
+       the pipeline sends them one at a time.</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="#new-campaign">+ New campaign</a>
+  </div>
+</div>
+
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Campaigns unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+{% if created %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Created.</b> The campaign starts as a draft with no list or template bound yet.</div>
+</div>
+{% endif %}
+
+{% if duplicated %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Duplicated.</b> The copy binds the same list and template; the original was not changed.</div>
+</div>
+{% endif %}
+
+{% if renamed %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Renamed.</b> Only the campaign's name changed; the list and template kept their own names.</div>
+</div>
+{% endif %}
+
+{% if deleted %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Deleted.</b> The campaign and its send records are gone. The list and template it borrowed were not
+    touched.</div>
+</div>
+{% endif %}
+
+{% if not data_error %}
+<div class="grid g3" style="margin-bottom:18px">
+  {{ stat("Campaigns", stats.campaigns, "in this section") }}
+  {{ stat("Queued", stats.queued, "nothing sending right now" if stats.queued == 0 else "waiting in the queue") }}
+  {{ stat("Sent", stats.sent, "recorded in outreach for these campaigns", "teal") }}
+</div>
+{% endif %}
+
+<div class="note info" style="margin-bottom:16px">
+  <span class="i">ℹ</span>
+  <div><b>Lists and templates stopped being sidebar pages.</b> They are still objects, but a template with no list
+  is just HTML, and a list with no template is just a CSV — the campaign is the thing you actually work on. Both
+  are reachable from inside a campaign, which is the only place you need them.</div>
+</div>
+
+{% if not campaigns and not data_error %}
+<div class="empty">No campaigns in this section yet. The card below creates the first one.</div>
+{% endif %}
+
+<div class="cgrid">
+  {% for campaign in campaigns %}
+  {{ card(campaign) }}
+  {% endfor %}
+
+  <div class="crowx">
+    <div class="crow new" id="new-campaign">
+      <div class="cn">+</div>
+      <b>New campaign</b>
+      <p>Choose a list, choose a template, set the interval.</p>
+      <form method="post" action="/campaigns" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">
+        <input type="hidden" name="kind" value="{{ section_kind }}">
+        <input class="input" name="name" placeholder="Campaign name" aria-label="Campaign name" required style="max-width:180px">
+        <button class="btn primary sm" type="submit">Create campaign</button>
+      </form>
+      <span style="font-size:11px;color:var(--faint);margin-top:6px">Starts as a draft · no list or template bound yet</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

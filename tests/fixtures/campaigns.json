@@ -1,0 +1,58 @@
+{
+  "campaigns": [
+    {
+      "slug": "volunteers-2026",
+      "name": "2026 volunteers",
+      "kind": "volunteer_recruitment",
+      "status": "draft",
+      "year": 2026,
+      "list_id": "list-volunteers-2026",
+      "list_name": "2026 volunteers",
+      "template_id": "tpl-volunteer-info",
+      "template_name": "Volunteer info & schedule",
+      "people": 128,
+      "audience": {"roles": ["volunteer"]},
+      "delivery": {
+        "interval_seconds": 600,
+        "window_start": "08:00",
+        "window_end": "20:00"
+      }
+    },
+    {
+      "slug": "alumni-2026",
+      "name": "2026 alumni",
+      "kind": "volunteer_recruitment",
+      "status": "done",
+      "year": 2026,
+      "list_id": "list-alumni",
+      "list_name": "Alumni (all years)",
+      "template_id": "tpl-alumni-invite",
+      "template_name": "Alumni — annual invite",
+      "people": 267,
+      "audience": {"roles": ["alumni"]},
+      "delivery": {"interval_seconds": 600}
+    },
+    {
+      "slug": "student-groups",
+      "name": "Student groups",
+      "kind": "volunteer_recruitment",
+      "status": "draft",
+      "year": 2026,
+      "people": 0,
+      "audience": {"kinds": ["student_group"]}
+    },
+    {
+      "slug": "nonprofits-2026",
+      "name": "Nonprofit outreach 2026",
+      "kind": "nonprofit_applications",
+      "status": "active",
+      "year": 2026,
+      "people": 3613
+    }
+  ],
+  "sends": {
+    "volunteers-2026": ["queued", "queued"],
+    "alumni-2026": ["sent", "delivered", "replied"],
+    "nonprofits-2026": ["sent"]
+  }
+}

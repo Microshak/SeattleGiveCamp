@@ -16,7 +16,15 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.middleware import HostGuardMiddleware
-from app.routes import data, home, integrations, nonprofits, settings, volunteers
+from app.routes import (
+    campaigns,
+    data,
+    home,
+    integrations,
+    nonprofits,
+    settings,
+    volunteers,
+)
 from app.settings import load_settings
 from app.templating import templates
 from sgc.facts import FactsError
@@ -42,6 +50,7 @@ def create_app() -> FastAPI:
     application.include_router(integrations.router)
     application.include_router(settings.router)
     application.include_router(volunteers.router)
+    application.include_router(campaigns.router)
     application.include_router(nonprofits.router)
 
     @application.exception_handler(FactsError)

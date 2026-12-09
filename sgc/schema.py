@@ -236,6 +236,24 @@ CAMPAIGNS = CollectionSpec(
             "year": _int(),
             "status": _enum(CAMPAIGN_STATUS),
             "goal": _object({"metric": _str(), "target": _int()}, extra=True),
+            # PRD 43: a campaign is a binding of a list, a template and a pace.
+            # ``list_name`` / ``template_name`` are the display labels stored with
+            # the binding: the nine collections have no list or template
+            # collection yet, so a card can only name what the row itself knows.
+            "list_id": _str(),
+            "list_name": _str(),
+            "template_id": _str(),
+            "template_name": _str(),
+            "delivery": _object(
+                {
+                    "interval_seconds": _int(minimum=1),
+                    "window_start": _str(),
+                    "window_end": _str(),
+                    "start_at": _date_or_null(),
+                },
+                extra=True,
+            ),
+            "goal_amount": {"bsonType": ["int", "double"], "minimum": 0},
             "signup_url": _str(),
             "utm_campaign": _str(),
             "sender": _object(

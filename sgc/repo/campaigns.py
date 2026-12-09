@@ -1,17 +1,96 @@
-"""Repository for the ``campaigns`` collection."""
+"""Repository for the ``campaigns`` collection.
+
+A campaign is a binding: a list, a template and a delivery pace (PRD 43).  The
+four verbs (:func:`create_campaign`, :func:`rename_campaign`,
+:func:`duplicate_campaign`, :func:`delete_campaign`) each write exactly one
+``runs`` row with ``params.by == "local"`` and the resulting slug.  They raise
+:class:`CampaignError`; routes translate its ``http_status`` and never write.
+"""
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
+from pymongo.errors import DuplicateKeyError
 
 from sgc.db import get_db
+from sgc.enums import CAMPAIGN_KINDS, CAMPAIGN_STATUS
+from sgc.normalize import slugify
 from sgc.repo._util import utcnow
+
+#: The user every console mutation is recorded as.  There is no auth.
+ACTING_USER = "local"
+
+#: Fields a create/duplicate row may carry besides the required identity ones.
+_OPTIONAL_FIELDS = (
+    "list_id",
+    "list_name",
+    "template_id",
+    "template_name",
+    "delivery",
+    "goal",
+    "goal_amount",
+    "signup_url",
+    "utm_campaign",
+    "sender",
+    "email_defaults",
+    "audience",
+    "legacy_sheet_ids",
+)
+
+
+class CampaignError(Exception):
+    """A campaign verb refused to run.
+
+    ``code`` is stable and is what the route and tests branch on; the message is
+    the sentence a person reads.  ``http_status`` maps the code once, here.
+    """
+
+    HTTP_STATUS = {
+        "not_found": 404,
+        "duplicate_slug": 409,
+        "confirmation_required": 409,
+    }
+
+    def __init__(self, code: str, message: str = "") -> None:
+        self.code = code
+        self.http_status = self.HTTP_STATUS.get(code, 422)
+        super().__init__(message or code)
 
 
 def _coll():
     return get_db()["campaigns"]
+
+
+def _record(
+    kind: str,
+    slug: str,
+    *,
+    counts: Optional[dict[str, Any]] = None,
+    **extra: Any,
+) -> None:
+    """Write exactly one ``runs`` row for a finished verb."""
+    from sgc.repo import runs
+
+    params: dict[str, Any] = {"by": ACTING_USER, "slug": slug}
+    params.update({key: value for key, value in extra.items() if value is not None})
+    run_id = runs.start_run(kind, params)
+    runs.finish_run(run_id, "ok", counts=counts or {"campaigns": 1})
+
+
+def _clean(value: Any) -> str:
+    return str(value or "").strip()
+
+
+def _year(value: Any) -> int:
+    if value in (None, ""):
+        return datetime.now(timezone.utc).year
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        raise CampaignError("invalid_year", f"{value!r} is not a year.") from None
 
 
 def get_campaign(slug: str) -> Optional[dict[str, Any]]:
@@ -39,9 +118,195 @@ def upsert_campaign(doc: dict[str, Any]) -> ObjectId:
     return existing["_id"]
 
 
-def list_campaigns(status: Optional[str] = None) -> list[dict[str, Any]]:
-    query = {"status": status} if status else {}
+def list_campaigns(
+    status: Optional[str] = None, *, kind: Optional[str] = None
+) -> list[dict[str, Any]]:
+    """Campaigns, optionally narrowed by status and/or kind.
+
+    ``status`` stays the first positional argument because ``python -m sgc.cli
+    campaign list`` passes it positionally; ``kind`` is the PRD 43 addition.
+    """
+    query: dict[str, Any] = {}
+    if status:
+        query["status"] = status
+    if kind:
+        query["kind"] = kind
     return list(_coll().find(query).sort([("year", -1), ("slug", 1)]))
+
+
+def create_campaign(doc: dict[str, Any]) -> dict[str, Any]:
+    """Insert one campaign; a slug that already exists raises ``duplicate_slug``."""
+    name = _clean(doc.get("name"))
+    if not name:
+        raise CampaignError("invalid_name", "A campaign needs a name.")
+    slug = _clean(doc.get("slug")) or slugify(name)
+    if not slug:
+        raise CampaignError(
+            "invalid_slug", "The name cannot produce a slug; pass one explicitly."
+        )
+    kind = _clean(doc.get("kind"))
+    if kind not in CAMPAIGN_KINDS:
+        raise CampaignError("invalid_kind", "Choose a campaign kind.")
+    status = _clean(doc.get("status")) or "draft"
+    if status not in CAMPAIGN_STATUS:
+        raise CampaignError("invalid_status", f"{status!r} is not a campaign status.")
+    if _coll().find_one({"slug": slug}) is not None:
+        raise CampaignError(
+            "duplicate_slug",
+            f"A campaign with the slug {slug!r} already exists. Pick another name.",
+        )
+
+    now = utcnow()
+    payload: dict[str, Any] = {
+        "slug": slug,
+        "name": name,
+        "kind": kind,
+        "status": status,
+        "year": _year(doc.get("year")),
+        "created_at": now,
+        "updated_at": now,
+        "schema_version": 1,
+    }
+    for key in _OPTIONAL_FIELDS:
+        value = doc.get(key)
+        if value not in (None, ""):
+            payload[key] = value
+    try:
+        _coll().insert_one(payload)
+    except DuplicateKeyError:
+        raise CampaignError(
+            "duplicate_slug",
+            f"A campaign with the slug {slug!r} already exists. Pick another name.",
+        ) from None
+    _record("campaign.create", slug, counts={"campaigns_created": 1})
+    return get_campaign(slug) or payload
+
+
+def rename_campaign(slug: str, name: str) -> dict[str, Any]:
+    """Change only ``name``; the bound list and template keep their own names."""
+    clean = _clean(name)
+    if not clean:
+        raise CampaignError("invalid_name", "A campaign needs a name.")
+    if get_campaign(slug) is None:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    _coll().update_one(
+        {"slug": slug}, {"$set": {"name": clean, "updated_at": utcnow()}}
+    )
+    _record("campaign.rename", slug, counts={"campaigns_renamed": 1})
+    updated = get_campaign(slug)
+    if updated is None:  # pragma: no cover - the update just matched this slug
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    return updated
+
+
+def _copy_slug(base: str) -> str:
+    """``<slug>-copy``, or ``<slug>-copy-2`` … when that is taken."""
+    candidate = f"{base}-copy"
+    if _coll().find_one({"slug": candidate}) is None:
+        return candidate
+    for number in range(2, 1000):
+        candidate = f"{base}-copy-{number}"
+        if _coll().find_one({"slug": candidate}) is None:
+            return candidate
+    raise CampaignError("duplicate_slug", "Too many copies of this campaign.")
+
+
+def duplicate_campaign(slug: str) -> str:
+    """Copy the row onto the same list and template; returns the new slug.
+
+    This is a new binding, never a deep copy: the source row is read, never
+    written, and the copy starts as a ``draft``.
+    """
+    source = get_campaign(slug)
+    if source is None:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    new_slug = _copy_slug(slug)
+    now = utcnow()
+    payload = {
+        key: value
+        for key, value in source.items()
+        if key not in ("_id", "created_at", "updated_at")
+    }
+    payload.update(
+        {
+            "slug": new_slug,
+            "status": "draft",
+            "created_at": now,
+            "updated_at": now,
+            "schema_version": 1,
+        }
+    )
+    _coll().insert_one(payload)
+    _record(
+        "campaign.duplicate",
+        new_slug,
+        counts={"campaigns_created": 1},
+        source=slug,
+    )
+    return new_slug
+
+
+def delete_campaign(slug: str, *, confirm: bool = False) -> dict[str, Any]:
+    """Delete the campaign and its ``outreach`` rows; return what was removed.
+
+    ``confirm=False`` refuses, like :func:`sgc.schema.drop_all`: a caller must
+    pass the explicit confirmation the screen collected.  Lists and templates
+    are not campaign rows: nothing here touches them.
+    """
+    from sgc.repo import outreach
+
+    if not confirm:
+        raise CampaignError(
+            "confirmation_required", "Delete needs an explicit confirmation."
+        )
+    source = get_campaign(slug)
+    if source is None:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    sends = outreach.delete_for_campaign(slug, source.get("_id"))
+    _coll().delete_one({"slug": slug})
+    _record("campaign.delete", slug, counts={"campaigns_deleted": 1, "sends_deleted": sends})
+    return {"slug": slug, "name": _clean(source.get("name")), "sends": sends}
+
+
+def campaign_references(slug: str) -> dict[str, Any]:
+    """What one campaign uses: its list, its template and its send records.
+
+    There is no list or template collection in the nine, so the labels come
+    from the campaign row (``list_name`` / ``template_name``); the people count
+    is read from ``people`` and ``organizations`` by the audience rules, which
+    is the only membership the console can count today.
+    """
+    from sgc.repo import organizations as orgs_repo
+    from sgc.repo import outreach
+    from sgc.repo import people as people_repo
+
+    row = get_campaign(slug)
+    if row is None:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+
+    audience = row.get("audience") or {}
+    roles = [role for role in audience.get("roles") or [] if role]
+    kinds = [kind for kind in audience.get("kinds") or [] if kind]
+    people_count = sum(people_repo.count_people(role=role) for role in roles)
+    orgs_count = sum(orgs_repo.count_orgs(kind=kind) for kind in kinds)
+
+    list_id = _clean(row.get("list_id"))
+    template_id = _clean(row.get("template_id"))
+    return {
+        "campaign": row,
+        "sends": outreach.count_for_campaigns([slug]),
+        "list": {
+            "id": list_id,
+            "name": _clean(row.get("list_name")) or list_id,
+            "people": people_count + orgs_count,
+            "has": bool(list_id),
+        },
+        "template": {
+            "id": template_id,
+            "name": _clean(row.get("template_name")) or template_id,
+            "has": bool(template_id),
+        },
+    }
 
 
 def slugs_for_kind(kind: str) -> list[str]:
@@ -78,3 +343,20 @@ def list_for_kind(kind: str) -> list[dict[str, Any]]:
         .find({"audience.kinds": kind}, {"slug": 1, "name": 1, "year": 1})
         .sort([("year", -1), ("slug", 1)])
     )
+
+
+__all__ = [
+    "CampaignError",
+    "campaign_references",
+    "create_campaign",
+    "delete_campaign",
+    "duplicate_campaign",
+    "get_campaign",
+    "list_campaigns",
+    "list_for_kind",
+    "list_for_roles",
+    "rename_campaign",
+    "slugs_for_kind",
+    "slugs_for_roles",
+    "upsert_campaign",
+]
