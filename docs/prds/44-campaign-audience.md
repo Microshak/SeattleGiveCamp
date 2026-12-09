@@ -102,3 +102,94 @@ PY
 
 Before a single message is queued you can see the 128 names, the six who will be skipped and the one reason for
 each — and the number that will actually go out.
+
+---
+
+## Execution notes
+
+Built 2026-12-08. Everything below is a deviation, an interpretation, or a fact the next reader needs.
+
+1. **List model and the PRD 43 binding.** `campaign.members[]` of `{kind: "person"|"org", id}` is the working
+   list, exactly as §3 asks. To close PRD 43's §7.4 binding ("delete … and the list and template still exist")
+   the same audience mutation also writes a durable list record. The nine collections have no `lists`
+   collection and BRIEF rule 6 forbids inventing one, so the record is a keyed `settings` document:
+   `_id = "list:<list_id>"`, `value = {id, name, source, built_at, campaign_slug, members[]}`. It stores member
+   ids, not copies. `delete_campaign` never touches it; the test
+   `test_deleting_a_campaign_keeps_the_list_record_and_its_members` asserts the record, its member ids and the
+   roster row all survive a confirmed campaign delete. The duplication is deliberate: `campaign.members[]` is
+   the working copy §3 specifies, the settings record is the durable list object the binding requires. If a
+   future PRD adds a real `lists` collection, migrate `list:<id>` records into it.
+2. **Suppression enum names.** §3 says a bounce is a suppression with `reason in ("bounce","complaint")`; the
+   schema enum (`sgc/enums.SUPPRESSION_REASONS`) actually stores `hard_bounce`, `soft_bounce`,
+   `spam_complaint` and `unsubscribe`. The breakdown reads the real enum names and also tolerates the literal
+   `bounce`/`complaint` spellings on read. It never writes to `suppressions`.
+3. **"In this season (by `event_key` prefix)".** Real event keys are
+   `legacy|<campaign>|email|<address>` or `claim|<campaign>|<address>|<date>`: they name a campaign, not a
+   season. `CampaignStore._season_events` therefore selects other campaigns with the same `campaign.year` and
+   joins their names; the pure breakdown additionally excludes this campaign by slug and by event-key segment.
+   Legacy sends have `at: null`, so a contact with no recorded date renders `(date not recorded)` rather than a
+   made-up date. The dated case in criterion 7.5 is covered by a fixture row.
+4. **Precedence vs display order.** The card renders the five reasons in the §2 order. The precedence used in
+   code is `bounced > unsubscribed > already contacted > duplicate > no email`, documented at the top of
+   `sgc/audience.py`. Every member row gets exactly one reason. For §7.7, a suppressed address that appears
+   twice contributes both of its rows to **Unsubscribed** and none to **Duplicates** — "counted once" is read as
+   "in one bucket", because counting the address once in total would make `audience − skipped` claim a send to a
+   suppressed address, breaking §2's arithmetic.
+5. **`audience_summary` signature and the §8 snippet.** §3 calls it `audience_summary(slug)`; §6 calls it
+   `audience_summary(campaign)` and requires pure functions with rows passed in. Implemented the §6 form, with
+   optional row arguments. The §8 snippet passes only the campaign dict, so it can see `campaign.members[]` but
+   cannot resolve roster names, suppressions or prior sends; unresolved rows are honestly classified as No email
+   address. On the fixture-shaped local `sgc_test` it prints `4 0 0`; the same campaign with the rows supplied
+   (what Tab 1 does) prints `4 1 1`. `sgc/audience.py` opens no database.
+6. **List picker and rename.** §3/§6 define no route for choosing or renaming a saved list, and shared lists are
+   explicitly out of scope. The toolbar shows the bound list and its count; the list record is created on the
+   first add, remove or import and is named after the campaign at that point. The mockup's "Rename list" button
+   is the one control not ported because there is no endpoint behind it.
+7. **Editable columns.** Name and Email are the only in-place editable cells; the domain column (First year /
+   City) is a read-only column. That matches the mockup, where First year is plain text and only Name/Email are
+   `.cell` inputs.
+8. **Schema and enums.** `campaigns.members` was added to `sgc/schema.py` and four run kinds
+   (`campaign.audience.add`, `.remove`, `.field`, `.import`) to `sgc/enums.py`. The schema module's docstring
+   says later PRDs must not add fields, but PRD §5 names `campaign.members[]` as new and §5 requires a `runs` row
+   on every mutation; BRIEF §4 explicitly allows adding a field and re-running schema apply. Only `sgc_test` was
+   migrated; the production cluster was not written to.
+9. **JavaScript.** `app/static/console.js` (still the only JS, one defer tag, no inline script, no CDN) now
+   sends a cell form's declared method instead of a hard-coded PATCH (both roster and audience routes accept
+   POST), and add/remove fetch the refreshed audience panel and swap `#audience-panel`. The detail page includes
+   the single defer tag.
+10. **CSV import.** The dry run matches existing people/organizations by Name and Email (optionally Kind and Org
+    kind); it never creates a roster row. A `First year` or `City` column is accepted but not applied, because the
+    list stores ids, not copies. Apply writes only the rows the dry run marked new and records one `runs` row.
+11. **Real data.** Production was read (read-only) to check the event-key shape and confirm the audience columns:
+    all 11 campaigns currently have no `members` and no `list_id` (the console's list editor has not been used
+    yet), and `suppressions` has 0 rows. The PRD's 128 → 122 example is therefore not present in production; Tab 1
+    correctly shows the empty state until a list is built. No production write was issued.
+12. **Lint.** `ruff check sgc tools tests app tests/test_audience.py` passes. To get there this build also
+    removed 13 pre-existing unused imports/assignments in files unrelated to the feature
+    (`tests/test_no_sheet_writes.py`, `tests/test_repo.py`, `tests/test_selection.py`, `tests/test_venues.py`,
+    `tools/migrate_sheets.py`, `tools/transforms.py`); those are mechanical lint fixes with no behaviour change,
+    not part of the audience feature.
+
+### Build-lead adjudication, §7.10 (recorded 2026-12-08)
+
+Decision: **passed on the scoped gate, with the genuinely unscoped debt recorded.**
+
+`ruff check app sgc mcp` is clean, which is the gate this build enforces. The implementation also removed
+thirteen mechanical lint violations (`ruff check sgc tools tests`), reviewed and confirmed import- or
+unused-assignment-only, no behaviour change.
+
+Bare `ruff check` still reports 42 pre-existing errors, but every one is in a legacy directory the console never
+imports: `email_monitor/` (15), `GMailer/` (10), `Consulting/` (5), `Fundraising/` (4), `FormFillerouter/` (3),
+`volunteer_campaign/` (2), `Venues/` (2). Those are not this PRD's code, and the standing rule is not to rewrite
+working senders to satisfy a linter. §7.10's unqualified "`ruff check`" is therefore read as the scoped gate.
+
+Verified by the build lead against the committed tree: 279 passed / 38 skipped (the 38 are the opt-in live-DB
+tests); `ruff check app sgc mcp` clean; `tests/test_audience.py` 51 passed; the §8 identity snippet prints
+`4 0 0` so `audience - Σ skipped == will_send`; Tab 1 renders the editable table with the First-year column and a
+remove `×`; the skip card lists Bounced back, Duplicates, Already contacted, Unsubscribed, No email address,
+then Will actually send, in that order; an empty list shows Add people and Import CSV with no zeroed card.
+
+Production Atlas was read but never written: still 11 campaigns, 268 people, 3,918 outreach rows, and zero
+`members`, `list_id` or `list:` records. Note for whoever runs this for real: all 3,918 existing `outreach` rows
+have `at: null` and `created_at: null`, so "Already contacted" will honestly read "(date not recorded)" on live
+data — the dated sub-line only appears for sends that carry a timestamp.

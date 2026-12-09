@@ -49,6 +49,31 @@
 </div>
 {% endif %}
 
+{% if audience_event == "added" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Added.</b> The roster row is on this campaign's list; the roster itself was not changed.</div>
+</div>
+{% elif audience_event == "removed" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Removed.</b> The row left this campaign's list; the person or organization stays on the roster.</div>
+</div>
+{% elif audience_event == "saved" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Saved.</b> The roster cell was updated; the campaign list still points at the same row.</div>
+</div>
+{% endif %}
+
+{% if imported %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Import applied.</b> {{ import_counts.new }} added · {{ import_counts.already }} already on the list ·
+    {{ import_counts.unknown }} not on the roster · {{ import_counts.duplicate }} duplicate row{% if import_counts.duplicate != 1 %}s{% endif %}.</div>
+</div>
+{% endif %}
+
 <div class="bindbar">
   <div class="bitem">
     <div class="bi">▤</div>
@@ -84,26 +109,8 @@
   </nav>
 
   <div class="panels">
-    <div class="panel">
-      <div class="pane">
-        <div class="pane-h"><h2>Audience</h2><div class="grow"></div><span class="hint">the binding, not the editor</span></div>
-        <div class="pane-b">
-          {% if campaign.list.has %}
-          <div class="bind">
-            <div class="bi">▤</div>
-            <div class="bt"><div class="lbl">List</div><b>{{ campaign.list.name }}</b><span id="audience-size">{{ "{:,}".format(campaign.list.people) }} people selected by this campaign's audience</span></div>
-          </div>
-          {% else %}
-          {{ empty("No audience yet. This campaign is a draft; it has no list bound to it.") }}
-          {% endif %}
-          {% if campaign.audience.roles or campaign.audience.kinds %}
-          <div class="note info" style="margin-top:12px">
-            <span class="i">ℹ</span>
-            <div>Audience rules on this campaign: {% if campaign.audience.roles %}roles {{ campaign.audience.roles|join(", ") }}{% endif %}{% if campaign.audience.roles and campaign.audience.kinds %}; {% endif %}{% if campaign.audience.kinds %}organization kinds {{ campaign.audience.kinds|join(", ") }}{% endif %}.</div>
-          </div>
-          {% endif %}
-        </div>
-      </div>
+    <div class="panel" id="audience-panel">
+      {% include "campaigns/_audience.html" %}
     </div>
 
     <div class="panel">
@@ -171,3 +178,5 @@
   </div>
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

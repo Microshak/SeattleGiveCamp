@@ -23,6 +23,7 @@ from app.campaign_stores import (
     window_label,
 )
 from app.rosters import changed_fields
+from sgc.audience import audience_summary
 from sgc.config import load_settings
 from sgc.db import get_db, ping, reset_client
 from sgc.normalize import slugify
@@ -688,6 +689,40 @@ class FakeCampaignStore:
                 "name": str(row.get("template_name") or template_id),
                 "has": bool(template_id),
             },
+        }
+
+    def audience(self, slug: str) -> dict[str, Any]:
+        """The PRD 44 read model for the fixture campaign (no members yet)."""
+        row = self._row(slug)
+        summary = audience_summary(row)
+        list_id = str(row.get("list_id") or "")
+        return {
+            "campaign": {
+                "slug": str(row.get("slug") or ""),
+                "name": str(row.get("name") or ""),
+                "year": row.get("year"),
+            },
+            "list": {
+                "id": list_id,
+                "name": str(row.get("list_name") or list_id),
+                "saved": False,
+                "source": "",
+                "built_at": "",
+                "used_by": 0,
+                "count": summary["audience"],
+            },
+            "audience": summary["audience"],
+            "skipped": summary["skipped"],
+            "will_send": summary["will_send"],
+            "reasons": summary["reasons"],
+            "rows": summary["rows"],
+            "contacted_detail": summary["contacted_detail"],
+            "contacted_hint": summary["contacted_hint"],
+            "domain_header": "First year",
+            "empty": summary["audience"] == 0,
+            "show_import": False,
+            "preview": None,
+            "import_counts": None,
         }
 
     # -- verbs ------------------------------------------------------------

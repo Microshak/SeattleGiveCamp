@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import argparse
 
-import pytest
-
 from GMailer import clean_bounces, send_org_emails
 from sgc.repo import campaigns, organizations, suppressions
 

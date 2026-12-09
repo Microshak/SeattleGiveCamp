@@ -12,17 +12,64 @@ card never has to print an empty gap.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+import re
+from typing import Any, Iterable, Optional
 
+from sgc import audience as audience_lib
 from sgc.repo import campaigns as campaigns_repo
 from sgc.repo import organizations as orgs_repo
 from sgc.repo import outreach
 from sgc.repo import people as people_repo
+from sgc.repo import runs as runs_repo
+from sgc.repo import suppressions as suppressions_repo
 from sgc.repo.campaigns import CampaignError
+
+from app.rosters import FieldError, clean_field
+from app.roster_stores import OrganizationsStore, PeopleStore
 
 #: The kinds the Volunteers section is allowed to show.  A future Nonprofits or
 #: Money campaign screen constructs the store with its own kind.
 SECTION_KIND = "volunteer_recruitment"
+
+#: The two member kinds a campaign's materialised list may reference.
+MEMBER_KINDS = ("person", "org")
+
+#: The fields the audience table lets a person edit in place.  The domain column
+#: (First year / City) is display-only, exactly like the mockup.
+AUDIENCE_FIELDS = ("name", "email")
+
+#: CSV uploads are bounded the same way the roster imports are (PRD 42).
+MAX_AUDIENCE_CSV_BYTES = 5 * 1024 * 1024
+
+#: The run kind written for each audience mutation (see sgc.enums.RUN_KINDS).
+AUDIENCE_RUNS = {
+    "add": "campaign.audience.add",
+    "remove": "campaign.audience.remove",
+    "field": "campaign.audience.field",
+    "import": "campaign.audience.import",
+}
+
+
+class AudienceError(ValueError):
+    """An audience verb refused to write.
+
+    ``code`` is stable; ``http_status`` maps it once, like CampaignError.
+    """
+
+    HTTP_STATUS = {
+        "not_found": 404,
+        "already_member": 409,
+        "invalid_member": 422,
+        "invalid_value": 422,
+        "empty_selection": 422,
+        "invalid_import": 422,
+    }
+
+    def __init__(self, code: str, message: str = "") -> None:
+        self.code = code
+        self.http_status = self.HTTP_STATUS.get(code, 422)
+        super().__init__(message or code)
+
 
 #: Status → chip tone.  The statuses are sgc.enums.CAMPAIGN_STATUS.
 STATE_TONES = {
@@ -95,6 +142,31 @@ def audience_size(row: dict[str, Any]) -> int:
     return people + orgs
 
 
+def _month_day(value: Any) -> str:
+    """``12 Sep`` for the list provenance line, else an honest empty string."""
+    if value in (None, ""):
+        return ""
+    if hasattr(value, "strftime"):
+        try:
+            return f"{value.day} {value.strftime('%b')}"
+        except (AttributeError, ValueError):  # pragma: no cover - defensive
+            return ""
+    return ""
+
+
+def _norm_header(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+def _column(headers: list[str], *names: str) -> Optional[int]:
+    """The first header index matching any of *names* (normalised)."""
+    wanted = {_norm_header(name) for name in names}
+    for index, header in enumerate(headers):
+        if _norm_header(header) in wanted:
+            return index
+    return None
+
+
 class CampaignStore:
     """Read and write path for one section's campaigns."""
 
@@ -103,13 +175,25 @@ class CampaignStore:
 
     # -- view models ------------------------------------------------------
 
+    @staticmethod
+    def _member_count(row: dict[str, Any]) -> int:
+        """The audience size: the stored list when there is one, else rules.
+
+        A campaign created in a prior build has no ``members`` field and still
+        counts its ``audience.roles`` / ``audience.kinds``; once the audience
+        editor writes an explicit (even empty) list, that list is the truth.
+        """
+        if isinstance(row.get("members"), list):
+            return len(row["members"])
+        return audience_size(row)
+
     def _card(self, row: dict[str, Any]) -> dict[str, Any]:
         slug = _text(row.get("slug"))
         status = _text(row.get("status")) or "draft"
         delivery = row.get("delivery") or {}
         list_id = _text(row.get("list_id"))
         template_id = _text(row.get("template_id"))
-        people = audience_size(row)
+        people = self._member_count(row)
         counts = outreach.counts_for_campaigns([slug])
         sent = sum(counts.get(state, 0) for state in SENT_STATUSES)
         queued = counts.get("queued", 0)
@@ -165,6 +249,7 @@ class CampaignStore:
         card["email_defaults"] = row.get("email_defaults") or {}
         card["goal_amount"] = row.get("goal_amount")
         card["sender"] = row.get("sender") or {}
+        card["members"] = row.get("members") or []
         return card
 
     def references(self, slug: str) -> dict[str, Any]:
@@ -184,14 +269,466 @@ class CampaignStore:
     def delete(self, slug: str, *, confirm: bool = False) -> dict[str, Any]:
         return campaigns_repo.delete_campaign(slug, confirm=confirm)
 
+    # -- audience (PRD 44) ------------------------------------------------
+
+    def _campaign_row(self, slug: str) -> dict[str, Any]:
+        row = campaigns_repo.get_campaign(slug)
+        if row is None:
+            raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+        return row
+
+    def _season_events(self, row: dict[str, Any]) -> list[dict[str, Any]]:
+        """Email sends from the other campaigns in this campaign's season.
+
+        The PRD says "in this season (by ``event_key`` prefix)".  The real ledger
+        keys are ``legacy|<campaign>|<channel>|<email>`` and
+        ``claim|<campaign>|<email>|<date>`` — they name a campaign, not a season,
+        so the season is resolved here from the campaign's ``year`` and the
+        event's own campaign row.  The pure breakdown still excludes this
+        campaign by slug and by event key.
+        """
+        current = _text(row.get("slug"))
+        season = _int(row.get("year"))
+        campaigns = campaigns_repo.list_campaigns()
+        names = {
+            _text(item.get("slug")): _text(item.get("name"))
+            for item in campaigns
+            if item.get("slug")
+        }
+        season_slugs = [
+            _text(item.get("slug"))
+            for item in campaigns
+            if item.get("slug")
+            and _text(item.get("slug")) != current
+            and (not season or _int(item.get("year")) == season)
+        ]
+        events: list[dict[str, Any]] = []
+        for event in outreach.events_for_campaigns(season_slugs):
+            copy = dict(event)
+            copy["campaign_name"] = names.get(
+                _text(copy.get("campaign_slug")), _text(copy.get("campaign_slug"))
+            )
+            events.append(copy)
+        return events
+
+    def _audience_view(self, row: dict[str, Any]) -> dict[str, Any]:
+        """The read model Tab 1 renders; never writes."""
+        slug = _text(row.get("slug"))
+        refs = [item for item in row.get("members") or [] if isinstance(item, dict)]
+        person_ids = [item.get("id") for item in refs if item.get("kind") == "person"]
+        org_ids = [item.get("id") for item in refs if item.get("kind") == "org"]
+        summary = audience_lib.audience_summary(
+            row,
+            people=people_repo.get_people(person_ids),
+            organizations=orgs_repo.get_orgs(org_ids),
+            suppressions=suppressions_repo.active_rows(),
+            outreach_rows=self._season_events(row),
+        )
+
+        list_id = _text(row.get("list_id"))
+        record = campaigns_repo.get_list(list_id) if list_id else None
+        list_name = (
+            _text(row.get("list_name"))
+            or _text((record or {}).get("name"))
+            or list_id
+            or _text(row.get("name"))
+        )
+        kinds = {_text(item.get("kind")) for item in summary["rows"]}
+        if kinds == {"person"}:
+            domain_header = "First year"
+        elif kinds == {"org"}:
+            domain_header = "City"
+        elif kinds:
+            domain_header = "First year / City"
+        else:
+            domain_header = "First year"
+
+        return {
+            "campaign": {
+                "slug": slug,
+                "name": _text(row.get("name")) or slug,
+                "year": row.get("year"),
+            },
+            "list": {
+                "id": list_id,
+                "name": list_name,
+                "saved": record is not None,
+                "source": _text((record or {}).get("source")),
+                "built_at": _month_day((record or {}).get("built_at")),
+                "used_by": campaigns_repo.count_for_list(list_id) if list_id else 0,
+                "count": summary["audience"],
+            },
+            "audience": summary["audience"],
+            "skipped": summary["skipped"],
+            "will_send": summary["will_send"],
+            "reasons": summary["reasons"],
+            "rows": summary["rows"],
+            "contacted_detail": summary["contacted_detail"],
+            "contacted_hint": summary["contacted_hint"],
+            "domain_header": domain_header,
+            "empty": summary["audience"] == 0,
+            "show_import": False,
+            "preview": None,
+            "import_counts": None,
+        }
+
+    def audience(self, slug: str) -> dict[str, Any]:
+        """The audience tab's read model for one campaign."""
+        return self._audience_view(self._campaign_row(slug))
+
+    def _write_members(
+        self,
+        row: dict[str, Any],
+        members: list[dict[str, Any]],
+        *,
+        source: str,
+    ) -> dict[str, Any]:
+        """Write the campaign's list and the durable list record together."""
+        slug = _text(row.get("slug"))
+        list_id = _text(row.get("list_id"))
+        list_name = _text(row.get("list_name"))
+        if not list_id:
+            list_id = f"list-{slug}"
+            list_name = list_name or _text(row.get("name")) or list_id
+        updated = campaigns_repo.set_audience(
+            slug, members, list_id=list_id, list_name=list_name
+        )
+        campaigns_repo.save_list(
+            list_id,
+            list_name or list_id,
+            source=source,
+            campaign_slug=slug,
+            members=members,
+        )
+        return updated
+
+    def _audit(self, verb: str, slug: str, counts: dict[str, Any]) -> None:
+        run_id = runs_repo.start_run(
+            AUDIENCE_RUNS[verb], {"by": "local", "slug": slug}
+        )
+        runs_repo.finish_run(run_id, "ok", counts=counts)
+
+    def _resolve_add(
+        self,
+        *,
+        kind: str,
+        member_id: str,
+        name: str,
+        email: str,
+        org_kind: str,
+    ) -> tuple[str, dict[str, Any]]:
+        """Resolve the add row to one existing roster row; never creates one."""
+        clean_kind = _text(kind).lower()
+        if clean_kind.startswith("org"):
+            clean_kind = "org"
+        elif clean_kind in ("", "person", "people", "volunteer"):
+            clean_kind = "person"
+        else:
+            raise AudienceError(
+                "invalid_member", f"{kind!r} is not a person or organization."
+            )
+
+        if member_id:
+            document = (
+                people_repo.get_person(member_id)
+                if clean_kind == "person"
+                else orgs_repo.get_org(member_id)
+            )
+            if document is None:
+                raise AudienceError(
+                    "invalid_member", "No roster row has that id."
+                )
+            return clean_kind, document
+
+        clean_name = _text(name)
+        clean_email = _text(email)
+        if not clean_name and not clean_email:
+            raise AudienceError(
+                "invalid_value", "Add a name or an email address."
+            )
+        if clean_kind == "person":
+            document = people_repo.find_person_match(
+                name=clean_name, email=clean_email
+            )
+        else:
+            document = orgs_repo.find_org_match(
+                name=clean_name, email=clean_email, kind=_text(org_kind) or None
+            )
+        if document is None:
+            what = clean_name or clean_email
+            raise AudienceError(
+                "invalid_member",
+                f"No roster row matches {what!r}. Add them to the roster first; "
+                "a campaign list stores ids, not copies.",
+            )
+        return clean_kind, document
+
+    def audience_add(
+        self,
+        slug: str,
+        *,
+        kind: str = "person",
+        member_id: str = "",
+        name: str = "",
+        email: str = "",
+        org_kind: str = "",
+    ) -> dict[str, Any]:
+        """Add one existing roster row to the campaign's list."""
+        row = self._campaign_row(slug)
+        clean_kind, document = self._resolve_add(
+            kind=kind,
+            member_id=member_id,
+            name=name,
+            email=email,
+            org_kind=org_kind,
+        )
+        identifier = str(document["_id"])
+        members = [dict(item) for item in row.get("members") or [] if isinstance(item, dict)]
+        if any(
+            _text(item.get("kind")) == clean_kind
+            and str(item.get("id")) == identifier
+            for item in members
+        ):
+            raise AudienceError(
+                "already_member", "That roster row is already on this list."
+            )
+        members.append({"kind": clean_kind, "id": document["_id"]})
+        self._write_members(row, members, source="manual")
+        self._audit(
+            "add",
+            slug,
+            {"members_added": 1, "audience": len(members)},
+        )
+        return self.audience(slug)
+
+    def audience_remove(self, slug: str, ids: Iterable[str]) -> dict[str, Any]:
+        """Remove membership only: the roster row is never touched."""
+        row = self._campaign_row(slug)
+        wanted = {_text(value) for value in ids if _text(value)}
+        if not wanted:
+            raise AudienceError("empty_selection", "Choose at least one row to remove.")
+        kept: list[dict[str, Any]] = []
+        removed = 0
+        for item in row.get("members") or []:
+            if not isinstance(item, dict):
+                continue
+            key = f"{_text(item.get('kind'))}:{_text(item.get('id'))}"
+            if key in wanted or _text(item.get("id")) in wanted:
+                removed += 1
+                continue
+            kept.append(dict(item))
+        if not removed:
+            raise AudienceError(
+                "not_found", "None of those rows are on this campaign's list."
+            )
+        self._write_members(row, kept, source="manual")
+        self._audit(
+            "remove",
+            slug,
+            {"members_removed": removed, "audience": len(kept)},
+        )
+        return self.audience(slug)
+
+    def _find_member(
+        self, row: dict[str, Any], member_id: str
+    ) -> tuple[str, dict[str, Any]]:
+        wanted = _text(member_id)
+        for item in row.get("members") or []:
+            if not isinstance(item, dict):
+                continue
+            if _text(item.get("id")) == wanted:
+                return _text(item.get("kind")), item
+        raise AudienceError(
+            "not_found", "That row is not a member of this campaign's list."
+        )
+
+    def audience_update_field(
+        self, slug: str, member_id: str, field_name: str, raw_value: Any
+    ) -> dict[str, Any]:
+        """Edit one roster cell in place; the campaign list is unchanged."""
+        row = self._campaign_row(slug)
+        kind, member = self._find_member(row, member_id)
+        clean_field_name = _text(field_name)
+        if clean_field_name not in AUDIENCE_FIELDS:
+            raise AudienceError(
+                "invalid_value", f"{field_name!r} is not an editable audience field."
+            )
+        roster_kind = "volunteer" if kind == "person" else "nonprofit"
+        try:
+            value = clean_field(roster_kind, clean_field_name, raw_value)
+        except FieldError as exc:
+            raise AudienceError("invalid_value", str(exc)) from None
+        if kind == "person":
+            updated = PeopleStore().update(str(member.get("id")), clean_field_name, value)
+        elif kind == "org":
+            updated = OrganizationsStore().update(
+                str(member.get("id")), clean_field_name, value
+            )
+        else:  # pragma: no cover - _find_member only returns known kinds
+            raise AudienceError("invalid_member", "Unknown member kind.")
+        if updated is None:
+            raise AudienceError("not_found", "That roster row no longer exists.")
+        self._audit("field", slug, {"fields": 1})
+        return {
+            "kind": kind,
+            "id": str(member.get("id")),
+            "name": _text(updated.get("name")),
+            "email": _text(updated.get("email")),
+        }
+
+    def _scan_import(self, row: dict[str, Any], text: str) -> dict[str, Any]:
+        """Parse and match a CSV without writing: the dry-run diff."""
+        from app.rosters import FieldError as CsvError
+        from app.rosters import parse_csv
+
+        if not text.strip():
+            raise AudienceError("invalid_import", "The file is empty.")
+        if len(text.encode("utf-8")) > MAX_AUDIENCE_CSV_BYTES:
+            raise AudienceError(
+                "invalid_import", "The file is larger than the 5 MB import limit."
+            )
+        try:
+            headers, body = parse_csv(text)
+        except CsvError as exc:
+            raise AudienceError("invalid_import", str(exc)) from None
+        name_col = _column(headers, "name", "full name", "organization")
+        email_col = _column(headers, "email", "e mail", "email address")
+        kind_col = _column(headers, "kind", "type")
+        org_kind_col = _column(headers, "org kind", "organization kind")
+        if name_col is None and email_col is None:
+            raise AudienceError(
+                "invalid_import", "The CSV needs a Name or an Email column."
+            )
+
+        existing = {
+            (_text(item.get("kind")), str(item.get("id")))
+            for item in row.get("members") or []
+            if isinstance(item, dict)
+        }
+        seen: set[tuple[str, str]] = set()
+        results: list[dict[str, Any]] = []
+        new_refs: list[dict[str, Any]] = []
+        counts = {
+            "new": 0,
+            "already": 0,
+            "unknown": 0,
+            "duplicate": 0,
+            "error": 0,
+        }
+
+        def cell(values: list[str], index: Optional[int]) -> str:
+            if index is None or index < 0 or index >= len(values):
+                return ""
+            return str(values[index]).strip()
+
+        for offset, values in enumerate(body):
+            number = offset + 2
+            name = cell(values, name_col)
+            email = cell(values, email_col)
+            raw_kind = cell(values, kind_col).lower()
+            kind = "org" if raw_kind.startswith("org") else "person"
+            result: dict[str, Any] = {
+                "row": number,
+                "name": name,
+                "email": email,
+                "kind": kind,
+                "result": "",
+                "message": "",
+            }
+            if not name and not email:
+                counts["error"] += 1
+                result["result"] = "error"
+                result["message"] = "Name or Email is required"
+                results.append(result)
+                continue
+            if kind == "person":
+                document = people_repo.find_person_match(name=name, email=email)
+            else:
+                document = orgs_repo.find_org_match(
+                    name=name,
+                    email=email,
+                    kind=cell(values, org_kind_col) or None,
+                )
+            if document is None:
+                counts["unknown"] += 1
+                result["result"] = "unknown"
+                result["message"] = "not on the roster"
+                results.append(result)
+                continue
+            identifier = str(document["_id"])
+            key = (kind, identifier)
+            if key in existing:
+                counts["already"] += 1
+                result["result"] = "already"
+                result["message"] = "already on this list"
+            elif key in seen:
+                counts["duplicate"] += 1
+                result["result"] = "duplicate"
+                result["message"] = "same roster row twice in the file"
+            else:
+                counts["new"] += 1
+                seen.add(key)
+                new_refs.append({"kind": kind, "id": document["_id"]})
+                result["result"] = "new"
+                result["message"] = "will be added"
+            results.append(result)
+
+        return {
+            "rows": results,
+            "counts": counts,
+            "new_refs": new_refs,
+            "new_count": counts["new"],
+            "raw": text,
+        }
+
+    def audience_import_preview(self, slug: str, text: str) -> dict[str, Any]:
+        """The dry run: show exactly what Apply would add, write nothing."""
+        row = self._campaign_row(slug)
+        preview = self._scan_import(row, text)
+        view = self._audience_view(row)
+        view["show_import"] = True
+        view["preview"] = preview
+        return view
+
+    def audience_import_apply(self, slug: str, text: str) -> dict[str, Any]:
+        """Write the rows the dry run marked new; unknown rows stay unknown."""
+        row = self._campaign_row(slug)
+        preview = self._scan_import(row, text)
+        if preview["new_refs"]:
+            members = [
+                dict(item)
+                for item in row.get("members") or []
+                if isinstance(item, dict)
+            ]
+            members.extend(preview["new_refs"])
+            self._write_members(row, members, source="import")
+            self._audit(
+                "import",
+                slug,
+                {
+                    "members_added": preview["counts"]["new"],
+                    "already": preview["counts"]["already"],
+                    "unknown": preview["counts"]["unknown"],
+                    "duplicate": preview["counts"]["duplicate"],
+                },
+            )
+        view = self.audience(slug)
+        view["import_counts"] = dict(preview["counts"])
+        return view
+
 
 def get_campaign_store() -> CampaignStore:
     return CampaignStore()
 
 
 __all__ = [
+    "AUDIENCE_FIELDS",
+    "AUDIENCE_RUNS",
+    "AudienceError",
     "CampaignError",
     "CampaignStore",
+    "MAX_AUDIENCE_CSV_BYTES",
+    "MEMBER_KINDS",
     "SECTION_KIND",
     "audience_size",
     "get_campaign_store",

@@ -276,6 +276,19 @@ CAMPAIGNS = CollectionSpec(
                 },
                 extra=True,
             ),
+            # PRD 44: the materialised audience.  A list is a saved set of
+            # roster references, not a query: ``{kind: person|org, id}``.  The
+            # durable list record lives in ``settings`` (``list:<id>``), so
+            # deleting a campaign never deletes the list or its members.
+            "members": _array(
+                _object(
+                    {
+                        "kind": _enum(("person", "org")),
+                        "id": {"bsonType": ["objectId", "string"]},
+                    },
+                    required=("kind", "id"),
+                )
+            ),
             "legacy_sheet_ids": _array(_str()),
         },
         required=("slug", "name", "kind", "year", "status"),

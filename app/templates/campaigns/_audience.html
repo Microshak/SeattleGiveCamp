@@ -1,0 +1,160 @@
+{% from "campaigns/_skip_card.html" import skip_card %}
+{% from "partials/cell.html" import cell %}
+{% set slug = audience.campaign.slug %}
+
+{# Forms outside the table: the add row and the row checkboxes associate to them
+   with the HTML ``form`` attribute, so no form is nested inside another. #}
+<form id="audience-add" method="post" action="/campaigns/{{ slug }}/audience/add" class="audience-action">
+  <input type="hidden" name="kind" value="person">
+</form>
+<form id="audience-remove" method="post" action="/campaigns/{{ slug }}/audience/remove" class="audience-action"></form>
+
+<div class="split">
+  <div>
+    <div class="toolbar" style="border-radius:var(--r) var(--r) 0 0">
+      <span class="select" style="display:inline-flex;align-items:center">{{ audience.list.name }} — {{ audience.audience }}</span>
+      <a class="btn sm" href="#audience-add-row">Add people</a>
+      <a class="btn sm" href="?import=1#audience-import">Import CSV</a>
+      <div class="grow"></div>
+      <button class="btn sm danger" type="submit" form="audience-remove">Remove</button>
+    </div>
+
+    <div class="tablewrap">
+      <table class="data sheet">
+        <thead><tr>
+          <th></th><th>Name</th><th>Email</th>
+          <th class="num">{{ audience.domain_header }}</th><th></th>
+        </tr></thead>
+        <tbody>
+          {% for member in audience.rows %}
+          <tr>
+            <td style="width:26px"><input type="checkbox" class="rowck" name="ids" value="{{ member.key }}" form="audience-remove" aria-label="Select {{ member.name or member.email }}"></td>
+            {{ cell("/campaigns/" ~ slug ~ "/audience/member/" ~ member.id ~ "/field", "/volunteers/campaigns/" ~ slug ~ "?audience=saved", "name", member.name, "Name") }}
+            {{ cell("/campaigns/" ~ slug ~ "/audience/member/" ~ member.id ~ "/field", "/volunteers/campaigns/" ~ slug ~ "?audience=saved", "email", member.email, "Email", "email") }}
+            <td class="num" style="width:90px">{{ member.domain_value or "—" }}</td>
+            <td style="width:34px;text-align:right">
+              <form method="post" action="/campaigns/{{ slug }}/audience/remove" class="audience-action">
+                <input type="hidden" name="ids" value="{{ member.key }}">
+                <button class="rowx" type="submit" title="Remove from this list">×</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          <tr class="newrow" id="audience-add-row">
+            <td></td>
+            <td><input class="cell" form="audience-add" name="name" placeholder="Add someone to this list…" aria-label="Name"></td>
+            <td><input class="cell" form="audience-add" name="email" type="email" placeholder="email@example.com" aria-label="Email"></td>
+            <td colspan="2">
+              <span style="font-size:11.6px;color:var(--faint)">adds an existing roster row to this campaign's list</span>
+              <button class="btn sm primary" form="audience-add" type="submit" style="float:right">Add</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      {% if audience.empty %}
+      <div class="empty">
+        <div>No one on this list yet. A list is a saved set of roster rows — add people or import a CSV.</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+          <a class="btn primary sm" href="#audience-add-row">Add people</a>
+          <a class="btn sm" href="?import=1#audience-import">Import CSV</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="pane-f" style="border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--surface-2)">
+      <span style="font-size:11.6px;color:var(--muted)">{{ audience.audience }} of {{ audience.audience }} shown · edits save as you type</span>
+    </div>
+
+    {% if audience.show_import %}
+    <div class="card" id="audience-import" style="margin-top:14px">
+      <div class="card-h"><h2>Import CSV</h2><div class="grow"></div><span class="hint">dry run first — nothing is written until Apply</span></div>
+      <div class="card-b">
+        <form method="post" action="/campaigns/{{ slug }}/audience/from-import" enctype="multipart/form-data">
+          <div class="field" style="margin-bottom:10px">
+            <label>CSV file</label>
+            <input class="input" type="file" name="file" accept=".csv,text/csv" required>
+          </div>
+          <button class="btn primary sm" type="submit">Preview import</button>
+          <a class="btn ghost sm" href="/volunteers/campaigns/{{ slug }}">Cancel</a>
+        </form>
+        <p style="font-size:11.8px;color:var(--muted);line-height:1.6;margin-top:10px">
+          Columns: Name, Email, and optionally Kind (<code>person</code> or <code>org</code>) and Org kind.
+          Rows are matched to existing roster rows — a CSV never creates one.
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if audience.preview %}
+    {% set preview = audience.preview %}
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><h2>Import preview</h2><div class="grow"></div><span class="hint">dry run · nothing written yet</span></div>
+      <div class="card-b">
+        <div class="grid g4" style="margin-bottom:12px">
+          <div class="stat teal"><div class="k">New</div><div class="v">{{ preview.counts.new }}</div><div class="d">will be added</div></div>
+          <div class="stat"><div class="k">Already on list</div><div class="v">{{ preview.counts.already }}</div><div class="d">unchanged</div></div>
+          <div class="stat warn"><div class="k">Not on roster</div><div class="v">{{ preview.counts.unknown }}</div><div class="d">skipped</div></div>
+          <div class="stat"><div class="k">Duplicate rows</div><div class="v">{{ preview.counts.duplicate }}</div><div class="d">in the file</div></div>
+        </div>
+        <div class="tablewrap standalone" style="border:0">
+          <table class="data">
+            <thead><tr><th class="num">Row</th><th>Name</th><th>Email</th><th>Result</th></tr></thead>
+            <tbody>
+              {% for row in preview.rows %}
+              <tr>
+                <td class="num">{{ row.row }}</td>
+                <td>{{ row.name or "—" }}</td>
+                <td>{{ row.email or "—" }}</td>
+                <td><span class="pill{% if row.result == 'unknown' %} warn{% elif row.result == 'new' %} money{% endif %}">{{ row.message }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+          {% if preview.new_count %}
+          <form method="post" action="/campaigns/{{ slug }}/audience/from-import/apply">
+            <input type="hidden" name="raw" value="{{ preview.raw }}">
+            <button class="btn primary sm" type="submit">Apply {{ preview.new_count }} new member{% if preview.new_count != 1 %}s{% endif %}</button>
+          </form>
+          {% else %}
+          <div class="note info" style="margin:0"><span class="i">ℹ</span><div>Nothing new to apply.</div></div>
+          {% endif %}
+          <a class="btn ghost sm" href="/volunteers/campaigns/{{ slug }}">Cancel</a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    {% if not audience.empty %}
+    {{ skip_card(audience) }}
+    {% endif %}
+
+    <div class="card">
+      <div class="card-h"><h2>This list</h2><div class="grow"></div><span class="hint">curated, not filtered</span></div>
+      <div class="card-b">
+        <div class="field" style="margin-bottom:10px">
+          <label>List name</label>
+          <input value="{{ audience.list.name }}" readonly aria-label="List name">
+        </div>
+        <div style="font-size:11.8px;color:var(--muted);line-height:1.6">
+          {% if audience.list.saved %}
+          {{ audience.list.count }} {% if audience.list.count == 1 %}person{% else %}people{% endif %},
+          {% if audience.list.source == "import" %}imported{% else %}added by hand{% endif %}{% if audience.list.built_at %} on {{ audience.list.built_at }}{% endif %}.
+          There is no rule to configure — what is on the list is what gets sent to.
+          {% else %}
+          No list record yet. It is written the first time you add someone, remove someone or import a CSV;
+          what is on the list is what gets sent to.
+          {% endif %}
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:11.8px;border-top:1px solid var(--line-2);margin-top:11px">
+          <span style="color:var(--faint)">Used by</span>
+          <b style="font-weight:600">{{ audience.list.used_by }} campaign{% if audience.list.used_by != 1 %}s{% endif %}</b>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

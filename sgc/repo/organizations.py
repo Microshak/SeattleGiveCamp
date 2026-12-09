@@ -118,6 +118,49 @@ def get_org(org_id: str | ObjectId) -> Optional[dict[str, Any]]:
     return _coll().find_one({"_id": oid}) if oid else None
 
 
+def get_orgs(ids: Iterable[Any]) -> list[dict[str, Any]]:
+    """Return the organization rows for a set of ids (PRD 44's audience join)."""
+    object_ids = [oid for oid in (as_object_id(value) for value in ids) if oid]
+    if not object_ids:
+        return []
+    return list(_coll().find({"_id": {"$in": object_ids}}))
+
+
+def find_org_match(
+    *,
+    name: Optional[str] = None,
+    email: Optional[str] = None,
+    kind: Optional[str] = None,
+) -> Optional[dict[str, Any]]:
+    """Find an organization for an audience member: exact pair, email, then name.
+
+    ``kind`` narrows the search when the caller knows which section it is in;
+    the audience editor leaves it empty so an org on any kind of list resolves.
+    """
+    base: dict[str, Any] = {"kind": kind} if kind else {}
+    normalized_name = normalize_name(name) if name else ""
+    normalized_email = normalize_email(email) if email else ""
+    if normalized_name and normalized_email:
+        found = _coll().find_one(
+            {
+                **base,
+                "name_normalized": normalized_name,
+                "emails.address_normalized": normalized_email,
+            }
+        )
+        if found is not None:
+            return found
+    if normalized_email:
+        found = _coll().find_one(
+            {**base, "emails.address_normalized": normalized_email}
+        )
+        if found is not None:
+            return found
+    if normalized_name:
+        return _coll().find_one({**base, "name_normalized": normalized_name})
+    return None
+
+
 def find_orgs(
     kind: Optional[str] = None,
     has_email: Optional[bool] = None,

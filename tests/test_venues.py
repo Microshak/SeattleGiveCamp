@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 
 from sgc.db import get_db
 from sgc.repo import organizations

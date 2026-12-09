@@ -37,6 +37,7 @@ _OPTIONAL_FIELDS = (
     "sender",
     "email_defaults",
     "audience",
+    "members",
     "legacy_sheet_ids",
 )
 
@@ -250,8 +251,9 @@ def delete_campaign(slug: str, *, confirm: bool = False) -> dict[str, Any]:
     """Delete the campaign and its ``outreach`` rows; return what was removed.
 
     ``confirm=False`` refuses, like :func:`sgc.schema.drop_all`: a caller must
-    pass the explicit confirmation the screen collected.  Lists and templates
-    are not campaign rows: nothing here touches them.
+    pass the explicit confirmation the screen collected.  The list record
+    (``settings`` → ``list:<id>``) and its member ids are deliberately untouched
+    (PRD 43 §7.4, closed by PRD 44), as are the roster rows those ids point at.
     """
     from sgc.repo import outreach
 
@@ -268,13 +270,101 @@ def delete_campaign(slug: str, *, confirm: bool = False) -> dict[str, Any]:
     return {"slug": slug, "name": _clean(source.get("name")), "sends": sends}
 
 
+LIST_KEY_PREFIX = "list:"
+
+
+def get_list(list_id: str) -> Optional[dict[str, Any]]:
+    """The durable list record for *list_id*, or ``None`` (PRD 44).
+
+    The nine collections have no ``lists`` collection.  A list record is a
+    ``settings`` document under ``list:<id>``: it carries the list's name,
+    provenance and member ids, so it survives a campaign delete even though the
+    campaign's own working copy of ``members[]`` goes with the row.
+    """
+    from sgc.repo import settings as settings_repo
+
+    clean = _clean(list_id)
+    if not clean:
+        return None
+    value = settings_repo.get_setting(f"{LIST_KEY_PREFIX}{clean}")
+    return dict(value) if isinstance(value, dict) else None
+
+
+def save_list(
+    list_id: str,
+    name: str,
+    *,
+    source: str = "manual",
+    campaign_slug: str = "",
+    members: Optional[Iterable[dict[str, Any]]] = None,
+) -> dict[str, Any]:
+    """Create or update the list record; its first build time and source stay."""
+    from sgc.repo import settings as settings_repo
+
+    clean_id = _clean(list_id)
+    if not clean_id:
+        raise CampaignError("invalid_list", "A list needs an id.")
+    clean_name = _clean(name) or clean_id
+    existing = get_list(clean_id) or {}
+    record = dict(existing)
+    record.update({"id": clean_id, "name": clean_name})
+    if not _clean(record.get("source")):
+        record["source"] = _clean(source) or "manual"
+    if campaign_slug:
+        record["campaign_slug"] = campaign_slug
+    if members is not None:
+        record["members"] = [
+            {"kind": _clean(item.get("kind")), "id": item.get("id")}
+            for item in members
+            if isinstance(item, dict) and item.get("id") not in (None, "")
+        ]
+    record.setdefault("built_at", utcnow())
+    settings_repo.set_setting(f"{LIST_KEY_PREFIX}{clean_id}", record)
+    return record
+
+
+def set_audience(
+    slug: str,
+    members: Iterable[dict[str, Any]],
+    *,
+    list_id: Optional[str] = None,
+    list_name: Optional[str] = None,
+) -> dict[str, Any]:
+    """Write the campaign's materialised membership (PRD 44's list model)."""
+    values: dict[str, Any] = {
+        "members": [
+            {"kind": _clean(item.get("kind")), "id": item.get("id")}
+            for item in members
+            if isinstance(item, dict) and item.get("id") not in (None, "")
+        ],
+        "updated_at": utcnow(),
+    }
+    if list_id:
+        values["list_id"] = _clean(list_id)
+    if list_name:
+        values["list_name"] = _clean(list_name)
+    result = _coll().update_one({"slug": slug}, {"$set": values})
+    if not result.matched_count:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    updated = get_campaign(slug)
+    if updated is None:  # pragma: no cover - the update just matched this slug
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    return updated
+
+
+def count_for_list(list_id: str) -> int:
+    """How many campaigns currently bind this list id."""
+    clean = _clean(list_id)
+    return _coll().count_documents({"list_id": clean}) if clean else 0
+
+
 def campaign_references(slug: str) -> dict[str, Any]:
     """What one campaign uses: its list, its template and its send records.
 
     There is no list or template collection in the nine, so the labels come
-    from the campaign row (``list_name`` / ``template_name``); the people count
-    is read from ``people`` and ``organizations`` by the audience rules, which
-    is the only membership the console can count today.
+    from the campaign row (``list_name`` / ``template_name``) and the durable
+    list record.  A campaign with ``members[]`` counts that materialised list;
+    an older row falls back to its audience rules.
     """
     from sgc.repo import organizations as orgs_repo
     from sgc.repo import outreach
@@ -287,8 +377,15 @@ def campaign_references(slug: str) -> dict[str, Any]:
     audience = row.get("audience") or {}
     roles = [role for role in audience.get("roles") or [] if role]
     kinds = [kind for kind in audience.get("kinds") or [] if kind]
-    people_count = sum(people_repo.count_people(role=role) for role in roles)
-    orgs_count = sum(orgs_repo.count_orgs(kind=kind) for kind in kinds)
+    # PRD 44: once a campaign has a materialised member list, that is its
+    # audience.  Campaigns imported before the editor existed keep the
+    # audience-rule count as an honest fallback.
+    if isinstance(row.get("members"), list):
+        audience_count = len(row["members"])
+    else:
+        people_count = sum(people_repo.count_people(role=role) for role in roles)
+        orgs_count = sum(orgs_repo.count_orgs(kind=kind) for kind in kinds)
+        audience_count = people_count + orgs_count
 
     list_id = _clean(row.get("list_id"))
     template_id = _clean(row.get("template_id"))
@@ -298,7 +395,7 @@ def campaign_references(slug: str) -> dict[str, Any]:
         "list": {
             "id": list_id,
             "name": _clean(row.get("list_name")) or list_id,
-            "people": people_count + orgs_count,
+            "people": audience_count,
             "has": bool(list_id),
         },
         "template": {
@@ -347,15 +444,20 @@ def list_for_kind(kind: str) -> list[dict[str, Any]]:
 
 __all__ = [
     "CampaignError",
+    "LIST_KEY_PREFIX",
     "campaign_references",
+    "count_for_list",
     "create_campaign",
     "delete_campaign",
     "duplicate_campaign",
     "get_campaign",
+    "get_list",
     "list_campaigns",
     "list_for_kind",
     "list_for_roles",
     "rename_campaign",
+    "save_list",
+    "set_audience",
     "slugs_for_kind",
     "slugs_for_roles",
     "upsert_campaign",

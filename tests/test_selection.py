@@ -27,10 +27,10 @@ def _org(name, email, **kw):
 def test_selection_excludes_contacted_suppressed_and_duplicates(test_db):
     _campaign()
     settings.set_setting("filters", {"stop_words": [], "filter_mode": "true"})
-    kept = _org("Keep Org", "keep@example.test")
+    _org("Keep Org", "keep@example.test")
     _org("Duplicate Org", "KEEP@example.test")
-    suppressed = _org("Suppressed Org", "suppressed@example.test")
-    contacted = _org("Contacted Org", "contacted@example.test")
+    _org("Suppressed Org", "suppressed@example.test")
+    _org("Contacted Org", "contacted@example.test")
     do_not = _org("Do Not Contact", "dnc@example.test")
     organizations.set_do_not_contact(do_not, True)
     suppressions.suppress("suppressed@example.test", "hard_bounce", source="test")

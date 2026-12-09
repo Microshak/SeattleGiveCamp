@@ -129,6 +129,42 @@ def get_person(person_id: str | ObjectId) -> Optional[dict[str, Any]]:
     return _coll().find_one({"_id": oid}) if oid else None
 
 
+def get_people(ids: Iterable[Any]) -> list[dict[str, Any]]:
+    """Return the person rows for a set of ids (PRD 44's audience join)."""
+    object_ids = [oid for oid in (as_object_id(value) for value in ids) if oid]
+    if not object_ids:
+        return []
+    return list(_coll().find({"_id": {"$in": object_ids}}))
+
+
+def find_person_match(
+    *, name: Optional[str] = None, email: Optional[str] = None
+) -> Optional[dict[str, Any]]:
+    """Find a person for the audience's add row: exact pair, then email, then name.
+
+    The pair is tried first so two roster rows that share an address stay
+    distinguishable when both Name and Email are supplied (PRD 44 §7.2).
+    """
+    normalized_name = normalize_name(name) if name else ""
+    normalized_email = normalize_email(email) if email else ""
+    if normalized_name and normalized_email:
+        found = _coll().find_one(
+            {
+                "name_normalized": normalized_name,
+                "emails.address_normalized": normalized_email,
+            }
+        )
+        if found is not None:
+            return found
+    if normalized_email:
+        found = _coll().find_one({"emails.address_normalized": normalized_email})
+        if found is not None:
+            return found
+    if normalized_name:
+        return _coll().find_one({"name_normalized": normalized_name})
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Roster helpers (PRD 42)
 # ---------------------------------------------------------------------------

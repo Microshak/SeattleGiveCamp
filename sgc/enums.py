@@ -81,6 +81,7 @@ FORM_STATUS = ("pending", "submitted", "failed", "skipped", "requires_w9")
 # ``meetup_send`` and ``reddit_post`` are needed by PRD 27's rate-limit state.
 # They are declared here (PRD 24) so no later PRD has to change the schema.
 # ``campaign.*`` records one audit row per campaign verb (PRD 43).
+# ``campaign.audience.*`` records the audience writes (PRD 44).
 RUN_KINDS = (
     "sheet_import",
     "email_send",
@@ -95,6 +96,10 @@ RUN_KINDS = (
     "campaign.rename",
     "campaign.duplicate",
     "campaign.delete",
+    "campaign.audience.add",
+    "campaign.audience.remove",
+    "campaign.audience.field",
+    "campaign.audience.import",
 )
 
 RUN_STATUS = ("running", "ok", "failed", "partial")

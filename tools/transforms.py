@@ -27,7 +27,6 @@ from sgc.normalize import (
     org_dedupe_key,
     parse_datetime,
     person_dedupe_key,
-    slugify,
     to_int,
 )
 
@@ -633,7 +632,7 @@ def people_alum(snapshot, spec):
 
 def _ledger(snapshot: dict[str, Any], spec, *, email_index: int = 2, name_index: int = 0,
             actor_index: int = 1) -> list[dict[str, Any]]:
-    header, rows = snapshot["header"], snapshot["rows"]
+    rows = snapshot["rows"]
     records = []
     for offset, row in enumerate(rows):
         row_number = offset + 2

@@ -72,3 +72,4 @@ the implementing agent's report.
 | 53 | Data & backups | ✅ |
 | 42 | Rosters | ✅ |
 | 43 | Campaigns | ✅ |
+| 44 | Campaign audience | ✅ |

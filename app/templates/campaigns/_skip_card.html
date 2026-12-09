@@ -1,0 +1,31 @@
+{# The skip breakdown card, ported from redesign/volunteer-campaign.html tab 01.
+
+   It is a macro because PRD 46's Queue tab reuses the exact same card.  The
+   order is fixed by PRD 44 §2; the counts always satisfy
+   audience - sum(skipped) == will_send. #}
+{% macro skip_card(summary) -%}
+<div class="card" style="margin-bottom:14px">
+  <div class="card-h"><h2>Who gets skipped</h2></div>
+  <div class="card-b" style="padding-top:8px">
+    <div class="skip">
+      {% for reason in summary.reasons %}
+      <div class="sk">
+        <div class="lb"><b>{{ reason.label }}</b><span>{{ reason.hint }}</span></div>
+        <b class="n{% if reason.count %}{% if reason.key == "bounced" %} no{% elif reason.key != "no_email" %} mid{% endif %}{% endif %}">{{ reason.count }}</b>
+      </div>
+      {% endfor %}
+      <div class="sk tot">
+        <div class="lb"><b>Will actually send</b></div>
+        <b class="n">{{ summary.will_send }}</b>
+      </div>
+    </div>
+    {% if summary.skipped.contacted %}
+    <div class="note warn" style="margin-top:14px">
+      <span class="i">⚠</span>
+      <div>The {{ summary.skipped.contacted }} “already contacted” got a send from another campaign this
+        season. The campaign dedupes across the season, not just inside this list.</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{%- endmacro %}

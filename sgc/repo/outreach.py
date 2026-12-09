@@ -101,6 +101,43 @@ def events(
     return list(cursor)
 
 
+def events_for_campaigns(
+    campaign_slugs: Iterable[str],
+    *,
+    statuses: Iterable[str] = ("sent", "delivered", "replied"),
+    channel: str = "email",
+) -> list[dict[str, Any]]:
+    """Email events for a set of campaigns — PRD 44's "already contacted" join.
+
+    The store passes the other campaigns in the same season; this helper only
+    narrows to sends and projects the fields the breakdown reads.
+    """
+    slugs = [slug for slug in campaign_slugs if slug]
+    if not slugs:
+        return []
+    query: dict[str, Any] = {
+        "campaign_slug": {"$in": slugs},
+        "status": {"$in": [status for status in statuses if status]},
+    }
+    if channel:
+        query["channel"] = channel
+    return list(
+        _coll()
+        .find(
+            query,
+            {
+                "event_key": 1,
+                "campaign_slug": 1,
+                "channel": 1,
+                "status": 1,
+                "at": 1,
+                "recipient.email_normalized": 1,
+            },
+        )
+        .sort([("at", -1), ("_id", 1)])
+    )
+
+
 def claims_for(campaign_slug: str, *, older_than_minutes: Optional[int] = None) -> list[dict[str, Any]]:
     """Queued claims, optionally only ones older than the ambiguity window."""
     query: dict[str, Any] = {"campaign_slug": campaign_slug, "status": "queued"}

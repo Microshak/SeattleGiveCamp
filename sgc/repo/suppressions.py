@@ -118,6 +118,24 @@ def list_suppressions(limit: Optional[int] = None, active_only: bool = False) ->
     return list(cursor)
 
 
+def active_rows() -> list[dict[str, Any]]:
+    """The suppressions that block a send right now, expiry included.
+
+    ``list_suppressions(active_only=True)`` does not look at ``expires_at``; the
+    audience breakdown needs the same rule :func:`active_emails` uses, so it can
+    label a row "bounced" instead of merely knowing the address is blocked.
+    """
+    now = utcnow()
+    return list(
+        _coll().find(
+            {
+                "active": True,
+                "$or": [{"expires_at": None}, {"expires_at": {"$gt": now}}],
+            }
+        )
+    )
+
+
 def reactivate_expired() -> int:
     """Optional maintenance helper: re-enable soft bounces past ``expires_at``."""
     now = utcnow()

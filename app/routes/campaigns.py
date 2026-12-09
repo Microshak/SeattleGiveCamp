@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from app.campaign_stores import (
@@ -44,6 +44,13 @@ CREATE_OPTIONAL = (
 
 def _crumbs(*extra: str) -> list[str]:
     return [*CRUMBS, *extra]
+
+
+def _int(value: Any, default: int = 0) -> int:
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
 
 
 def _wants_json(request: Request) -> bool:
@@ -162,12 +169,22 @@ def campaign_detail(
     created: str = "",
     duplicated: str = "",
     renamed: str = "",
+    audience_event: str = Query("", alias="audience"),
+    import_screen: str = Query("", alias="import"),
+    imported: str = "",
+    new: str = "0",
+    already: str = "0",
+    unknown: str = "0",
+    duplicate: str = "0",
     store: CampaignStore = Depends(get_campaign_store),
 ) -> HTMLResponse:
     """The detail shell: audience, template, delivery and queue tabs."""
     try:
         campaign = store.get(slug)
         references = store.references(slug)
+        audience = store.audience(slug)
+        if import_screen.strip().lower() in ("1", "true", "yes", "on"):
+            audience["show_import"] = True
     except CampaignError as exc:
         if exc.code == "not_found":
             raise HTTPException(status_code=404, detail="Campaign not found") from None
@@ -194,9 +211,18 @@ def campaign_detail(
         {
             "campaign": campaign,
             "references": references,
+            "audience": audience,
             "created": bool(created),
             "duplicated": bool(duplicated),
             "renamed": bool(renamed),
+            "audience_event": audience_event,
+            "imported": bool(imported),
+            "import_counts": {
+                "new": _int(new, 0),
+                "already": _int(already, 0),
+                "unknown": _int(unknown, 0),
+                "duplicate": _int(duplicate, 0),
+            },
             "active_nav": "volunteers.campaigns",
             "crumbs": _crumbs(campaign["name"]),
         },

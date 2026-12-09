@@ -18,9 +18,7 @@ import copy
 import csv
 import hashlib
 import json
-import os
 import sys
-import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,7 +37,7 @@ from pymongo.errors import PyMongoError  # noqa: E402
 
 from sgc.db import get_db  # noqa: E402
 from sgc.normalize import normalize_email, normalize_name  # noqa: E402
-from sgc.repo import campaigns, forms as forms_repo, settings  # noqa: E402
+from sgc.repo import campaigns, settings  # noqa: E402
 from sgc.repo import runs  # noqa: E402
 from sgc.repo._util import utcnow  # noqa: E402
 from sgc.schema import COLLECTIONS, counts  # noqa: E402

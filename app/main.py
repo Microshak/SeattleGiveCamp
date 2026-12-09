@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.middleware import HostGuardMiddleware
 from app.routes import (
+    audience,
     campaigns,
     data,
     home,
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     application.include_router(settings.router)
     application.include_router(volunteers.router)
     application.include_router(campaigns.router)
+    application.include_router(audience.router)
     application.include_router(nonprofits.router)
 
     @application.exception_handler(FactsError)
