@@ -24,6 +24,7 @@ from app.campaign_stores import (
     window_label,
 )
 from app.rosters import changed_fields
+from sgc import pipeline
 from sgc import template_checks, templates_store
 from sgc.audience import audience_summary
 from sgc.config import load_settings
@@ -600,6 +601,8 @@ class FakeCampaignStore:
         }
         #: Optional canned audience rows for the template-preview tests.
         self.audience_rows: list[dict[str, Any]] = []
+        #: Optional override for the Delivery estimate's "will send" count.
+        self.will_send_override: Optional[int] = None
         self.writes: list[str] = []
 
     # -- view models ------------------------------------------------------
@@ -673,6 +676,9 @@ class FakeCampaignStore:
         card["email_defaults"] = row.get("email_defaults") or {}
         card["goal_amount"] = row.get("goal_amount")
         card["sender"] = row.get("sender") or {}
+        card["state"] = pipeline.current_state(row)
+        card["state_label"] = pipeline.STATE_LABELS.get(card["state"], card["state"])
+        card["state_tone"] = pipeline.STATE_TONES.get(card["state"], "new")
         return card
 
     def references(self, slug: str) -> dict[str, Any]:
@@ -711,6 +717,8 @@ class FakeCampaignStore:
                 1 for item in rows if not item.get("skip") and item.get("email")
             )
             empty = audience == 0
+        if self.will_send_override is not None:
+            will_send = self.will_send_override
         return {
             "campaign": {
                 "slug": str(row.get("slug") or ""),
@@ -832,6 +840,37 @@ class FakeCampaignStore:
         row["template_name"] = new_id
         self.writes.append("duplicate_template")
         return new_id
+
+    # -- pipeline (PRD 46) -------------------------------------------------
+
+    def queue_view(
+        self,
+        slug: str,
+        *,
+        audience: Optional[dict[str, Any]] = None,
+        now: Any = None,
+        limit: int = 8,
+    ) -> dict[str, Any]:
+        row = self._row(slug)
+        if audience is None:
+            audience = self.audience(slug)
+        return pipeline.queue_view(
+            row, audience, events=[], runs=[], now=now, limit=limit
+        )
+
+    def set_delivery(
+        self, slug: str, delivery: dict[str, Any]
+    ) -> dict[str, Any]:
+        row = self._row(slug)
+        row["delivery"] = dict(delivery)
+        self.writes.append("set_delivery")
+        return dict(row)
+
+    def set_state(self, slug: str, state: str) -> dict[str, Any]:
+        row = self._row(slug)
+        row["state"] = state
+        self.writes.append("set_state")
+        return dict(row)
 
     # -- verbs ------------------------------------------------------------
 

@@ -68,12 +68,19 @@ OUTREACH_CHANNELS = (
     "other",
 )
 
+# ``bounce`` and ``complaint`` are the literal reasons PRD 46 writes when the
+# worker's sender reports a hard bounce or a spam complaint.  The more specific
+# ``hard_bounce`` / ``spam_complaint`` values predate the console and are still
+# written by the ledger importer; ``sgc.audience`` already treats all four as a
+# block, so accepting them here keeps the validator and the reader in step.
 SUPPRESSION_REASONS = (
     "hard_bounce",
     "soft_bounce",
     "unsubscribe",
     "manual",
     "spam_complaint",
+    "bounce",
+    "complaint",
 )
 
 FORM_STATUS = ("pending", "submitted", "failed", "skipped", "requires_w9")
@@ -118,6 +125,30 @@ CAMPAIGN_KINDS = (
 # ``draft`` is the state a campaign is created in (PRD 43); the other four
 # values predate the console and already exist on the 11 imported rows.
 CAMPAIGN_STATUS = ("draft", "active", "paused", "done", "archived")
+
+#: PRD 46's campaign pipeline.  ``status`` stays the PRD 43 lifecycle field;
+#: ``state`` is the send pipeline and is what the delivery and queue tabs use.
+PIPELINE_STATES = (
+    "draft",
+    "needs_review",
+    "approved",
+    "queued",
+    "sending",
+    "sent",
+    "paused",
+    "cancelled",
+)
+
+#: The events the state endpoint accepts.  The worker uses the two internal
+#: events in ``sgc.pipeline.WORKER_EVENTS`` and never exposes them over HTTP.
+PIPELINE_EVENTS = (
+    "submit_for_review",
+    "approve",
+    "start",
+    "pause",
+    "resume",
+    "cancel",
+)
 
 PIPELINE_STAGES: dict[str, tuple[str, ...]] = {
     "nonprofit": (),

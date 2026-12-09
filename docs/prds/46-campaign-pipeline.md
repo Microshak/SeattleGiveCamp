@@ -101,3 +101,61 @@ python3 -m app.worker --once --dry-run     # reports what it would send, sends n
 A campaign can be approved, started and completed by a process that cannot send twice to the same person, at a
 pace you chose and can see the cost of beforehand — and the button that starts it is on the campaign, not on a
 status screen.
+
+---
+
+## Execution notes
+
+Written by the implementer (PRD 46, build `2026-12`). Read this before PRD 47+.
+
+- **Schema.** `campaigns.state` did not exist in `sgc/schema.py`; the nine
+  collections only had the PRD 43 `status` lifecycle. Added the optional
+  `state` property, `PIPELINE_STATES` / `PIPELINE_EVENTS` in `sgc/enums.py`, and
+  a `pipeline` enum declaration on the campaigns collection. `status` is kept
+  untouched for the list cards and the PRD 43 verbs; `state` is the send
+  pipeline. `schema apply` must be run against any database this build opens —
+  it was run against the disposable local `sgc_test` only; the production
+  `sgc` database was never connected to or written.
+- **Suppression reason.** §7.7 requires `suppressions.reason == "bounce"`, but
+  the validator only allowed `hard_bounce`/`soft_bounce`/`spam_complaint` and
+  MongoDB's enum check would reject the insert. Added `bounce` and `complaint`
+  to `SUPPRESSION_REASONS`; `sgc.audience` already treated both as a block.
+- **Nothing sends.** The PRD says the worker sends "via the existing mailer
+  function". The build constraint for this repository is stricter: the worker
+  may claim, render and record, but must never open SMTP or touch
+  `GMailer/`. Therefore `app/worker.py` has an injected `Sender` protocol and
+  its command line has no sender at all: `--dry-run` reports and a non-dry-run
+  invocation exits 2 with a refusal. `Worker` + `run_forever()` are ready for a
+  deliberately wired real sender in a later change; the tests pass
+  `tests/fixtures/fake_sender.py`. `python -m app.worker --once --dry-run`
+  writes no claim, no `outreach` row and no `runs` row.
+- **Claim key.** `sgc.claim.claim_key` is SHA-1 of
+  `"<slug>:<member_kind>:<member_id>"`, a stable 40-character hex string; the
+  unique index on `outreach.event_key` is still the lock. `claim()` inserts the
+  queued row and returns `None` on `DuplicateKeyError`; a restart therefore
+  finds the key and skips it.
+- **Queue collection name.** The mockup's run metadata says Mongo
+  `messages`; there is no tenth collection. The queue is `outreach`, and the
+  screen says so. The PRD's nine-collection rule wins over the mockup copy.
+- **Estimate.** `continuous_hours` is `count × interval / 3600`, rounded to a
+  tenth; `windowed_days` is the elapsed time from the first planned send to the
+  last one, with the daily window applied (82.2 days for 2,804 × 1,300 s in an
+  08:00–20:00 window). The tab rounds the continuous figure for display, which
+  is where `42 days` comes from — it never prints `42.19d`. Both figures are
+  shown, and the tab recalculates from edited fields through the same page
+  (`?tab=3&interval_seconds=…`) so `console.js` swaps one server-rendered
+  `.js-calc` block; no second formatting implementation exists in JavaScript.
+- **Tab read models.** `sgc/pipeline.delivery_view` and `queue_view` are pure
+  functions over the campaign row plus the PRD 44 audience view. The delivery
+  count is `audience.will_send` (the same number Tab 1 shows), not
+  `len(members)`: a legacy campaign with audience rules but no materialised
+  `members[]` therefore shows 0 until a list exists, consistent with Tab 1.
+- **Worker pacing.** The interval is anchored to the last attempt of any
+  outcome (`sent`, `bounced` or `failed`), not only successful sends, so a
+  bounce consumes its slot instead of immediately trying the next recipient.
+  The campaign moves to `sending` on its first send and to `sent` when the last
+  unclaimed recipient has an outcome.
+- **UI.** Tab 3 ports the mockup's pace card, presets, two `.calc` blocks and
+  the approval gate; Tab 4 ports the run log, `.runmeta`, the queue table and
+  adds a "Worker passes" table when `runs` rows exist. State buttons live on the
+  campaign's Delivery and Queue tabs; there is no separate status screen.

@@ -16,6 +16,7 @@ import re
 from typing import Any, Iterable, Optional
 
 from sgc import audience as audience_lib
+from sgc import pipeline
 from sgc import template_checks
 from sgc import templates_store
 from sgc.repo import campaigns as campaigns_repo
@@ -271,12 +272,107 @@ class CampaignStore:
         card["audience"] = row.get("audience") or {}
         card["email_defaults"] = row.get("email_defaults") or {}
         card["goal_amount"] = row.get("goal_amount")
+        card["signup_url"] = _text(row.get("signup_url"))
         card["sender"] = row.get("sender") or {}
         card["members"] = row.get("members") or []
+        card["state"] = pipeline.current_state(row)
+        card["state_label"] = pipeline.STATE_LABELS.get(card["state"], card["state"])
+        card["state_tone"] = pipeline.STATE_TONES.get(card["state"], "new")
         return card
 
     def references(self, slug: str) -> dict[str, Any]:
         return campaigns_repo.campaign_references(slug)
+
+    # -- pipeline (PRD 46) ------------------------------------------------
+
+    def set_delivery(self, slug: str, delivery: dict[str, Any]) -> dict[str, Any]:
+        """Save the validated pace on the campaign row."""
+        self._campaign_row(slug)
+        return campaigns_repo.set_delivery(slug, delivery)
+
+    def set_state(self, slug: str, state: str) -> dict[str, Any]:
+        """Write one pipeline state; the caller has already checked the edge."""
+        self._campaign_row(slug)
+        return campaigns_repo.set_state(slug, state)
+
+    def queue_view(
+        self,
+        slug: str,
+        *,
+        audience: Optional[dict[str, Any]] = None,
+        now: Any = None,
+        limit: int = 8,
+    ) -> dict[str, Any]:
+        """Tab 4's read model: this campaign's ledger rows plus recent passes."""
+        row = self._campaign_row(slug)
+        if audience is None:
+            audience = self.audience(slug)
+        return pipeline.queue_view(
+            row,
+            audience,
+            events=outreach.events(slug),
+            runs=runs_repo.list_for_slug(pipeline.WORKER_RUN_KIND, slug, limit=5),
+            now=now,
+            limit=limit,
+        )
+
+    def due_campaigns(self, now: Any = None) -> list[dict[str, Any]]:
+        """Every queued/sending campaign, oldest start first.
+
+        The worker still applies the window and interval through
+        :func:`sgc.pipeline.next_send_at`; this only answers "may the worker look
+        at it at all".  A campaign with no ``start_at`` is due immediately.
+        """
+        rows = campaigns_repo.list_campaigns()
+        due: list[dict[str, Any]] = []
+        for row in rows:
+            state = pipeline.current_state(row)
+            if state not in ("queued", "sending"):
+                continue
+            card = self.get(_text(row.get("slug")))
+            if now is not None and pipeline.next_send_at(card, now) > now:
+                continue
+            due.append(card)
+        due.sort(
+            key=lambda card: (
+                str((card.get("delivery") or {}).get("start_at") or ""),
+                card["slug"],
+            )
+        )
+        return due
+
+    def render_message(
+        self, slug: str, recipient: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Render one outbound message for a recipient; writes nothing.
+
+        The worker uses this only to build the message it hands to an injected
+        sender (and to report what a dry run would send).  Nothing here sends.
+        """
+        row = self._campaign_row(slug)
+        template_id = _text(row.get("template_id"))
+        if not template_id:
+            raise CampaignError(
+                "template_missing", "This campaign has no template to render."
+            )
+        if not templates_store.exists(template_id):
+            raise CampaignError(
+                "template_missing",
+                f"The bound template {template_id!r} has no file in GMailer/email.",
+            )
+        body = templates_store.read(template_id)
+        subject = _text((row.get("email_defaults") or {}).get("subject"))
+        values = pipeline.merge_values(row, recipient)
+        plain = templates_store.read_plain_text(template_id)
+        return {
+            "campaign_slug": _text(row.get("slug")),
+            "template_id": template_id,
+            "template_file": f"{template_id}.html",
+            "subject": pipeline.render(subject, values),
+            "html": pipeline.render(body, values),
+            "text": plain
+            or "This email requires an HTML-compatible email client.",
+        }
 
     # -- verbs ------------------------------------------------------------
 

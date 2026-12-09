@@ -122,9 +122,45 @@
     });
   }
 
+  /* PRD 46: while a Delivery pace field is edited, ask the same page for the
+     recalculation and swap only its estimate block. Nothing is saved until
+     the person presses Save pace; a failed recalc leaves the last figures. */
+  function bindEstimate(root) {
+    var form = root.querySelector("form[data-live-estimate]");
+    if (!form) return;
+    var url = form.getAttribute("data-live-estimate");
+    var timer = null;
+    function refresh() {
+      var data = new FormData(form);
+      data.set("tab", "3");
+      var query = new URLSearchParams(data).toString();
+      fetch(url + "?" + query, { credentials: "same-origin" })
+        .then(function (response) { return response.ok ? response.text() : null; })
+        .then(function (html) {
+          if (!html) return;
+          var freshDoc = new DOMParser().parseFromString(html, "text/html");
+          var fresh = freshDoc.querySelector(".js-calc");
+          var current = document.querySelector(".js-calc");
+          if (fresh && current) current.replaceWith(document.importNode(fresh, true));
+        })
+        .catch(function () {});
+    }
+    form.querySelectorAll("[data-live-estimate-field]").forEach(function (field) {
+      field.addEventListener("input", function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(refresh, 250);
+      });
+      field.addEventListener("change", function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(refresh, 250);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindCells(document);
     bindAudience(document);
     bindPreview(document);
+    bindEstimate(document);
   });
 })();

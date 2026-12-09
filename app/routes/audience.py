@@ -21,6 +21,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from app.campaign_stores import AudienceError, CampaignStore, get_campaign_store
 from app.rosters import safe_next
 from app.templating import templates
+from sgc import pipeline
 from sgc.repo.campaigns import CampaignError
 
 router = APIRouter()
@@ -105,6 +106,7 @@ def _render_detail(
 ) -> HTMLResponse:
     """Render Tab 1 inside the full detail shell (the CSV dry-run path)."""
     campaign = store.get(slug)
+    template_view = store.template_view(slug, audience=audience)
     return templates.TemplateResponse(
         request,
         "campaigns/detail.html",
@@ -112,9 +114,13 @@ def _render_detail(
             "campaign": campaign,
             "references": store.references(slug),
             "audience": audience,
-            "template_view": store.template_view(slug, audience=audience),
+            "template_view": template_view,
+            "delivery": pipeline.delivery_view(campaign, audience, template_view),
+            "queue": store.queue_view(slug, audience=audience),
             "active_tab": "1",
             "template_event": "",
+            "delivery_event": "",
+            "state_event": "",
             "created": False,
             "duplicated": False,
             "renamed": False,

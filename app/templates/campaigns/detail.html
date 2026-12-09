@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "partials/empty.html" import empty %}
 
 {% block title %}{{ campaign.name }} · campaign · GiveCamp Console{% endblock %}
 
@@ -7,7 +6,7 @@
 <div class="page-head">
   <div>
     <h1>{{ campaign.name }}
-      <span class="chip st-{{ campaign.state_tone }}" style="vertical-align:5px"><span class="d"></span>{{ campaign.state_label }}</span>
+      <span class="chip st-{{ delivery.state_tone }}" style="vertical-align:5px"><span class="d"></span>{{ delivery.state_label }}</span>
     </h1>
     <p>One unit: the list, the template and the pace. The campaign binds all three — delete it and the list and
        template it borrowed stay exactly as they were.</p>
@@ -39,6 +38,24 @@
 <div class="note ok" style="margin-bottom:16px">
   <span class="i">✓</span>
   <div><b>Duplicated.</b> This copy binds the same list and template as the original, which was not changed.</div>
+</div>
+{% endif %}
+
+{% if delivery_event == "saved" %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Pace saved.</b> {{ "{:,}".format(delivery.count) }} recipient{% if delivery.count != 1 %}s{% endif %}
+    at one every {{ delivery.interval_seconds }} s, inside {{ delivery.window_label }} — continuous
+    {{ delivery.continuous_label }}, windowed {{ delivery.windowed_label }}. Nothing was sent.</div>
+</div>
+{% endif %}
+
+{% if state_event %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>State changed.</b> The campaign is now <b>{{ delivery.state_label }}</b> after
+    <code>{{ state_event }}</code>. {% if state_event == "start" %}It is queued; the worker takes one recipient at a
+    time when the window opens.{% else %}Nothing was sent by this change.{% endif %}</div>
 </div>
 {% endif %}
 
@@ -115,11 +132,19 @@
   <div class="bmeta">one unit · {{ campaign.interval_label }}</div>
 </div>
 
+<div class="statestrip" style="margin-top:12px">
+  {% for step in delivery.steps %}
+  <div class="s{% if step.done %} done{% elif step.now %} now{% endif %}">
+    <span class="n">{% if step.done %}✓{% else %}{{ step.number }}{% endif %}</span>{{ step.label }}
+  </div>
+  {% endfor %}
+</div>
+
 <div class="vtabs" style="margin-top:18px">
-  <input type="radio" name="ct" id="ct1"{% if active_tab != "2" %} checked{% endif %}>
+  <input type="radio" name="ct" id="ct1"{% if active_tab != "2" and active_tab != "3" and active_tab != "4" %} checked{% endif %}>
   <input type="radio" name="ct" id="ct2"{% if active_tab == "2" %} checked{% endif %}>
-  <input type="radio" name="ct" id="ct3">
-  <input type="radio" name="ct" id="ct4">
+  <input type="radio" name="ct" id="ct3"{% if active_tab == "3" %} checked{% endif %}>
+  <input type="radio" name="ct" id="ct4"{% if active_tab == "4" %} checked{% endif %}>
 
   <nav class="tabs">
     <label for="ct1"><span class="tno">01</span>Audience{% if campaign.list.has %} — {{ "{:,}".format(campaign.list.people) }}{% endif %}</label>
@@ -138,44 +163,11 @@
     </div>
 
     <div class="panel">
-      <div class="grid g2" style="align-items:start">
-        <div class="card">
-          <div class="card-h"><h2>Pace</h2><div class="grow"></div><span class="hint">per campaign</span></div>
-          <div class="card-b">
-            <div class="field inline" style="margin-bottom:12px">
-              <label>Interval</label>
-              <span class="pill">{{ campaign.interval_label }}</span>
-            </div>
-            <div class="field inline" style="margin-bottom:12px">
-              <label>Window</label>
-              <span class="pill">{{ campaign.window_label or "not set" }}</span>
-            </div>
-            <div class="field inline">
-              <label>Start</label>
-              <span class="pill">{{ campaign.start_label }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-h"><h2>Delivery</h2></div>
-          <div class="card-b">
-            <div class="note info">
-              <span class="i">ℹ</span>
-              <div>These are the values stored on the campaign. This build does not start, pause or send a
-                campaign; nothing here delivers mail.</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include "campaigns/_delivery.html" %}
     </div>
 
     <div class="panel">
-      <div class="pane">
-        <div class="pane-h"><h2>The queue</h2><div class="grow"></div><span class="hint">{{ references.sends }} send record{% if references.sends != 1 %}s{% endif %}</span></div>
-        <div class="pane-b">
-          {{ empty("Nothing is queued. This build creates, renames, copies and deletes campaigns; it does not send anything.") }}
-        </div>
-      </div>
+      {% include "campaigns/_queue.html" %}
     </div>
   </div>
 </div>

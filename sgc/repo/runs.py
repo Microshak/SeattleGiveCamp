@@ -60,3 +60,12 @@ def list_runs(kind: Optional[str] = None, limit: Optional[int] = None) -> list[d
     if limit:
         cursor = cursor.limit(int(limit))
     return list(cursor)
+
+
+def list_for_slug(kind: str, slug: str, limit: Optional[int] = None) -> list[dict[str, Any]]:
+    """Runs whose ``params.slug`` names one campaign (PRD 46's queue tab)."""
+    query = {"kind": kind, "params.slug": slug}
+    cursor = _coll().find(query).sort([("started_at", -1), ("_id", 1)])
+    if limit:
+        cursor = cursor.limit(int(limit))
+    return list(cursor)

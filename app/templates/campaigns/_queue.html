@@ -1,0 +1,144 @@
+{# Tab 4, ported from redesign/volunteer-campaign.html (04 QUEUE).
+   The left pane is the plan the worker follows; the right pane is the real
+   first rows with their claim status. The worker's passes are listed below
+   only when one has actually run. #}
+{% set slug = campaign.slug %}
+<div class="split">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>What runs when you press Start</h2>
+      <div class="grow"></div>
+      <span class="hint">{{ "{:,}".format(queue.total) }} row{% if queue.total != 1 %}s{% endif %}</span>
+    </div>
+    <div class="pane-b">
+      <div class="runlog">
+        <div class="rstep{% if queue.state in ('approved', 'queued', 'sending', 'sent') %} ok{% endif %}">
+          <span class="ic">{% if queue.state in ('approved', 'queued', 'sending', 'sent') %}✓{% else %}·{% endif %}</span>
+          <span class="tx">campaign is <b>{{ queue.state_label }}</b> — {{ "{:,}".format(queue.total) }} rows read,
+            {{ "{:,}".format(queue.will_send) }} to send</span>
+          <span class="ms">{{ queue.state_label }}</span>
+        </div>
+        <div class="rstep ok">
+          <span class="ic">✓</span>
+          <span class="tx">one deterministic <code>event_key</code> per recipient — the unique insert is the lock</span>
+          <span class="ms">{{ queue.queued }} queued</span>
+        </div>
+        <div class="rstep{% if queue.state == 'sending' %} run{% else %} wait{% endif %}">
+          <span class="ic">{% if queue.state == 'sending' %}▶{% else %}·{% endif %}</span>
+          <span class="tx">first send {{ queue.first_at }} — one message, then sleep
+            {{ delivery.interval_seconds }} s</span>
+          <span class="ms">{{ delivery.interval_human }}</span>
+        </div>
+        <div class="rstep">
+          <span class="ic">·</span>
+          <span class="tx">bounce → a <code>suppressions</code> row, that recipient halts alone</span>
+          <span class="ms">—</span>
+        </div>
+        <div class="rstep">
+          <span class="ic">·</span>
+          <span class="tx">finishes {{ queue.last_at }} · <code>runs</code> records {{ queue.sent }} sent</span>
+          <span class="ms">—</span>
+        </div>
+      </div>
+      <div class="runmeta">
+        <span><b>worker</b> {{ queue.worker }}</span>
+        <span><b>queue</b> Mongo <code>outreach</code> — the unique index is the lock</span>
+      </div>
+    </div>
+    <div class="pane-f">
+      {% for action in queue.actions if action.primary %}
+      <form method="post" action="/campaigns/{{ slug }}/state">
+        <input type="hidden" name="event" value="{{ action.event }}">
+        <button class="btn go sm" type="submit">{{ action.label }}</button>
+      </form>
+      {% endfor %}
+      <a class="btn sm" href="#queue-table">Preview the queue</a>
+      <div style="flex:1"></div>
+      {% for action in queue.actions if action.event == 'pause' %}
+      <form method="post" action="/campaigns/{{ slug }}/state">
+        <input type="hidden" name="event" value="{{ action.event }}">
+        <button class="btn ghost sm" type="submit">{{ action.label }}</button>
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-h">
+      <h2>The queue</h2>
+      <div class="grow"></div>
+      <span class="hint">first {{ queue.shown }} of {{ "{:,}".format(queue.total) }}</span>
+    </div>
+    <div class="tablewrap standalone" style="border:0;border-radius:0" id="queue-table">
+      <table class="data">
+        <thead><tr><th>Recipient</th><th>Status</th><th>Send at</th></tr></thead>
+        <tbody>
+          {% for row in queue.rows %}
+          <tr>
+            <td>{{ row.name or row.email }}
+              {% if row.name and row.email %}<div style="font-size:11px;color:var(--faint)">{{ row.email }}</div>{% endif %}
+            </td>
+            <td>
+              {% if row.status == "skip" %}
+              <span class="pill warn">{{ row.status_label }}</span>
+              {% elif row.status == "sent" %}
+              <span class="pill money">sent</span>
+              {% elif row.status in ("bounced", "failed") %}
+              <span class="pill hot">{{ row.status_label }}</span>
+              {% else %}
+              <span class="pill">queued</span>
+              {% endif %}
+            </td>
+            <td class="mono">{{ row.send_at or "—" }}</td>
+          </tr>
+          {% endfor %}
+          {% if not queue.rows %}
+          <tr><td colspan="3" style="color:var(--faint)">This campaign's list is empty, so nothing is queued.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="pane-f">
+      <span style="font-size:11.5px;color:var(--muted)">
+        {% if queue.remaining %}…{{ "{:,}".format(queue.remaining) }} more · last send {{ queue.last_at }}
+        {% elif queue.total %}{{ queue.total }} row{% if queue.total != 1 %}s{% endif %} · first send {{ queue.first_at }}
+        {% else %}No rows yet.{% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <div class="card-h">
+    <h2>Worker passes</h2>
+    <div class="grow"></div>
+    <span class="hint">one <code>runs</code> row per pass</span>
+  </div>
+  {% if queue.runs %}
+  <div class="tablewrap standalone" style="border:0;border-radius:0">
+    <table class="data">
+      <thead><tr>
+        <th>Started</th><th>Status</th><th class="num">Sent</th><th class="num">Skipped</th>
+        <th class="num">Failed</th><th class="num">Duration</th>
+      </tr></thead>
+      <tbody>
+        {% for run in queue.runs %}
+        <tr>
+          <td class="mono">{{ run.started_label }}</td>
+          <td><span class="pill{% if run.status == 'failed' %} hot{% elif run.status == 'partial' %} warn{% endif %}">{{ run.status }}</span></td>
+          <td class="num">{{ run.sent }}</td>
+          <td class="num">{{ run.skipped }}</td>
+          <td class="num">{{ run.failed }}</td>
+          <td class="num mono">{{ run.duration }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-b">
+    <div class="empty">No worker pass has run for this campaign yet. The dry run
+      (<code>python -m app.worker --once --dry-run</code>) reports what it would send and writes nothing.</div>
+  </div>
+  {% endif %}
+</div>

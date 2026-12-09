@@ -16,7 +16,7 @@ from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
 
 from sgc.db import get_db
-from sgc.enums import CAMPAIGN_KINDS, CAMPAIGN_STATUS
+from sgc.enums import CAMPAIGN_KINDS, CAMPAIGN_STATUS, PIPELINE_STATES
 from sgc.normalize import slugify
 from sgc.repo._util import utcnow
 
@@ -163,6 +163,7 @@ def create_campaign(doc: dict[str, Any]) -> dict[str, Any]:
         "name": name,
         "kind": kind,
         "status": status,
+        "state": "draft",
         "year": _year(doc.get("year")),
         "created_at": now,
         "updated_at": now,
@@ -232,6 +233,7 @@ def duplicate_campaign(slug: str) -> str:
         {
             "slug": new_slug,
             "status": "draft",
+            "state": "draft",
             "created_at": now,
             "updated_at": now,
             "schema_version": 1,
@@ -357,6 +359,49 @@ def count_for_list(list_id: str) -> int:
     """How many campaigns currently bind this list id."""
     clean = _clean(list_id)
     return _coll().count_documents({"list_id": clean}) if clean else 0
+
+
+# ---------------------------------------------------------------------------
+# Pipeline writes (PRD 46)
+# ---------------------------------------------------------------------------
+
+
+def set_delivery(slug: str, delivery: dict[str, Any]) -> dict[str, Any]:
+    """Replace the campaign's ``delivery`` pace (the route validates it first)."""
+    if not isinstance(delivery, dict):
+        raise CampaignError("invalid_delivery", "A delivery pace must be an object.")
+    values = {
+        "delivery": dict(delivery),
+        "updated_at": utcnow(),
+    }
+    result = _coll().update_one({"slug": slug}, {"$set": values})
+    if not result.matched_count:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    updated = get_campaign(slug)
+    if updated is None:  # pragma: no cover - the update just matched this slug
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    return updated
+
+
+def set_state(slug: str, state: str) -> dict[str, Any]:
+    """Write one pipeline state.
+
+    The legal transition is owned by :func:`sgc.pipeline.can_transition`; the
+    route and the worker call it before this write.  This function only refuses
+    a value that is not a pipeline state at all.
+    """
+    clean = _clean(state)
+    if clean not in PIPELINE_STATES:
+        raise CampaignError("invalid_state", f"{state!r} is not a campaign state.")
+    result = _coll().update_one(
+        {"slug": slug}, {"$set": {"state": clean, "updated_at": utcnow()}}
+    )
+    if not result.matched_count:
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    updated = get_campaign(slug)
+    if updated is None:  # pragma: no cover - the update just matched this slug
+        raise CampaignError("not_found", f"No campaign has the slug {slug!r}.")
+    return updated
 
 
 # ---------------------------------------------------------------------------
@@ -551,6 +596,8 @@ __all__ = [
     "save_list",
     "save_template_record",
     "set_audience",
+    "set_delivery",
+    "set_state",
     "set_template",
     "slugs_for_kind",
     "slugs_for_roles",

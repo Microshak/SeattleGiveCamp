@@ -23,6 +23,7 @@ from app.campaign_stores import (
     get_campaign_store,
 )
 from app.templating import templates
+from sgc import pipeline
 
 router = APIRouter()
 
@@ -178,6 +179,12 @@ def campaign_detail(
     duplicate: str = "0",
     tab: str = "1",
     template_event: str = Query("", alias="template"),
+    delivery_event: str = Query("", alias="delivery"),
+    state_event: str = Query("", alias="state"),
+    draft_interval: str = Query("", alias="interval_seconds"),
+    draft_window_start: str = Query("", alias="window_start"),
+    draft_window_end: str = Query("", alias="window_end"),
+    draft_start: str = Query("", alias="start_at"),
     store: CampaignStore = Depends(get_campaign_store),
 ) -> HTMLResponse:
     """The detail shell: audience, template, delivery and queue tabs."""
@@ -188,6 +195,20 @@ def campaign_detail(
         template_view = store.template_view(slug, audience=audience)
         if import_screen.strip().lower() in ("1", "true", "yes", "on"):
             audience["show_import"] = True
+        overrides = {
+            "interval_seconds": draft_interval,
+            "window_start": draft_window_start,
+            "window_end": draft_window_end,
+            "start_at": draft_start,
+        }
+        has_overrides = any(str(value).strip() for value in overrides.values())
+        delivery = pipeline.delivery_view(
+            campaign,
+            audience,
+            template_view,
+            overrides=overrides if has_overrides else None,
+        )
+        queue = store.queue_view(slug, audience=audience)
     except CampaignError as exc:
         if exc.code == "not_found":
             raise HTTPException(status_code=404, detail="Campaign not found") from None
@@ -208,6 +229,15 @@ def campaign_detail(
             },
             status_code=503,
         )
+    requested = str(tab).strip()
+    if requested in ("1", "2", "3", "4"):
+        active_tab = requested
+    elif template_event:
+        active_tab = "2"
+    elif delivery_event or state_event or has_overrides:
+        active_tab = "3"
+    else:
+        active_tab = "1"
     return templates.TemplateResponse(
         request,
         "campaigns/detail.html",
@@ -216,8 +246,12 @@ def campaign_detail(
             "references": references,
             "audience": audience,
             "template_view": template_view,
-            "active_tab": "2" if str(tab).strip() == "2" or template_event else "1",
+            "delivery": delivery,
+            "queue": queue,
+            "active_tab": active_tab,
             "template_event": template_event,
+            "delivery_event": delivery_event,
+            "state_event": state_event,
             "created": bool(created),
             "duplicated": bool(duplicated),
             "renamed": bool(renamed),

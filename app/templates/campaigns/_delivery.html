@@ -1,0 +1,155 @@
+{# Tab 3, ported from redesign/volunteer-campaign.html (03 DELIVERY).
+   The pace is three fields; the estimate below them is computed by
+   sgc.pipeline.estimate and re-rendered by console.js from this same page.
+   Pressing a state button changes the pipeline state only; nothing sends. #}
+{% set slug = campaign.slug %}
+<div class="grid g2" style="align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Pace</h2><div class="grow"></div><span class="hint">per campaign</span></div>
+    <form method="post" action="/campaigns/{{ slug }}/delivery"
+          data-live-estimate="/volunteers/campaigns/{{ slug }}">
+      <div class="card-b">
+        <div class="field inline" style="margin-bottom:12px">
+          <label for="delivery-interval">Interval</label>
+          <input class="input" id="delivery-interval" name="interval_seconds" type="number"
+                 min="60" step="1" value="{{ delivery.interval_seconds }}"
+                 data-live-estimate-field>
+          <span class="unit">seconds</span>
+          <span class="pill">{{ delivery.interval_human }}</span>
+        </div>
+
+        <div class="field" style="margin-bottom:12px">
+          <label>Presets</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            {% for minutes in (2, 10, 19, 45) %}
+            <a class="btn sm{% if delivery.interval_seconds == minutes * 60 %} primary{% endif %}"
+               href="?tab=3&amp;interval_seconds={{ minutes * 60 }}&amp;window_start={{ delivery.window_start }}&amp;window_end={{ delivery.window_end }}&amp;start_at={{ delivery.start_value }}">{{ minutes }} min</a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field inline" style="margin-bottom:10px">
+          <label for="delivery-window-start">Window</label>
+          <input class="input" id="delivery-window-start" name="window_start" value="{{ delivery.window_start }}"
+                 style="width:78px" inputmode="numeric" data-live-estimate-field aria-label="Window start">
+          <span class="unit">to</span>
+          <input class="input" id="delivery-window-end" name="window_end" value="{{ delivery.window_end }}"
+                 style="width:78px" inputmode="numeric" data-live-estimate-field aria-label="Window end">
+          <span class="pill">{% if delivery.window_open %}open now{% else %}closed now{% endif %}</span>
+        </div>
+
+        <div class="field inline">
+          <label for="delivery-start">Start</label>
+          <input class="input" id="delivery-start" name="start_at" type="date" value="{{ delivery.start_value }}"
+                 style="width:152px" data-live-estimate-field>
+          <span class="hint" style="margin:0">{{ delivery.start_label }}</span>
+        </div>
+
+        {% if delivery.invalid_override %}
+        <div class="note warn" style="margin-top:12px">
+          <span class="i">⚠</span>
+          <div>The figures below are the last saved pace: one of these values is not valid yet
+            (interval at least 60 s, start before end, start date not in the past).</div>
+        </div>
+        {% endif %}
+
+        <div class="js-calc">
+          {% if delivery.count %}
+          <div class="calc">
+            <div class="cv">{{ delivery.continuous_label }}</div>
+            <div class="cl">continuous · {{ "{:,}".format(delivery.count) }} email{% if delivery.count != 1 %}s{% endif %}
+              at one every {{ delivery.interval_human }}</div>
+          </div>
+          <div class="calc" style="margin-top:8px">
+            <div class="cv">{{ delivery.windowed_label }}</div>
+            <div class="cl">windowed · inside {{ delivery.window_label }} · last send {{ delivery.finish_label }}</div>
+          </div>
+          {% else %}
+          <div class="calc">
+            <div class="cv">—</div>
+            <div class="cl">No one on this list will receive this campaign yet, so there is no time-to-send
+              to show. Add people on the Audience tab.</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-f" style="display:flex;align-items:center;gap:10px">
+        <span style="flex:1">
+          {% if delivery.next_send_at %}Next permitted send {{ delivery.next_send_label }}.{% else %}Set a start date.{% endif %}
+          The worker obeys this pace; nothing on this screen sends.
+        </span>
+        <button class="btn go sm" type="submit">Save pace</button>
+      </div>
+    </form>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h">
+        <h2>Approval gate</h2>
+        <div class="grow"></div>
+        <span class="chip st-{{ delivery.state_tone }}"><span class="d"></span>{{ delivery.state_label }}</span>
+      </div>
+      <div class="card-b">
+        {% if delivery.approval.ok %}
+        <div class="note ok">
+          <span class="i">✓</span>
+          <div><b>Template checks pass.</b> A person still has to press Approve; the worker never
+            approves its own campaign.</div>
+        </div>
+        {% else %}
+        <div class="note bad">
+          <span class="i">⛔</span>
+          <div><b>The approval gate is closed.</b> {{ delivery.approval.reason }}
+            <a href="?tab=2">Open the Template tab</a>.</div>
+        </div>
+        {% endif %}
+
+        <p style="font-size:12.4px;color:var(--ink-2);line-height:1.65;margin-top:12px">
+          Only an approved campaign may be queued, and only a queued campaign may send. Each state
+          change is a POST; a refusal is a read-only 409 that lists the legal events.
+        </p>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          {% for action in delivery.actions %}
+          <form method="post" action="/campaigns/{{ slug }}/state">
+            <input type="hidden" name="event" value="{{ action.event }}">
+            <button class="btn sm{% if action.primary %} primary{% endif %}{% if action.danger %} danger{% endif %}"
+                    type="submit">{{ action.label }}</button>
+          </form>
+          {% endfor %}
+          {% if not delivery.actions %}
+          <div class="note info" style="margin:0">
+            <span class="i">ℹ</span>
+            <div>This campaign is <b>{{ delivery.state_label }}</b>; there is no further event to fire.</div>
+          </div>
+          {% endif %}
+        </div>
+        {% if delivery.legal_events %}
+        <div style="font-size:11.4px;color:var(--faint);margin-top:10px">
+          Legal from {{ delivery.state_label }}:
+          {% for event in delivery.legal_events %}<code>{{ event }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-f">A state change never sends a message. The worker does that, one claim at a time.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>The pace was already per-campaign</h2><div class="grow"></div><span class="hint">in the .env files</span></div>
+      <div class="card-b">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)">
+          <span><code>.env.university</code></span><b style="font-family:var(--mono)">600 s</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)">
+          <span><code>.env.alumn</code></span><b style="font-family:var(--mono)">1,160 s</b>
+        </div>
+        <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65;margin-top:12px">
+          The alumni campaign already ran at almost twenty minutes between sends; the university one
+          ran at ten. As a campaign field the estimate is visible <i>before</i> you start, and two
+          campaigns can have different paces without anyone editing a shell script.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

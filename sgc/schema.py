@@ -2,7 +2,8 @@
 
 ``python -m sgc.cli schema apply`` creates the nine collections from
 ``docs/mongo-migration/02-target-schema.md``.  Later PRDs may add repository
-helpers but must not add collections, fields or indexes here.
+helpers and, when their PRD needs a field, add that field here and re-run
+``schema apply``; they must not add collections or indexes.
 
 The module is pure data + two functions (:func:`apply`, :func:`check`); it never
 creates a client of its own.
@@ -30,6 +31,7 @@ from sgc.enums import (
     PEOPLE_ROLES,
     PHONE_SOURCES,
     PHONE_STATUS,
+    PIPELINE_STATES,
     RUN_KINDS,
     RUN_STATUS,
     SUPPRESSION_REASONS,
@@ -235,6 +237,10 @@ CAMPAIGNS = CollectionSpec(
             "kind": _enum(CAMPAIGN_KINDS),
             "year": _int(),
             "status": _enum(CAMPAIGN_STATUS),
+            # PRD 46: the send pipeline.  ``status`` is the older PRD 43
+            # lifecycle field; ``state`` is the queue's state machine.  It is
+            # optional so the 11 imported rows (which predate it) still read.
+            "state": _enum(PIPELINE_STATES),
             "goal": _object({"metric": _str(), "target": _int()}, extra=True),
             # PRD 43: a campaign is a binding of a list, a template and a pace.
             # ``list_name`` / ``template_name`` are the display labels stored with
@@ -298,7 +304,7 @@ CAMPAIGNS = CollectionSpec(
         IndexSpec((("year", -1), ("kind", 1)), "ix_campaign_year_kind"),
         IndexSpec((("status", 1),), "ix_campaign_status"),
     ),
-    enums={"kind": CAMPAIGN_KINDS, "status": CAMPAIGN_STATUS},
+    enums={"kind": CAMPAIGN_KINDS, "status": CAMPAIGN_STATUS, "state": PIPELINE_STATES},
 )
 
 ORGANIZATIONS = CollectionSpec(

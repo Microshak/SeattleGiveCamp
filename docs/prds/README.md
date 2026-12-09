@@ -74,3 +74,4 @@ the implementing agent's report.
 | 43 | Campaigns | ✅ |
 | 44 | Campaign audience | ✅ |
 | 45 | Campaign template | ✅ |
+| 46 | Campaign pipeline | ✅ |
