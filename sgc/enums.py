@@ -42,6 +42,12 @@ CHANNEL_PLATFORMS = (
     "devpost",
     "mlh",
     "hackerearth",
+    # PRD 47: the remaining listing sites the design shows as tiles.  They are
+    # platforms, not event data, so a row for one validates the same way.
+    "eventbrite",
+    "handshake",
+    "craigslist",
+    "nextdoor",
     "other",
 )
 
@@ -99,6 +105,10 @@ RUN_KINDS = (
     "report",
     "meetup_send",
     "reddit_post",
+    # PRD 47: one audit row per listing-site browser run, and one for the
+    # human's separate "this is posted" confirmation.
+    "channel.run",
+    "channel.mark_posted",
     "campaign.create",
     "campaign.rename",
     "campaign.duplicate",

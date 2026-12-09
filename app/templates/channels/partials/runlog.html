@@ -1,0 +1,13 @@
+{# The ordered browser steps for one run; the page and the 1.5 s poller share
+   the same markup, so a streamed step and a server-rendered one look alike. #}
+{% macro runlog(run) -%}
+<div class="runlog" id="run-log"{% if run %} data-run-id="{{ run.run_id }}"{% endif %}>
+  {% if run and run.steps %}
+  {% for step in run.steps %}
+  <div class="rstep {{ step.css }}"><span class="ic">{{ step.ic }}</span><span class="tx">{{ step.message }}</span><span class="ms" title="{{ step.at }}">{{ step.time }}</span></div>
+  {% endfor %}
+  {% else %}
+  <div class="rstep"><span class="ic">·</span><span class="tx">No run yet — pick a tile above. The browser fills, screenshots, and stops; nothing goes live without you.</span><span class="ms"></span></div>
+  {% endif %}
+</div>
+{%- endmacro %}

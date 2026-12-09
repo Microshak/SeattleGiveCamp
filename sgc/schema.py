@@ -503,6 +503,10 @@ CHANNELS = CollectionSpec(
             "posted_at": _date_or_null(),
             "posted_by": _str(),
             "skip_reason": _str(),
+            # PRD 47: the last browser run for this listing site.  The status
+            # stays the human's field; these two point at the evidence.
+            "last_run_at": _date_or_null(),
+            "last_run_id": _str(),
             "metrics": _object(
                 {"clicks": _int(), "signups": _int(), "as_of": _date_or_null()}, extra=True
             ),

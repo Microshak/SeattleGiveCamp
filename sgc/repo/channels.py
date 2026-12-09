@@ -72,6 +72,27 @@ def set_copy(channel_id: str, text: str, **meta: Any) -> bool:
     return result.matched_count == 1
 
 
+def record_run(
+    channel_id: str, run_id: str, *, at: Optional[datetime] = None
+) -> bool:
+    """Point a channel at its latest browser run (PRD 47).
+
+    Only ``last_run_at``/``last_run_id`` change: ``status`` stays the human's
+    field, so a run can never mark a listing site posted by itself.
+    """
+    result = _coll().update_one(
+        {"channel_id": channel_id},
+        {
+            "$set": {
+                "last_run_at": at or utcnow(),
+                "last_run_id": str(run_id),
+                "updated_at": utcnow(),
+            }
+        },
+    )
+    return result.matched_count == 1
+
+
 def upsert_seed(doc: dict[str, Any]) -> bool:
     """Insert a seed channel once; never overwrite copy/status/tracked_link.
 

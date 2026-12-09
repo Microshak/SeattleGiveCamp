@@ -19,6 +19,7 @@ from app.middleware import HostGuardMiddleware
 from app.routes import (
     audience,
     campaigns,
+    channels,
     data,
     home,
     integrations,
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     application.include_router(integrations.router)
     application.include_router(settings.router)
     application.include_router(volunteers.router)
+    application.include_router(channels.router)
     application.include_router(campaigns.router)
     application.include_router(pipeline.router)
     application.include_router(audience.router)

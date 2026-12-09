@@ -45,7 +45,7 @@ NAV_GROUPS: list[dict[str, Any]] = [
                 "key": "volunteers.campaigns",
                 "href": "/volunteers/campaigns",
             },
-            {"label": "Websites & listings", "icon": "◎"},
+            {"label": "Websites & listings", "icon": "◎", "key": "volunteers.listings", "href": "/volunteers/listings"},
             {"label": "Communities", "icon": "◍"},
             {"label": "Report", "icon": "▥"},
         ],

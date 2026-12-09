@@ -1,0 +1,30 @@
+{# One listing tile: icon, name, state chip, what the site needs, one action. #}
+{% macro listing_tile(tile) -%}
+<div class="ltile {{ tile.css }}" data-channel-id="{{ tile.channel_id }}" data-run-status-base="{{ tile.run_status_base }}">
+  <div class="lh">
+    <span class="ico" style="{{ tile.icon_style }}">{{ tile.icon }}</span>
+    <b>{{ tile.name }}</b>
+    {{ chip(tile.label, tile.tone) }}
+  </div>
+  <div class="desc">{{ tile.description }}{% if tile.needs %} <span class="u">({{ tile.needs }})</span>{% endif %}</div>
+  {% if tile.state == 'running' %}
+  <div class="progmini"><i style="width:{{ tile.progress }}%"></i></div>
+  {% endif %}
+  <div class="lf">
+    {% if tile.action.kind == 'run' %}
+    <form method="post" action="{{ tile.action.href }}" data-run-form>
+      <button class="btn {{ tile.action.style }} sm" type="submit">{{ tile.action.label }}</button>
+    </form>
+    {% elif tile.action.kind == 'mark' %}
+    <form method="post" action="{{ tile.action.href }}">
+      <button class="btn {{ tile.action.style }} sm" type="submit">{{ tile.action.label }}</button>
+    </form>
+    {% elif tile.action.kind == 'link' %}
+    <a class="btn sm" href="{{ tile.action.href }}" target="_blank" rel="noopener">{{ tile.action.label }}</a>
+    {% else %}
+    <button class="btn {{ tile.action.style }} sm" type="button" disabled{% if tile.action.title is defined %} title="{{ tile.action.title }}"{% endif %}>{{ tile.action.label }}</button>
+    {% endif %}
+    <span class="meta">{{ tile.meta }}</span>
+  </div>
+</div>
+{%- endmacro %}

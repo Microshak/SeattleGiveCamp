@@ -54,6 +54,44 @@ def last_run(kind: str) -> Optional[dict[str, Any]]:
     return _coll().find_one({"kind": kind}, sort=[("started_at", -1)])
 
 
+def get_run(run_id: str | ObjectId) -> Optional[dict[str, Any]]:
+    """One run by id, or ``None`` for a malformed/unknown id (PRD 47)."""
+    oid = as_object_id(run_id)
+    if not oid:
+        return None
+    return _coll().find_one({"_id": oid})
+
+
+def append_step(run_id: str | ObjectId, step: dict[str, Any]) -> bool:
+    """Append one browser step and keep ``params.state`` in step with it.
+
+    The steps live under ``params`` because the run validator already allows a
+    free-form ``params`` object; no new collection or field is needed.
+    """
+    oid = as_object_id(run_id)
+    if not oid:
+        return False
+    result = _coll().update_one(
+        {"_id": oid},
+        {
+            "$push": {"params.steps": step},
+            "$set": {"params.state": step.get("state", "running"), "updated_at": utcnow()},
+        },
+    )
+    return result.matched_count == 1
+
+
+def set_params(run_id: str | ObjectId, values: dict[str, Any]) -> bool:
+    """Merge *values* into ``params`` without touching ``status`` (PRD 47)."""
+    oid = as_object_id(run_id)
+    if not oid:
+        return False
+    update = {f"params.{key}": value for key, value in values.items()}
+    update["updated_at"] = utcnow()
+    result = _coll().update_one({"_id": oid}, {"$set": update})
+    return result.matched_count == 1
+
+
 def list_runs(kind: Optional[str] = None, limit: Optional[int] = None) -> list[dict[str, Any]]:
     query = {"kind": kind} if kind else {}
     cursor = _coll().find(query).sort([("started_at", -1), ("_id", 1)])

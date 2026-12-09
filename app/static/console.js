@@ -1,7 +1,8 @@
-/* The console's only JavaScript. Three progressive enhancements, one module:
+/* The console's only JavaScript. Four progressive enhancements, one module:
    - save one roster or audience cell without a page reload (PRD 42);
    - add or remove campaign-audience rows and refresh the panel (PRD 44);
-   - redraw the campaign template preview 250ms after typing stops (PRD 45).
+   - redraw the campaign template preview 250ms after typing stops (PRD 45);
+   - start a listing run and stream its steps every 1.5s (PRD 47).
    Without this file every form still POSTs and redirects. */
 (function () {
   "use strict";
@@ -157,10 +158,222 @@
     });
   }
 
+  /* PRD 47: start a listing run and stream its steps. The tile's form POSTs;
+     with this file the request is a fetch, the tile turns "running" at once,
+     and GET /channels/{id}/run/{run_id} is read every 1.5 s until it stops. */
+  var RUN_POLL_MS = 1500;
+
+  function runNode(action) {
+    var node;
+    if (action.kind === "run" || action.kind === "mark" || action.kind === "post") {
+      node = document.createElement("form");
+      node.method = "post";
+      node.action = action.href;
+      if (action.kind === "run") node.setAttribute("data-run-form", "");
+      var button = document.createElement("button");
+      button.type = "submit";
+      button.className = "btn " + (action.style || "") + " sm";
+      button.textContent = action.label;
+      node.appendChild(button);
+    } else if (action.kind === "link") {
+      node = document.createElement("a");
+      node.className = "btn " + (action.style || "") + " sm";
+      node.href = action.href;
+      node.target = "_blank";
+      node.rel = "noopener";
+      node.textContent = action.label;
+    } else {
+      node = document.createElement("button");
+      node.type = "button";
+      node.disabled = true;
+      node.className = "btn " + (action.style || "") + " sm";
+      node.textContent = action.label;
+      if (action.title) node.title = action.title;
+    }
+    return node;
+  }
+
+  function paintTile(tile, t) {
+    tile.className = "ltile " + t.css;
+    if (t.run_id) tile.dataset.runId = t.run_id;
+    var icon = tile.querySelector(".lh .ico");
+    if (icon) {
+      icon.setAttribute("style", t.icon_style);
+      icon.textContent = t.icon;
+    }
+    var chip = tile.querySelector(".lh .chip");
+    if (chip) {
+      chip.className = "chip st-" + t.tone;
+      chip.replaceChildren();
+      var dot = document.createElement("span");
+      dot.className = "d";
+      chip.appendChild(dot);
+      chip.appendChild(document.createTextNode(t.label));
+    }
+    var desc = tile.querySelector(".desc");
+    if (desc) {
+      desc.textContent = t.description;
+      if (t.needs) {
+        var unit = document.createElement("span");
+        unit.className = "u";
+        unit.textContent = "(" + t.needs + ")";
+        desc.appendChild(document.createTextNode(" "));
+        desc.appendChild(unit);
+      }
+    }
+    var last = tile.querySelector(".lf");
+    var previous = last && last.firstElementChild;
+    if (previous && t.action) previous.replaceWith(runNode(t.action));
+    var meta = tile.querySelector(".lf .meta");
+    if (meta) meta.textContent = t.meta;
+    var progress = tile.querySelector(".progmini");
+    if (t.state === "running") {
+      if (!progress) {
+        progress = document.createElement("div");
+        progress.className = "progmini";
+        progress.appendChild(document.createElement("i"));
+        if (last) last.before(progress);
+      }
+      progress.querySelector("i").style.width = (t.progress || 15) + "%";
+    } else if (progress) {
+      progress.remove();
+    }
+  }
+
+  function setStarting(tile) {
+    tile.className = "ltile running";
+    var chip = tile.querySelector(".lh .chip");
+    if (chip) {
+      chip.className = "chip st-blue";
+      chip.replaceChildren();
+      var dot = document.createElement("span");
+      dot.className = "d";
+      chip.appendChild(dot);
+      chip.appendChild(document.createTextNode("running"));
+    }
+    var meta = tile.querySelector(".lf .meta");
+    if (meta) meta.textContent = "starting…";
+    var previous = tile.querySelector(".lf").firstElementChild;
+    if (previous) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.disabled = true;
+      button.className = "btn sm";
+      var spin = document.createElement("span");
+      spin.className = "spin";
+      button.appendChild(spin);
+      button.appendChild(document.createTextNode(" Running"));
+      previous.replaceWith(button);
+    }
+  }
+
+  function renderRun(run) {
+    var log = document.getElementById("run-log");
+    if (!log) return;
+    log.dataset.runId = run.run_id;
+    log.replaceChildren();
+    (run.steps || []).forEach(function (step) {
+      var row = document.createElement("div");
+      row.className = "rstep " + step.css;
+      var ic = document.createElement("span");
+      ic.className = "ic";
+      ic.textContent = step.ic;
+      var tx = document.createElement("span");
+      tx.className = "tx";
+      tx.textContent = step.message;
+      var ms = document.createElement("span");
+      ms.className = "ms";
+      ms.textContent = step.time;
+      ms.title = step.at;
+      row.appendChild(ic);
+      row.appendChild(tx);
+      row.appendChild(ms);
+      log.appendChild(row);
+    });
+    var hint = document.querySelector("#run-panel .hint");
+    if (hint && run.hint) hint.textContent = run.hint;
+    var actions = document.getElementById("run-actions");
+    if (actions) {
+      actions.replaceChildren();
+      (run.actions || []).forEach(function (action) {
+        actions.appendChild(runNode(action));
+      });
+    }
+    var evidence = document.getElementById("run-evidence");
+    if (evidence) {
+      evidence.hidden = !run.screenshot;
+      var where = evidence.querySelector(".u");
+      if (where) where.textContent = run.screenshot || "";
+    }
+  }
+
+  function pollRun(tile, base, runId) {
+    fetch(base + "/" + runId, {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin"
+    })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (run) {
+        if (!run) return;
+        renderRun(run);
+        if (run.tile) paintTile(tile, run.tile);
+        if (run.status === "queued" || run.status === "running") {
+          window.setTimeout(function () { pollRun(tile, base, runId); }, RUN_POLL_MS);
+        }
+      })
+      .catch(function () {
+        window.setTimeout(function () { pollRun(tile, base, runId); }, RUN_POLL_MS);
+      });
+  }
+
+  function startRun(form) {
+    var tile = form.closest(".ltile");
+    if (!tile || form.dataset.starting === "1") return;
+    form.dataset.starting = "1";
+    setStarting(tile);
+    var panel = document.getElementById("run-panel");
+    fetch(form.action, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" }
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("run not started");
+        return response.json();
+      })
+      .then(function (run) {
+        var base = tile.getAttribute("data-run-status-base");
+        if (panel) {
+          panel.setAttribute("data-channel-id", tile.getAttribute("data-channel-id"));
+          panel.setAttribute("data-run-status-base", base);
+        }
+        pollRun(tile, base, run.run_id);
+      })
+      .catch(function () { window.location.reload(); });
+  }
+
+  function bindRuns() {
+    document.addEventListener("submit", function (event) {
+      var form = event.target.closest ? event.target.closest("form[data-run-form]") : null;
+      if (!form) return;
+      event.preventDefault();
+      startRun(form);
+    });
+    var panel = document.getElementById("run-panel");
+    var log = document.getElementById("run-log");
+    if (!panel || !log || !log.dataset.runId) return;
+    var state = panel.getAttribute("data-run-status");
+    if (state !== "queued" && state !== "running") return;
+    var channelId = panel.getAttribute("data-channel-id");
+    var tile = document.querySelector('.ltile[data-channel-id="' + channelId + '"]');
+    if (tile) pollRun(tile, panel.getAttribute("data-run-status-base"), log.dataset.runId);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindCells(document);
     bindAudience(document);
     bindPreview(document);
     bindEstimate(document);
+    bindRuns();
   });
 })();

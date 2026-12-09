@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% from "channels/partials/tile.html" import listing_tile %}
+{% from "channels/partials/runlog.html" import runlog %}
+
+{% block title %}Websites &amp; listings · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Websites &amp; listings</h1>
+    <p>Every directory worth being on, as a tile you can act on. Click one and it opens real Chrome, fills the
+       listing, and stops wherever it needs you.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" disabled title="Not in this build">+ Add site</button>
+    <button class="btn primary" type="button" disabled title="Start one tile at a time — nothing queues itself">Start all remaining</button>
+  </div>
+</div>
+
+{% if posted %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Marked posted{% if posted_name %} — {{ posted_name }}{% endif %}.</b> That was your confirmation, not the
+    browser's; the run log keeps the screenshot and timestamps.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Nothing was started.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Tiles unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+<div class="note info" style="margin-bottom:18px">
+  <span class="i">ℹ</span>
+  <div><b>The browser stops one step short.</b> A run opens real Chrome on the persistent profile, fills the
+    listing, takes a screenshot and leaves the final button to you. Check the window, press the site's button
+    yourself, then <b>Mark posted</b> here. Nothing on this screen posts on its own.</div>
+</div>
+
+<div class="seasonbar">
+  <span class="sy">Season</span>
+  <span class="cnt">{{ season }}</span>
+  <span class="cnt">{{ summary.posted }} of {{ summary.total }} posted</span>
+  <div class="bar" style="flex:1;margin:0;max-width:280px"><i class="good" style="width:{{ percent }}%"></i></div>
+  <span class="cnt">{{ summary.needs_you }} need you{% if summary.running %} · {{ summary.running }} running{% endif %}{% if summary.failed %} · {{ summary.failed }} failed{% endif %} · {{ summary.not_started }} not started{% if summary.skipped %} · {{ summary.skipped }} skipped{% endif %}</span>
+  <div class="grow"></div>
+  <span class="pill">Chrome DevTools · CDP</span>
+</div>
+
+{% if not tiles and not data_error %}
+<div class="empty">No listing channels yet. Each tile is a row in <code>channels</code>; import or add the listing
+  sites and this grid fills in.</div>
+{% endif %}
+
+{% for group in groups %}
+<div class="mgroup">
+  <div class="mgh">
+    <h2>{{ group.label }}</h2>
+    <span class="cnt">{{ group.tiles|length }}</span>
+    <div class="tot">{{ group.hint }}</div>
+  </div>
+  <div class="lgrid">
+    {% for tile in group.tiles %}
+    {{ listing_tile(tile) }}
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<div class="card" style="margin-top:18px" id="run-panel"
+     data-channel-id="{{ selected_run.channel_id if selected_run else '' }}"
+     data-run-status="{{ selected_run.status if selected_run else '' }}"
+     data-run-status-base="{% if selected_run and selected_run.channel_id %}/channels/{{ selected_run.channel_id }}/run{% endif %}">
+  <div class="card-h"><h2>What “Start” does</h2><div class="grow"></div><span class="hint">{{ run_hint }}</span></div>
+  <div class="card-b">
+    {{ runlog(selected_run) }}
+    <div class="runmeta">
+      <span><b>browser</b> real Chrome + CDP · profile persists cookies between runs</span>
+      <span><b>on finish</b> screenshot and timestamp written to the run log</span>
+      <span id="run-evidence"{% if not selected_run or not selected_run.screenshot %} hidden{% endif %}>
+        <b>evidence</b> <span class="u">{{ selected_run.screenshot if selected_run else '' }}</span></span>
+    </div>
+    <div class="actions" id="run-actions" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      {% if selected_run %}{% for action in selected_run.actions %}
+      {% if action.kind == 'post' %}
+      <form method="post" action="{{ action.href }}">
+        <button class="btn {{ action.style }} sm" type="submit">{{ action.label }}</button>
+      </form>
+      {% else %}
+      <a class="btn {{ action.style }} sm" href="{{ action.href }}" target="_blank" rel="noopener">{{ action.label }}</a>
+      {% endif %}
+      {% endfor %}{% endif %}
+    </div>
+  </div>
+  <div class="card-f">The sign-in pause only happens once per site — the Chrome profile keeps the session, so the
+    next season's first run usually goes straight through.</div>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Why real Chrome, not a headless driver</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">This is the pattern already used by
+        <code>Consulting/browser.py</code>: start real Chrome with a debugging port, then attach over CDP.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">Automation-flagged browsers
+        trip Cloudflare and get refused at Google sign-in. A normal Chrome with a persistent profile does neither,
+        which is why the logged-in listing sites work at all.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Status comes from the run</h2></div>
+    <div class="card-b">
+      <div class="note bad" style="margin-bottom:10px">
+        <span class="i">⛔</span>
+        <div><b>GeekWire is marked <code>posted</code> in the old deck.</b> When a run meets the reCAPTCHA it
+          stops here as <i>needs you</i>, because the tile reflects the last run, not a hand-set field.</div>
+      </div>
+      <div class="check done"><div class="box"></div><div class="lbl">Every state change is a run with a timestamp</div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">A person presses the site's final button</div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Screenshot stored as evidence<small>so “did it post?” is a glance, not a memory</small></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

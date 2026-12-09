@@ -1,0 +1,387 @@
+{
+  "_comment": "Verification fixture for PRD 47. The nine rows above come from migration/channels.json (the real volunteer-channels-2026 channel rows). The last four are the design-only sites the mockup shows; they have no production channel row. Seed into a disposable sgc_test only; never write this to the production database.",
+  "channels": [
+    {
+      "channel_id": "idealist",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Idealist.org",
+      "platform": "idealist",
+      "target_url": "",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=idealist&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "posted",
+      "priority": 18,
+      "copy": {
+        "text": "Join Seattle GiveCamp in October 2026 for a weekend of innovation and community service! As a volunteer-led, 501(c)(3) nonprofit, Seattle GiveCamp empowers Seattle-area nonprofits by providing pro bono software development and technology solutions. Since 2011, we've hosted hackathons that bring together skilled tech professionals to create impactful digital tools for charities in need.\n\nThis year, we're gathering at Microsoft Building 122 in Redmond, WA, to support eight local nonprofits. Our dedicated volunteers\u2014software developers, designers, database administrators, and project managers\u2014work together to build websites, mobile apps, and custom database tools. By doing so, we help these organizations overcome financial barriers and focus their resources on their core missions.\n\nOver the past 15 years, Seattle GiveCamp has empowered over 150 charities, delivering more than $500,000 in professional technical services annually. Our efforts ensure that every digital solution provided allows nonprofits to retain funding for front-line services.\n\nBe part of our mission to bridge the tech equity gap and make a tangible difference in your community. Sign up today at https://givebutter.com/WlAKAi?utm_source=idealist&utm_medium=listing&utm_campaign=volunteer2026 and join us in transforming goodwill into digital solutions.\n\nFor more information, contact Mike Roshak, Membership Coordinator, at michael@seattlegivecamp.org or call (425) 405-0301.",
+        "format": "markdown"
+      },
+      "posted_at": "2026-09-07T05:36:59.435Z",
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "Verified LIVE 2026 (idealist.org/en/volunteer-opportunity/47a3f83d...). 'Go to Website' -> givebutter.com/WlAKAi?utm_source=idealist&utm_medium=referral (Idealist strips our UTM; points at signup). Not editable without org login.",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "idealist",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": 0
+      }
+    },
+    {
+      "channel_id": "volunteermatch",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "VolunteerMatch.org",
+      "platform": "volunteermatch",
+      "target_url": "",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=volunteermatch&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "posted",
+      "priority": 19,
+      "copy": {
+        "text": "Join Seattle GiveCamp for a transformative weekend of collaboration and innovation! As a volunteer at our upcoming event on October 16th, 2026, at Microsoft Building 122 in Redmond, WA, you'll be part of a vibrant community of tech professionals dedicated to empowering Seattle-area nonprofits. Since 2011, Seattle GiveCamp has successfully supported over 150 local organizations by providing pro bono software development services, injecting over $500,000 annually in professional technical labor back into the community.\n\nOur hackathons bring together developers, designers, database administrators, and project managers to create scalable digital solutions, enabling nonprofits to focus their funding on front-line services. By participating, you'll directly contribute to bridging the tech equity gap, helping organizations overcome financial barriers to technology adoption.\n\nThis is your chance to make a tangible impact, leveraging your skills to support vital community services. Whether you're a seasoned tech professional or eager to learn, your contribution will be invaluable. Join us in transforming community goodwill into operational capacity for nonprofits in need.\n\nSign up today and be a part of this incredible mission: https://givebutter.com/WlAKAi?utm_source=volunteermatch&utm_medium=listing&utm_campaign=volunteer2026\n\nFor more information, contact Mike Roshak, Membership Coordinator, at michael@seattlegivecamp.org or call (425) 405-0301. Let's build a better future together!",
+        "format": "markdown"
+      },
+      "posted_at": "2026-09-07T05:36:59.435Z",
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "Verified: VolunteerMatch merged into Idealist; org970080 redirects to idealist.org org page -> 2026 opportunity (47a3f83d...) -> givebutter signup link. Not editable without org login.",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "volunteermatch",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": 0
+      }
+    },
+    {
+      "channel_id": "benevity",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Benevity",
+      "platform": "benevity",
+      "target_url": "",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=benevity&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "posted",
+      "priority": 20,
+      "copy": {
+        "text": "Join Seattle GiveCamp this October 16th, 2026, at Microsoft Building 122 in Redmond, WA, and make a tangible impact in your community. As a volunteer-led 501(c)(3) nonprofit, Seattle GiveCamp has been empowering Seattle-area nonprofits for 15 years by providing pro bono software development. Our hackathons unite tech professionals to create websites, mobile apps, and custom database tools for charities in need.\n\nBy participating, you'll contribute to closing the tech equity gap, allowing nonprofits to focus their resources on their core missions. Over the years, we've empowered over 150 local organizations and injected over $500,000 in pro bono technical services annually. Your involvement will directly support these efforts, as every solution we develop is retained by the nonprofits, ensuring they can maximize their impact.\n\nJoin us for a weekend of collaboration and innovation, where your skills will transform community goodwill into functional digital tools. Whether you're a software developer, designer, database administrator, or project manager, your expertise is invaluable.\n\nSign up now and log your volunteer hours through your company's Benevity platform. Together, we can deliver scalable solutions and strengthen our community. [https://givebutter.com/WlAKAi?utm_source=benevity&utm_medium=listing&utm_campaign=volunteer2026](https://givebutter.com/WlAKAi?utm_source=benevity&utm_medium=listing&utm_campaign=volunteer2026)\n\nConnect with us on LinkedIn and YouTube to learn more about our impact. Let's build a better future together!\n\nMike Roshak  \nMembership Coordinator  \nmichael@seattlegivecamp.org  \n(425) 405-0301",
+        "format": "markdown"
+      },
+      "posted_at": "2026-09-07T05:36:59.435Z",
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "Cause LIVE: causes.benevity.org/causes/840-472723225 (EIN 47-2723225). Featured/promoted request NOT sent - requires Benevity Causes account login (not held). Needs Mike.",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "benevity",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": 0
+      }
+    },
+    {
+      "channel_id": "geekwire",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "GeekWire event calendar",
+      "platform": "geekwire",
+      "target_url": "",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=geekwire&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "posted",
+      "priority": 21,
+      "copy": {
+        "text": "Join us at Seattle GiveCamp this October 16th, 2026, at Microsoft Building 122, Redmond, WA, for our 15th annual hackathon. As a volunteer-led 501(c)(3) nonprofit, Seattle GiveCamp has been empowering Seattle-area non-profits with pro bono software development since 2011. Over the years, we've supported over 150 local organizations by delivering hundreds of thousands of dollars in professional technical services, enabling charities to focus their resources on their core missions.\n\nThis weekend, we'll bring together a diverse group of tech professionals, including software developers, designers, database administrators, and project managers, to create impactful digital solutions. Our hackathon will focus on building websites, mobile apps, and custom database tools tailored to the needs of nonprofits lacking dedicated tech budgets.\n\nBy participating, you'll be part of a community dedicated to bridging the tech equity gap and enhancing the operational capacity of local charities. Your skills and time will directly contribute to scalable solutions that transform community goodwill into functional digital tools.\n\nJoin us in making a difference. Sign up now at [https://givebutter.com/WlAKAi?utm_source=geekwire&utm_medium=listing&utm_campaign=volunteer2026](https://givebutter.com/WlAKAi?utm_source=geekwire&utm_medium=listing&utm_campaign=volunteer2026).\n\nFor more information, contact Mike Roshak, Membership Coordinator, at michael@seattlegivecamp.org or call (425) 405-0301.",
+        "format": "markdown"
+      },
+      "posted_at": "2026-09-07T22:15:04.418Z",
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "Done (submitted through a different process).",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "geekwire",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": null
+      }
+    },
+    {
+      "channel_id": "linkedin-pnw-groups",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "PNW dev groups + reshare",
+      "platform": "linkedin",
+      "target_url": "",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=linkedin&utm_medium=post&utm_campaign=volunteer2026&utm_content=pnw_groups",
+      "status": "posted",
+      "priority": 22,
+      "copy": {
+        "text": "Calling all past Seattle GiveCamp volunteers! \ud83d\ude80 Seattle GiveCamp 2026 \u2014 our weekend hackathon \u2014 is October 16th, 2026 at Microsoft Building 122 in Redmond, WA, and we'd love to have you back.\n\nSince 2011, Seattle GiveCamp has served 150+ Seattle-area nonprofits with pro bono software development, drawing ~100 volunteers each year. Your skills in software development, design, and project management build websites, apps, and data tools that let local nonprofits stay focused on their missions.\n\nReady to volunteer again? Sign up here: https://givebutter.com/WlAKAi?utm_source=linkedin&utm_medium=post&utm_campaign=volunteer2026&utm_content=pnw_groups\n\nLet's make another weekend count!\n\n\u2014 Mike Roshak, Membership Coordinator \u00b7 michael@seattlegivecamp.org",
+        "format": "markdown"
+      },
+      "posted_at": "2026-09-07T04:26:09.960Z",
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "ask past volunteers to reshare | needs Mike manual login seed \u2014 Chrome launched at .profiles/linkedin (CDP 9224, login page open); copy finalized; targets (linkedin-pnw-groups-targets.md) + reshare-ask list (linkedin-reshare-ask.md) prepared | main post LIVE (urn:li:activity:7502578939295506433); group post LIVE (Tech for Good /groups/2687490/); deferred: more groups + company page (see outreach/linkedin-todo.md); reshare DMs cancelled by Mike",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "linkedin",
+        "medium": "post",
+        "content": "pnw_groups"
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": 0
+      }
+    },
+    {
+      "channel_id": "hackathon-unstop",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Unstop",
+      "platform": "unstop",
+      "target_url": "https://unstop.com/",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=unstop&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "posted",
+      "priority": 23,
+      "copy": {
+        "text": "",
+        "format": "markdown"
+      },
+      "posted_at": "2026-09-06T00:00:00Z",
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "LIVE on Unstop (hackathon listing published 2026-09-06).",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "unstop",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": 0
+      }
+    },
+    {
+      "channel_id": "hackathon-devpost",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Devpost",
+      "platform": "devpost",
+      "target_url": "https://seattle-givecamp-2026.devpost.com/",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=devpost&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "posted",
+      "priority": 24,
+      "copy": {
+        "text": "",
+        "format": "markdown"
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "LIVE: https://seattle-givecamp-2026.devpost.com/ (Oct 16-18, 2026; tracked link in description). Dates verified 2026-09-06.",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "devpost",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": 0
+      }
+    },
+    {
+      "channel_id": "hackathon-mlh",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "MLH (Major League Hacking)",
+      "platform": "mlh",
+      "target_url": "https://mlh.io/",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=mlh&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "skipped",
+      "priority": 25,
+      "copy": {
+        "text": "",
+        "format": "markdown"
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "EVALUATED: MLH event membership is application-based, aimed at student-run hackathons; poor fit for one-off volunteer weekend. Skipped.",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "mlh",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": null
+      }
+    },
+    {
+      "channel_id": "hackathon-hackerearth",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "HackerEarth",
+      "platform": "hackerearth",
+      "target_url": "https://www.hackerearth.com/",
+      "tracked_link": "https://givebutter.com/WlAKAi?utm_source=hackerearth&utm_medium=listing&utm_campaign=volunteer2026",
+      "status": "skipped",
+      "priority": 26,
+      "copy": {
+        "text": "",
+        "format": "markdown"
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [
+        {
+          "text": "EVALUATED: HackerEarth Sprint free tier needs organizer signup+verification; oriented to own submission infra. Skipped for now.",
+          "at": null,
+          "by": "import",
+          "source": "sheet"
+        }
+      ],
+      "utm": {
+        "source": "hackerearth",
+        "medium": "listing",
+        "content": ""
+      },
+      "metrics": {
+        "clicks": null,
+        "signups": null
+      }
+    },
+    {
+      "channel_id": "eventbrite",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Eventbrite",
+      "platform": "eventbrite",
+      "target_url": "https://www.eventbrite.com/",
+      "tracked_link": "",
+      "status": "new",
+      "priority": 27,
+      "copy": {
+        "text": ""
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [],
+      "utm": {},
+      "metrics": {}
+    },
+    {
+      "channel_id": "handshake",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Handshake",
+      "platform": "handshake",
+      "target_url": "https://joinhandshake.com/",
+      "tracked_link": "",
+      "status": "new",
+      "priority": 28,
+      "copy": {
+        "text": ""
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [],
+      "utm": {},
+      "metrics": {}
+    },
+    {
+      "channel_id": "craigslist-volunteers",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Craigslist volunteers",
+      "platform": "craigslist",
+      "target_url": "https://seattle.craigslist.org/",
+      "tracked_link": "",
+      "status": "new",
+      "priority": 29,
+      "copy": {
+        "text": ""
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [],
+      "utm": {},
+      "metrics": {}
+    },
+    {
+      "channel_id": "nextdoor",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Nextdoor",
+      "platform": "nextdoor",
+      "target_url": "https://nextdoor.com/",
+      "tracked_link": "",
+      "status": "new",
+      "priority": 30,
+      "copy": {
+        "text": ""
+      },
+      "posted_at": null,
+      "posted_by": "",
+      "skip_reason": "",
+      "notes": [],
+      "utm": {},
+      "metrics": {}
+    }
+  ]
+}

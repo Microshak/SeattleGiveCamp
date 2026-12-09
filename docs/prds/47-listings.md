@@ -90,3 +90,95 @@ grep -rn "submit" sgc/channels/ | grep -v "stop_before_submit" || echo "no submi
 
 Thirteen listing sites are tiles you can act on, each one either posts for you or tells you exactly why a human
 has to finish it — and nothing goes live without a person pressing the final button.
+
+## Execution notes
+
+- **13 tiles vs 9 real listing rows.** The migrated `channels` data has nine listing rows (Idealist,
+  VolunteerMatch, Benevity, GeekWire, LinkedIn, Unstop, Devpost, MLH, HackerEarth). The mockup's 13 tiles add
+  Eventbrite, Handshake, Craigslist and Nextdoor, which have no channel row. The grid is driven by channel rows,
+  so a real database shows its nine. To run §8's `13` check without writing invented rows to a real database,
+  `tests/fixtures/listing_channels.json` carries all 13: the nine rows copied from `migration/channels.json`
+  plus the four design-only sites, clearly marked as verification fixtures. They are seeded into the
+  disposable `sgc_test` only. The four new platform values were added to `CHANNEL_PLATFORMS`.
+- **The `sgc` changes are additive.** `channel.run` and `channel.mark_posted` were added to `RUN_KINDS`;
+  `last_run_at`/`last_run_id` to the `channels` validator; `runs.get_run/append_step/set_params` and
+  `channels.record_run` are new helpers. `python -m sgc.cli schema apply` updates the validators (on production
+  it adds two optional fields and two enum values; no data changes).
+- **No `app/static/run.js`.** The house rule is one self-hosted JavaScript file, so the 1.5 s poller is a fourth
+  enhancement inside `app/static/console.js`. It POSTs the tile form with `fetch`, paints the tile "running" at
+  once, then polls `GET /channels/{id}/run/{run_id}` and appends each step to `#run-log` without a reload.
+- **The mockup's "continue / bring window forward / cancel" buttons are not built.** §3 defines no resume,
+  focus or cancel endpoint. A `needs_human` tile has **Resume**, which starts a fresh run (the persistent Chrome
+  profile keeps the login), and **Mark posted** is the separate human confirmation. Bringing the window forward
+  would itself need a browser interaction; it is omitted rather than faked.
+- **Posted tiles without `target_url`.** Five of the seven posted real rows have an empty `target_url`, so their
+  "View post" button is disabled with a title ("No live URL is recorded on this channel."). No URL was invented
+  to satisfy the mockup's "every posted tile links to the live URL".
+- **Screenshots are filesystem paths.** PNGs are written under the git-ignored `logs/channel-runs/` and the page
+  and JSON show the path. No static route serves that directory (it is not in §3's route list).
+- **Season, "+ Add site", "Start all remaining".** There is no season field in `channels`; the season bar derives
+  the year from `campaign_slug`. The two page-head buttons are rendered disabled with honest titles because they
+  are not in §3. The mockup's "a new season starts blank" note is omitted — there is no season reset to claim.
+- **Drivers never click anything, not even benign controls.** They fill the first known field for each form and
+  otherwise yield `needs_human` saying what the page actually showed. A renamed selector is a human step, not a
+  wrong fill. With an empty `target_url`, a driver opens the platform's public start page.
+- **The sidebar badge count (3) is not added.** `nav_groups()` would have to query MongoDB on every screen; the
+  count is not a §7 criterion. `tests/test_app_shell.py` was updated for the expected nav change: 8 links and 7
+  "soon" spans instead of 7 and 8.
+- **Verification environment.** `pytest` and the CLI are run from `.venv`; database commands use
+  `SGC_MONGODB_URI=mongodb://127.0.0.1:27017/sgc_test` and `SGC_DB_NAME=sgc_test`. Chrome was not running and
+  nothing listened on :9222, so the §8 POST returns 202 and the run correctly ends `failed` with
+  "Chrome isn't running on :9222 — start it with: …" on the tile; no browser was launched. Offline suite:
+  395 passed, 38 skipped. With the local `sgc_test` environment: 433 passed.
+- **Seeding for the §8 count** (disposable `sgc_test` only; the fixture loader is intentionally not wired to the
+  app):
+
+  ```bash
+  export SGC_MONGODB_URI=mongodb://127.0.0.1:27017/sgc_test SGC_DB_NAME=sgc_test
+  .venv/bin/python -m sgc.cli schema apply
+  .venv/bin/python - <<'PY'
+  import json
+  from datetime import datetime
+  from sgc.repo import channels
+  when = lambda v: datetime.fromisoformat(v.replace("Z", "+00:00")) if v else None
+  for doc in json.load(open("tests/fixtures/listing_channels.json"))["channels"]:
+      item = dict(doc, posted_at=when(doc.get("posted_at")))
+      for note in item.get("notes") or []:
+          note["at"] = when(note.get("at"))
+      channels.upsert_seed(item)
+  PY
+  ```
+- **§8's fourth command and bytecode.** `grep -rn "submit" sgc/channels/` also reads the git-ignored
+  `sgc/channels/__pycache__/*.pyc`, where the compiled `stop_before_submit` name matches and cannot be filtered by
+  text. Remove that directory before the literal command (as the verification run did); the command's stdout is
+  then exactly `no submit clicks`.
+- **Known limitation for the next screen.** A server restart in the middle of a run leaves that run's
+  `params.state = "running"` and the channel's tile stuck on "running"; a second Start is then a 409. The run is
+  written step by step, so the log is not lost, but no startup reconciliation exists in this build.
+
+### Build-lead adjudication, §7.1 and §8's "13" (recorded 2026-12-08)
+
+Decision: **§7.1 passes on mechanism; the number 13 is a design number, not a data number.**
+
+The live production database holds exactly **nine** rows whose platform is in `LISTING_PLATFORMS` — benevity,
+devpost, geekwire, hackerearth, idealist, linkedin, mlh, unstop, volunteermatch — all under campaign
+`volunteer-channels-2026`. The mockup's grid also draws Eventbrite, Craigslist, Nextdoor and Handshake, which
+have no rows in any collection. So a row-driven screen renders **9** tiles on real data, and the §8 `grep -c
+class="ltile` expectation of 13 can only be reached by seeding the four design-only platforms.
+
+Verified by the build lead against a disposable local database seeded from `tests/fixtures/listing_channels.json`
+(9 real rows + the 4 design-only sites): 13 tiles, and the header reconciles exactly with them — `7 of 13 posted`
+and `0 need you · 1 failed · 3 not started · 2 skipped` against 7 posted / 1 failed / 3 new / 2 skipped tiles.
+That is the criterion: the counts match the tiles, whatever the tiles are. Adding the four platforms to
+`CHANNEL_PLATFORMS` means they render the moment a row exists; "+ Add site" is deliberately not built because
+§3 defines no endpoint for it.
+
+Also verified live: `POST /channels/handshake/run` returns 202 with Chrome absent and writes a `channel.run`
+row whose step reads `Chrome isn't running on :9222 — start it with: /usr/bin/google-chrome
+--remote-debugging-port=9222 --user-data-dir=~/.config/sgc-listings about:blank` — a readable sentence, not a
+500. `grep -rn submit sgc/channels/ | grep -v stop_before_submit` prints `no submit clicks`. The drivers do
+`.goto` and `.fill` and never call `.click` at all, so the last action before a human takes over is the
+screenshot. Production was read only: 26 channel rows, zero `channel.run` rows, zero `last_run_at` fields.
+
+Note for whoever runs the literal §8 grep: it also matches `sgc/channels/__pycache__/*.pyc`. Clear that
+git-ignored directory first or grep emits binary-file warnings to stderr (stdout is still `no submit clicks`).
