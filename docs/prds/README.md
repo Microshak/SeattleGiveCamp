@@ -67,3 +67,4 @@ the implementing agent's report.
 | # | PRD | |
 |---|---|---|
 | 40 | Console foundation | ✅ |
+| 41 | Facts | ✅ |

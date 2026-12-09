@@ -13,6 +13,14 @@ from typing import Any, Callable
 from fastapi.templating import Jinja2Templates
 
 from app.settings import Settings
+from sgc.facts import (
+    donate_url,
+    ein,
+    event_dates,
+    event_year,
+    unsubscribe_line,
+    venue_line,
+)
 
 _settings = Settings()
 
@@ -61,7 +69,12 @@ NAV_GROUPS: list[dict[str, Any]] = [
     {
         "label": "Settings",
         "items": [
-            {"label": "Facts", "icon": "⚙"},
+            {
+                "label": "Facts",
+                "icon": "⚙",
+                "key": "settings.facts",
+                "href": "/settings/facts",
+            },
             {"label": "Integrations", "icon": "⇄"},
             {"label": "Data & backups", "icon": "▣"},
         ],
@@ -80,8 +93,35 @@ def _macro(template_name: str, macro_name: str) -> Callable[..., Any]:
     return getattr(module, macro_name)
 
 
+class _Renderer:
+    """A zero-argument facts renderer that works with and without ``()``.
+
+    The design writes ``{{ venue_line }}``; Jinja prints a bare function object
+    rather than calling it, so the global is an object whose ``__str__`` renders
+    the current facts.  ``{{ venue_line() }}`` also returns the string.
+    """
+
+    def __init__(self, renderer: Callable[[], str]) -> None:
+        self._renderer = renderer
+
+    def __call__(self) -> str:
+        return self._renderer()
+
+    def __str__(self) -> str:
+        return self._renderer()
+
+    def __bool__(self) -> bool:
+        return bool(self._renderer())
+
+
 templates.env.globals.update(
     nav_groups=nav_groups,
     chip=_macro("partials/chip.html", "chip"),
     stat=_macro("partials/stat.html", "stat"),
+    venue_line=_Renderer(venue_line),
+    event_dates=_Renderer(event_dates),
+    event_year=_Renderer(event_year),
+    donate_url=_Renderer(donate_url),
+    unsubscribe_line=_Renderer(unsubscribe_line),
+    ein=_Renderer(ein),
 )

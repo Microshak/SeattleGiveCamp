@@ -16,14 +16,15 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.middleware import HostGuardMiddleware
-from app.routes import home, volunteers
+from app.routes import home, settings, volunteers
 from app.settings import load_settings
 from app.templating import templates
+from sgc.facts import FactsError
 
 
 def create_app() -> FastAPI:
     """Build one console application instance."""
-    settings = load_settings()
+    app_settings = load_settings()
     application = FastAPI(
         title="Seattle GiveCamp Console",
         docs_url=None,
@@ -33,11 +34,28 @@ def create_app() -> FastAPI:
     application.add_middleware(HostGuardMiddleware)
     application.mount(
         "/static",
-        StaticFiles(directory=str(settings.static_dir)),
+        StaticFiles(directory=str(app_settings.static_dir)),
         name="static",
     )
     application.include_router(home.router)
+    application.include_router(settings.router)
     application.include_router(volunteers.router)
+
+    @application.exception_handler(FactsError)
+    async def facts_error_handler(
+        request: Request, exc: FactsError
+    ) -> Response:
+        """Show a malformed facts file as a styled page, never a traceback."""
+        return templates.TemplateResponse(
+            request,
+            "errors/facts.html",
+            {
+                "error": str(exc),
+                "active_nav": "settings.facts",
+                "crumbs": ["Settings", "Facts"],
+            },
+            status_code=500,
+        )
 
     @application.exception_handler(StarletteHTTPException)
     async def http_exception_handler(

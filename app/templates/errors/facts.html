@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Facts problem · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>facts.yaml cannot be read</h1>
+    <p>The console refuses to render a guess. Fix the file below and reload this screen.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-b">
+    <div class="note bad">
+      <span class="i">⛔</span>
+      <div><b>The facts file is invalid.</b> {{ error }}</div>
+    </div>
+    <p style="margin-top:12px;font-size:12.8px;color:var(--muted)">
+      <code>facts.yaml</code> lives at the repository root. Every key shown in the
+      error above must exist; a value that is not known yet is written as
+      <code>null</code>, not left out.
+    </p>
+  </div>
+  <div class="card-f">
+    <a href="/volunteers">Back to the roster</a>
+  </div>
+</div>
+{% endblock %}

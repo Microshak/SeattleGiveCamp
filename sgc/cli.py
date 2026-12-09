@@ -384,6 +384,38 @@ def cmd_org(args: argparse.Namespace) -> int:
     return 2
 
 
+# ---------------------------------------------------------------------------
+# PRD 41: event facts
+# ---------------------------------------------------------------------------
+
+
+def cmd_facts(args: argparse.Namespace) -> int:
+    from sgc.facts import (
+        FactsError,
+        dump_facts_yaml,
+        load_facts,
+        publish_facts,
+    )
+
+    if args.facts_command == "show":
+        try:
+            facts = load_facts()
+        except FactsError as exc:
+            print(f"facts: {exc}", file=sys.stderr)
+            return 1
+        print(dump_facts_yaml(facts), end="")
+        return 0
+    if args.facts_command == "publish":
+        try:
+            target = publish_facts()
+        except (FactsError, OSError) as exc:
+            print(f"facts: {exc}", file=sys.stderr)
+            return 1
+        print(f"wrote {target}")
+        return 0
+    return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m sgc.cli", description=__doc__)
     parser.add_argument("--version", action="version", version=f"sgc {__version__}")
@@ -474,6 +506,15 @@ def build_parser() -> argparse.ArgumentParser:
     org_call.add_argument("--note")
     org_call.add_argument("--duration", type=int)
     org_call.set_defaults(func=cmd_org)
+
+    facts = sub.add_parser("facts", help="event facts file")
+    facts_sub = facts.add_subparsers(dest="facts_command", required=True)
+    facts_show = facts_sub.add_parser("show", help="print the validated facts.yaml")
+    facts_show.set_defaults(func=cmd_facts)
+    facts_publish = facts_sub.add_parser(
+        "publish", help="write dist/facts.json for the WordPress theme"
+    )
+    facts_publish.set_defaults(func=cmd_facts)
     return parser
 
 

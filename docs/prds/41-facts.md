@@ -111,3 +111,67 @@ grep -rn "47-2723225" app/ sgc/ --include=*.py --include=*.html | grep -v tests 
 
 Changing the venue is one field on one screen, and every email, every page and every grant form updates —
 with no way to leave a stale date behind.
+
+## Execution notes
+
+Executed 2026-12-08 against the PRD 40 shell. No new dependency, no schema or collection change.
+
+- `facts.yaml` matches §3: dates and venue are `null`, the year is 2027, and the EIN/links are the
+  only real values.
+- `sgc/facts.py` uses PyYAML 6.0.3, already present in `.venv`; `requirements.txt` is unchanged and
+  no package was added. YAML is the file format the PRD specifies.
+- `sgc/facts.py` validates with pydantic (`extra="forbid"`), caches on the file's
+  `(mtime_ns, size, inode)`, and `write_facts()` serialises, re-validates the exact text that will
+  land on disk, writes a temp file beside the target, `fsync`s it and calls `os.replace`.
+- Jinja would print a bare function object for the design's `{{ venue_line }}`, so
+  `app/templating.py` registers small callable wrappers: both `{{ venue_line }}` and
+  `{{ venue_line() }}` return the string.
+- Placeholders: `venue_line`, `event_dates` and `event_year` as documented. `donate_url` returns
+  `""` when the link is empty so a caller can omit the button. `unsubscribe_line` is the plain line
+  "Unsubscribe: reply to this email." because no public unsubscribe endpoint exists. `ein` is
+  "EIN not set" when empty.
+- Deliberate mockup deviations:
+  - "Venue status" and "UTM campaign" have no key in §3's shape, so they are not on the form.
+  - Tiers are editable rows instead of the mockup's "Edit tiers" button; adding/removing tiers is
+    not built (this stack has no JS).
+  - "Publish to WordPress" is not a button: §4 forbids any WordPress write. The publish card shows
+    `dist/facts.json`, the CLI command and the rsync line.
+  - "View diff" is a disabled button; diffing is out of scope.
+  - The mockup's "Current spread" card is stale sample data. It is replaced by a truthful "Rendered
+    right now" card using the same `.kv` markup, so the placeholders are visible.
+  - Fields are grouped into stacked `.pane`s (Event, Organization, Links & contact, Tiers) instead
+    of one pane; the existing `.pane` classes are reused.
+  - "Used by" is a hint under every field plus the mockup's "What depends on this" card, not a
+    third column; the mockup's form is full-width.
+  - The pane hint says "repo root · the only copy" instead of the mockup's fake version/editor/time;
+    change history is out of scope (§4).
+- Criteria 2 and 4 name "the template screen". No template or preview screen exists in `app/`
+  (PRD 40 shipped the roster only) and §6 does not add one, so the email-preview clause cannot be
+  demonstrated here. The renderer side is verified: `{{ venue_line }}` renders exactly
+  `venue announced soon`, and a venue saved through `POST /settings/facts` changes `{{ venue_line }}`
+  on the next render with no code edit. The template-screen PRD should call these globals.
+- The flash is the `?saved=1` query parameter on the 303 redirect; the PRD 40 shell has no session
+  middleware and this PRD did not add one.
+- `SGC_FACTS_PATH` is a test/tooling override for the facts file; normal runs use the repo-root
+  `facts.yaml`. It is a path, not a secret.
+- `tests/fixtures/facts.yaml` is fake data for the offline tests, per BRIEF rule 7.
+- `dist/facts.json` is generated; `dist/` is already in `.gitignore`.
+
+### Build-lead adjudication, §7.2 and §7.4 (recorded 2026-12-08)
+
+Decision: **deferred to PRD 45, not waived.**
+
+§7.2 and §7.4 each have two halves. The half this PRD owns is met and verified against the committed
+tree: `{{ venue_line }}` renders exactly `venue announced soon`; `{{ event_dates }}` renders exactly
+`dates announced soon`; a venue saved through `POST /settings/facts` changes the rendered value on the
+next request with no code edit (`test_saving_a_venue_changes_every_renderer_next_request`).
+
+The other half — "in the email preview on the template screen" and "every template preview" — refers to a
+screen that no PRD before 45 builds. Building a preview here would break §3 ("In scope" lists no such
+screen) and would pre-empt PRD 45, which owns the template screen and its live preview. The smallest
+honest action is to leave the renderers in place and close the clause where the screen actually exists.
+
+Binding on PRD 45, checked by the build lead before that PRD is ticked: the volunteer and nonprofit
+template previews must call `{{ venue_line }}` and `{{ event_dates }}` (never a hardcoded venue or date),
+the phrase `venue announced soon` must be visible in the preview while `facts.yaml` has `venue: null`, and
+saving a venue on `/settings/facts` must change the preview on the next request.

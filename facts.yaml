@@ -1,0 +1,33 @@
+event:
+  name: Seattle GiveCamp
+  year: 2027
+  dates:
+    start: null
+    end: null
+  venue: null
+  format: in-person
+org:
+  legal_name: Seattle GiveCamp
+  ein: 47-2723225
+  status: 501(c)(3)
+  address:
+    line1: ''
+    city: ''
+    state: WA
+    zip: ''
+  founded: 2009
+links:
+  site: https://seattlegivecamp.org
+  donate: https://givebutter.com/WlAKai
+  apply: ''
+  volunteer_signup: ''
+contact:
+  email: michael@seattlegivecamp.org
+  phone: null
+tiers:
+- name: Platinum
+  amount: 5000
+- name: Gold
+  amount: 2500
+- name: Silver
+  amount: 1000

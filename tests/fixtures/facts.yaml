@@ -1,0 +1,34 @@
+# Test fixture only. Not event data: every value here is deliberately fake.
+event:
+  name: Test GiveCamp
+  year: 2031
+  dates:
+    start: null
+    end: null
+  venue: null
+  format: in-person
+org:
+  legal_name: Test GiveCamp
+  ein: 00-0000000
+  status: 501(c)(3)
+  address:
+    line1: ''
+    city: ''
+    state: WA
+    zip: ''
+  founded: 2001
+links:
+  site: https://example.test
+  donate: https://example.test/donate
+  apply: ''
+  volunteer_signup: ''
+contact:
+  email: facts@example.test
+  phone: null
+tiers:
+- name: Platinum
+  amount: 5000
+- name: Gold
+  amount: 2500
+- name: Silver
+  amount: 1000

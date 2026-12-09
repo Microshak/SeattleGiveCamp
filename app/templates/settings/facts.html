@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Facts · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Facts</h1>
+    <p>The single source of truth. Every template, every channel copy, every letter and the WordPress
+       event page render from this — so changing the venue happens once.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" disabled title="Not in this prototype">View diff</button>
+    <button class="btn primary" type="submit" form="facts-form">Save &amp; re-render</button>
+  </div>
+</div>
+
+{% if saved %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Saved.</b> Every template that reads <code>facts.yaml</code> re-renders on its next request.
+    No code was edited.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Not saved.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if values.venue_is_set %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>The venue is set.</b> Every surface renders the value from this file; saving a new venue
+    re-renders all of them.</div>
+</div>
+{% else %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>The venue is unset.</b> That is deliberate. While it is empty, every surface renders
+    “venue announced soon” rather than a building we lost. This is the guard against stale copy.</div>
+</div>
+{% endif %}
+
+<div class="split">
+  <form id="facts-form" method="post" action="/settings/facts">
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>facts.yaml · Event</h2><div class="grow"></div><span class="hint">repo root · the only copy</span></div>
+      <div class="pane-b">
+        <div class="form">
+          <div class="form-row">
+            <div class="field">
+              <label for="event_name">Event name</label>
+              <input id="event_name" name="event_name" value="{{ values.event_name }}" required>
+              <div class="hint">Used by: {{ used_by['event.name'] }}</div>
+            </div>
+            <div class="field">
+              <label for="event_year">Year</label>
+              <input id="event_year" name="event_year" type="number" value="{{ values.event_year }}" required>
+              <div class="hint">Used by: {{ used_by['event.year'] }}</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="start_date">Start date</label>
+              <input id="start_date" name="start_date" type="date" value="{{ values.start_date }}">
+              <div class="hint">Used by: {{ used_by['event.dates'] }}</div>
+            </div>
+            <div class="field">
+              <label for="end_date">End date</label>
+              <input id="end_date" name="end_date" type="date" value="{{ values.end_date }}">
+              <div class="hint">Used by: {{ used_by['event.dates'] }}</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="venue_name">Venue</label>
+            <input id="venue_name" name="venue_name" class="{% if not values.venue_is_set %}empty{% endif %}" placeholder="— not confirmed —" value="{{ values.venue_name }}">
+            {% if not values.venue_is_set %}
+            <div class="relay">
+              <span>⛔</span>
+              <div>Impossible to render stale copy: while this is empty, the venue line resolves to
+                <b>“venue announced soon”</b> in every template.</div>
+            </div>
+            {% endif %}
+            <div class="hint">Used by: {{ used_by['event.venue'] }}</div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="venue_address">Street address</label>
+              <input id="venue_address" name="venue_address" value="{{ values.venue_address }}">
+              <div class="hint">Used by: {{ used_by['event.venue'] }}</div>
+            </div>
+            <div class="field">
+              <label for="venue_city">City</label>
+              <input id="venue_city" name="venue_city" value="{{ values.venue_city }}">
+              <div class="hint">Used by: {{ used_by['event.venue'] }}</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="venue_state">State</label>
+              <input id="venue_state" name="venue_state" value="{{ values.venue_state }}">
+              <div class="hint">Used by: {{ used_by['event.venue'] }}</div>
+            </div>
+            <div class="field">
+              <label for="venue_zip">ZIP</label>
+              <input id="venue_zip" name="venue_zip" value="{{ values.venue_zip }}">
+              <div class="hint">Used by: {{ used_by['event.venue'] }}</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="event_format">Format</label>
+            <input id="event_format" name="event_format" value="{{ values.event_format }}">
+            <div class="hint">Used by: {{ used_by['event.format'] }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>facts.yaml · Organization</h2><div class="grow"></div><span class="hint">letters, grants, WordPress</span></div>
+      <div class="pane-b">
+        <div class="form">
+          <div class="form-row">
+            <div class="field">
+              <label for="org_legal_name">Legal name</label>
+              <input id="org_legal_name" name="org_legal_name" value="{{ values.org_legal_name }}" required>
+              <div class="hint">Used by: {{ used_by['org.legal_name'] }}</div>
+            </div>
+            <div class="field">
+              <label for="org_ein">EIN</label>
+              <input id="org_ein" name="org_ein" value="{{ values.org_ein }}" required>
+              <div class="hint">Used by: {{ used_by['org.ein'] }}</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="org_status">Tax status</label>
+              <input id="org_status" name="org_status" value="{{ values.org_status }}" required>
+              <div class="hint">Used by: {{ used_by['org.status'] }}</div>
+            </div>
+            <div class="field">
+              <label for="org_founded">Founded</label>
+              <input id="org_founded" name="org_founded" type="number" value="{{ values.org_founded }}" required>
+              <div class="hint">Used by: {{ used_by['org.founded'] }}</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="address_line1">Address line 1</label>
+            <input id="address_line1" name="address_line1" value="{{ values.address_line1 }}">
+            <div class="hint">Used by: {{ used_by['org.address'] }}</div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="address_city">City</label>
+              <input id="address_city" name="address_city" value="{{ values.address_city }}">
+              <div class="hint">Used by: {{ used_by['org.address'] }}</div>
+            </div>
+            <div class="field">
+              <label for="address_state">State</label>
+              <input id="address_state" name="address_state" value="{{ values.address_state }}">
+              <div class="hint">Used by: {{ used_by['org.address'] }}</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="address_zip">ZIP</label>
+            <input id="address_zip" name="address_zip" value="{{ values.address_zip }}">
+            <div class="hint">Used by: {{ used_by['org.address'] }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" style="margin-bottom:14px">
+      <div class="pane-h"><h2>facts.yaml · Links &amp; contact</h2><div class="grow"></div><span class="hint">every email footer</span></div>
+      <div class="pane-b">
+        <div class="form">
+          <div class="form-row">
+            <div class="field">
+              <label for="link_site">Website</label>
+              <input id="link_site" name="link_site" value="{{ values.link_site }}">
+              <div class="hint">Used by: {{ used_by['links.site'] }}</div>
+            </div>
+            <div class="field">
+              <label for="link_donate">Donate URL</label>
+              <input id="link_donate" name="link_donate" value="{{ values.link_donate }}">
+              <div class="hint">Used by: {{ used_by['links.donate'] }}</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="link_apply">Nonprofit application link</label>
+              <input id="link_apply" name="link_apply" value="{{ values.link_apply }}">
+              <div class="hint">Used by: {{ used_by['links.apply'] }}</div>
+            </div>
+            <div class="field">
+              <label for="link_volunteer_signup">Volunteer signup link</label>
+              <input id="link_volunteer_signup" name="link_volunteer_signup" value="{{ values.link_volunteer_signup }}">
+              <div class="hint">Used by: {{ used_by['links.volunteer_signup'] }}</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="contact_email">Contact email</label>
+              <input id="contact_email" name="contact_email" type="email" value="{{ values.contact_email }}">
+              <div class="hint">Used by: {{ used_by['contact.email'] }}</div>
+            </div>
+            <div class="field">
+              <label for="contact_phone">Contact phone</label>
+              <input id="contact_phone" name="contact_phone" value="{{ values.contact_phone }}">
+              <div class="hint">Used by: {{ used_by['contact.phone'] }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-h"><h2>facts.yaml · Sponsorship tiers</h2><div class="grow"></div><span class="hint">deck and sponsor emails</span></div>
+      <div class="pane-b">
+        <div class="form">
+          {% for tier in values.tiers %}
+          <div class="form-row">
+            <div class="field">
+              <label for="tier_name_{{ loop.index0 }}">Tier {{ loop.index }} name</label>
+              <input id="tier_name_{{ loop.index0 }}" name="tier_name_{{ loop.index0 }}" value="{{ tier.name }}">
+              <div class="hint">Used by: {{ used_by['tiers'] }}</div>
+            </div>
+            <div class="field">
+              <label for="tier_amount_{{ loop.index0 }}">Amount (USD)</label>
+              <input id="tier_amount_{{ loop.index0 }}" name="tier_amount_{{ loop.index0 }}" type="number" min="0" value="{{ tier.amount }}">
+              <div class="hint">Used by: {{ used_by['tiers'] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+          {% if not values.tiers %}
+          <div class="empty">No sponsorship tiers set. Add them to facts.yaml by hand.</div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="pane-f">
+        <span style="flex:1;font-size:11.5px;color:var(--muted)">Saved atomically as <code>facts.yaml</code> · every template re-renders on its next request</span>
+        <a class="btn sm" href="/settings/facts">Discard</a>
+        <button class="btn primary sm" type="submit">Save &amp; re-render</button>
+      </div>
+    </div>
+  </form>
+
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><h2>What depends on this</h2><div class="grow"></div><span class="hint">on save</span></div>
+      <div class="card-b">
+        <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">✉</div><b>10 email templates</b><span class="m">re-render</span></div>
+        <div class="who"><div class="avatar" style="background:#192c4d;color:#91abe3">◈</div><b>26 channel copies</b><span class="m">re-render</span></div>
+        <div class="who"><div class="avatar" style="background:#1b4b45;color:#aeebe5">⎙</div><b>Acknowledgment letters</b><span class="m">∞ future</span></div>
+        <div class="who"><div class="avatar" style="background:#4d3419;color:#e5aa97">▤</div><b>Sponsorship deck (PDF)</b><span class="m">regenerate</span></div>
+        <div class="who"><div class="avatar" style="background:#2a194d;color:#a884e0">◆</div><b>print flyer</b><span class="m">regenerate</span></div>
+        <div class="who"><div class="avatar" style="background:#1e482b;color:#abeac3">⌂</div><b>WordPress facts.json</b><span class="m">publish</span></div>
+      </div>
+      <div class="card-f">One save. Six downstream artefacts. That is the entire point of this screen.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><h2>Rendered right now</h2><div class="grow"></div><span class="hint">from facts.yaml</span></div>
+      <div class="card-b">
+        <dl class="kv">
+          <dt>venue_line</dt><dd>{{ venue_line }}</dd>
+          <dt>event_dates</dt><dd>{{ event_dates }}</dd>
+          <dt>event_year</dt><dd>{{ event_year }}</dd>
+          <dt>EIN</dt><dd>{{ ein }}</dd>
+          <dt>donate_url</dt><dd>{% if donate_url() %}{{ donate_url() }}{% else %}not set{% endif %}</dd>
+          <dt>unsubscribe_line</dt><dd>{{ unsubscribe_line }}</dd>
+        </dl>
+      </div>
+      <div class="card-f">The same globals every email, page and form calls. No template can print a stale date.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Publish</h2></div>
+      <div class="card-b">
+        <p style="font-size:12.6px;color:var(--muted);margin-bottom:10px">
+          WordPress reads a static file, not an endpoint — the console never leaves this machine.
+        </p>
+        <pre style="background:#12172a;color:#c9d0ea;border:1px solid #2a3052;padding:11px 13px;border-radius:7px;font-family:var(--mono);font-size:11.4px;line-height:1.7;overflow-x:auto">dist/facts.json   <span style="color:#7b86ad">← written by the command below</span>
+python -m sgc.cli facts publish
+rsync → wp-host:/public_html/facts.json</pre>
+        <div class="hint" style="margin-top:10px">The console never writes to the site. Run the command here; the site pulls the file.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
