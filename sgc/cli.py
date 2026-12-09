@@ -8,7 +8,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import sys
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
@@ -17,8 +22,11 @@ from bson import json_util
 from pymongo.errors import PyMongoError
 
 from sgc import __version__
+from sgc import backup as backup_lib
 from sgc.config import REPO_ROOT, load_settings, redact
-from sgc.db import get_db, ping, reset_client
+from sgc.db import get_client, get_db, ping, reset_client
+from sgc.enums import HEARTBEAT_RUN_KIND
+from sgc.repo import runs as runs_repo
 from sgc.schema import COLLECTIONS, apply, check, counts, drop_all
 
 NATURAL_KEYS = {
@@ -460,6 +468,259 @@ def cmd_ro_user(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# PRD 56: one command that says what is broken and what to do about it
+# ---------------------------------------------------------------------------
+
+DOCTOR_OK = "ok"
+DOCTOR_WARN = "warn"
+DOCTOR_FAIL = "fail"
+
+#: Seconds the app probe and the Mongo server selection may take.
+DOCTOR_TIMEOUT = 5.0
+
+#: Free space the filesystem holding the repo must keep.
+DOCTOR_MIN_FREE_BYTES = 1024**3  # 1 GiB
+
+#: A heartbeat older than this is a stopped worker: two missed beats at the
+#: worker's one-a-minute cadence (PRD 56 §7.6 — "stopped for 2 minutes reports
+#: fail").  §3 words the same check as "a runs row in the last 5 minutes"; a
+#: 5-minute window would still be green after two minutes of silence, so the
+#: acceptance criterion's number is the one implemented.  See the PRD's
+#: Execution notes.
+WORKER_STALE_SECONDS = 120.0
+
+
+@dataclass(frozen=True)
+class DoctorLine:
+    """One check: its name, the status word, and a reason a person can act on."""
+
+    name: str
+    status: str
+    detail: str
+
+
+def _doctor_age(seconds: float) -> str:
+    """``42s`` / ``2m 05s`` / ``1h 03m`` — short enough for one table line."""
+    total = int(max(0.0, seconds))
+    if total < 60:
+        return f"{total}s"
+    minutes, rest = divmod(total, 60)
+    if minutes < 60:
+        return f"{minutes}m {rest:02d}s"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes:02d}m"
+
+
+def _doctor_mongo() -> DoctorLine:
+    """Mongo answers?  The one line whose fix is a ``sudo`` command."""
+    try:
+        # A stopped mongod must not hang the whole doctor for the driver's
+        # default ten seconds; the cached client is created with this bound.
+        get_client(serverSelectionTimeoutMS=int(DOCTOR_TIMEOUT * 1000))
+    except Exception:
+        pass  # ping() reports a configuration problem itself
+    result = ping()
+    if result.get("ok"):
+        version = str(result.get("version") or "unknown")
+        return DoctorLine(
+            "mongo", DOCTOR_OK, f"connected to {result.get('db')} (server {version})"
+        )
+    error = " ".join(str(result.get("error") or "no answer").split())
+    if len(error) > 140:
+        error = error[:137].rstrip() + "..."
+    return DoctorLine(
+        "mongo", DOCTOR_FAIL, f"{error} — start it with: sudo systemctl start mongod"
+    )
+
+
+def _doctor_schema(mongo_ok: bool) -> DoctorLine:
+    """Do the collections, indexes and validators match ``sgc/schema.py``?"""
+    if not mongo_ok:
+        return DoctorLine("schema", DOCTOR_WARN, "not checked: MongoDB is down")
+    try:
+        report = check(get_db())
+    except Exception as exc:
+        return DoctorLine("schema", DOCTOR_WARN, f"not checked: {exc}")
+    if report.ok:
+        return DoctorLine(
+            "schema",
+            DOCTOR_OK,
+            f"{len(report.collections)} collections match sgc/schema.py",
+        )
+    shown = "; ".join(report.problems[:3])
+    extra = f" (+{len(report.problems) - 3} more)" if len(report.problems) > 3 else ""
+    return DoctorLine(
+        "schema",
+        DOCTOR_FAIL,
+        f"{shown}{extra} — run: python -m sgc.cli schema apply",
+    )
+
+
+def _doctor_web_url() -> str:
+    """The console's own root URL: the same ``SGC_HOST``/``SGC_PORT`` it reads."""
+    host = os.environ.get("SGC_HOST", "").strip() or "127.0.0.1"
+    port = os.environ.get("SGC_PORT", "").strip() or "8100"
+    return f"http://{host}:{port}/"
+
+
+def _doctor_app(url: Optional[str] = None) -> DoctorLine:
+    """Is the web app answering?  ``fail`` = absent, ``warn`` = up but degraded."""
+    target = url or _doctor_web_url()
+    try:
+        import httpx
+    except ImportError as exc:  # pragma: no cover - httpx is a stack dependency
+        return DoctorLine("app", DOCTOR_WARN, f"not checked: httpx is missing ({exc})")
+    started = time.monotonic()
+    try:
+        response = httpx.get(target, follow_redirects=True, timeout=DOCTOR_TIMEOUT)
+    except httpx.ConnectError:
+        return DoctorLine(
+            "app",
+            DOCTOR_FAIL,
+            f"nothing is listening on {target} — start it with: systemctl --user start sgc-web",
+        )
+    except httpx.ConnectTimeout:
+        return DoctorLine(
+            "app",
+            DOCTOR_FAIL,
+            f"timed out connecting to {target} — start it with: systemctl --user start sgc-web",
+        )
+    except httpx.TimeoutException:
+        return DoctorLine(
+            "app",
+            DOCTOR_WARN,
+            f"{target} accepted the connection but did not answer in "
+            f"{DOCTOR_TIMEOUT:g}s (usually MongoDB) — see: journalctl --user -u sgc-web -n 20",
+        )
+    except httpx.HTTPError as exc:
+        return DoctorLine("app", DOCTOR_FAIL, f"probe failed: {exc}")
+    except Exception as exc:  # a malformed SGC_PORT/SGC_HOST must not crash a doctor
+        return DoctorLine("app", DOCTOR_FAIL, f"probe failed: {exc}")
+    elapsed_ms = (time.monotonic() - started) * 1000
+    code = response.status_code
+    if code < 400:
+        return DoctorLine("app", DOCTOR_OK, f"{target} answered {code} in {elapsed_ms:.0f} ms")
+    if code >= 500:
+        return DoctorLine(
+            "app",
+            DOCTOR_WARN,
+            f"{target} answered {code}: the process is up but the page failed "
+            f"(usually MongoDB) — see: journalctl --user -u sgc-web -n 20",
+        )
+    return DoctorLine("app", DOCTOR_WARN, f"{target} answered {code}")
+
+
+def _doctor_worker(
+    mongo_ok: bool,
+    *,
+    now: Optional[datetime] = None,
+    fetch: Optional[Any] = None,
+) -> DoctorLine:
+    """Is the worker alive?  A heartbeat query, never a process check."""
+    if not mongo_ok:
+        return DoctorLine("worker", DOCTOR_WARN, "not checked: MongoDB is down")
+    read = fetch or runs_repo.last_run
+    try:
+        newest = read(HEARTBEAT_RUN_KIND)
+    except Exception as exc:
+        return DoctorLine("worker", DOCTOR_WARN, f"not checked: {exc}")
+    if not newest:
+        return DoctorLine(
+            "worker",
+            DOCTOR_FAIL,
+            "no worker.heartbeat row yet — start it with: systemctl --user start sgc-worker",
+        )
+    started = newest.get("started_at")
+    if not isinstance(started, datetime):
+        return DoctorLine(
+            "worker", DOCTOR_FAIL, "the newest heartbeat has no usable started_at"
+        )
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=timezone.utc)
+    seconds = ((now or datetime.now(timezone.utc)) - started).total_seconds()
+    if seconds >= WORKER_STALE_SECONDS:
+        return DoctorLine(
+            "worker",
+            DOCTOR_FAIL,
+            f"last heartbeat {_doctor_age(seconds)} ago "
+            f"(stale after {int(WORKER_STALE_SECONDS)}s) — "
+            "check: systemctl --user status sgc-worker",
+        )
+    return DoctorLine("worker", DOCTOR_OK, f"last heartbeat {_doctor_age(seconds)} ago")
+
+
+def _doctor_backup() -> DoctorLine:
+    """The backup directory, and the three-archive retention rule on disk."""
+    directory = backup_lib.backup_dir()
+    try:
+        archives = backup_lib.list_backups(directory)
+    except OSError as exc:
+        return DoctorLine("backup", DOCTOR_WARN, f"not checked: {exc}")
+    if not directory.is_dir():
+        return DoctorLine(
+            "backup",
+            DOCTOR_WARN,
+            f"{directory} does not exist yet; the first backup creates it",
+        )
+    if len(archives) < backup_lib.KEEP:
+        return DoctorLine(
+            "backup",
+            DOCTOR_WARN,
+            f"{len(archives)} of {backup_lib.KEEP} archive(s) in {directory}; "
+            "a new install has none yet",
+        )
+    newest = archives[0]
+    return DoctorLine(
+        "backup",
+        DOCTOR_OK,
+        f"{len(archives)} archive(s) in {directory}, newest {newest.name} "
+        f"({backup_lib.human_size(newest.size)})",
+    )
+
+
+def _doctor_disk(path: Optional[Path] = None, minimum: Optional[int] = None) -> DoctorLine:
+    """Free space on the repo's filesystem, against the 1 GiB floor."""
+    target = Path(path) if path is not None else REPO_ROOT
+    need = DOCTOR_MIN_FREE_BYTES if minimum is None else int(minimum)
+    try:
+        usage = shutil.disk_usage(target)
+    except OSError as exc:
+        return DoctorLine("disk", DOCTOR_WARN, f"not checked: {exc}")
+    if usage.free < need:
+        return DoctorLine(
+            "disk",
+            DOCTOR_FAIL,
+            f"{backup_lib.human_size(usage.free)} free on {target} — free space; "
+            f"the console needs {backup_lib.human_size(need)}",
+        )
+    return DoctorLine(
+        "disk", DOCTOR_OK, f"{backup_lib.human_size(usage.free)} free on {target}"
+    )
+
+
+def doctor_lines() -> list[DoctorLine]:
+    """Run the six checks in order; each one answers independently."""
+    mongo = _doctor_mongo()
+    mongo_ok = mongo.status == DOCTOR_OK
+    return [
+        mongo,
+        _doctor_schema(mongo_ok),
+        _doctor_app(),
+        _doctor_worker(mongo_ok),
+        _doctor_backup(),
+        _doctor_disk(),
+    ]
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """One status line per check on stdout; exit 1 when any check is ``fail``."""
+    lines = doctor_lines()
+    for line in lines:
+        print(f"{line.status:<4}  {line.name:<6}  {line.detail}")
+    return 1 if any(line.status == DOCTOR_FAIL for line in lines) else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m sgc.cli", description=__doc__)
     parser.add_argument("--version", action="version", version=f"sgc {__version__}")
@@ -571,6 +832,12 @@ def build_parser() -> argparse.ArgumentParser:
         "ro-user", help="print the mongosh commands that create the sgc_ro user"
     )
     ro_user.set_defaults(func=cmd_ro_user)
+
+    doctor = sub.add_parser(
+        "doctor",
+        help="check Mongo, schema, app, worker heartbeat, backups and disk space",
+    )
+    doctor.set_defaults(func=cmd_doctor)
     return parser
 
 

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Optional
 
 from bson import ObjectId
 
 from sgc.db import get_db
+from sgc.enums import HEARTBEAT_RUN_KIND
 from sgc.repo._util import as_object_id, utcnow
 
 
@@ -48,6 +50,32 @@ def finish_run(
         values["error"] = error
     result = _coll().update_one({"_id": oid}, {"$set": values})
     return result.matched_count == 1
+
+
+def record_heartbeat(
+    now: Optional[datetime] = None, params: Optional[dict[str, Any]] = None
+) -> ObjectId:
+    """Insert one finished ``worker.heartbeat`` row (PRD 56).
+
+    A heartbeat is a *finished* run, not a started one: one insert with
+    ``status='ok'``, so a worker that dies never leaves a ``running`` row
+    behind.  ``sgc.cli doctor`` reads the newest ``started_at`` of this kind to
+    answer "is the worker alive", which is why this is a ``runs`` row and not a
+    process check.
+    """
+    stamp = now or utcnow()
+    doc = {
+        "kind": HEARTBEAT_RUN_KIND,
+        "status": "ok",
+        "started_at": stamp,
+        "finished_at": stamp,
+        "created_at": stamp,
+        "updated_at": stamp,
+        "schema_version": 1,
+        "params": params or {},
+        "counts": {},
+    }
+    return _coll().insert_one(doc).inserted_id
 
 
 def last_run(kind: str) -> Optional[dict[str, Any]]:

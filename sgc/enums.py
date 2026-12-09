@@ -110,6 +110,11 @@ GRANT_STATUS = (
     "reported",
 )
 
+#: PRD 56: the worker's liveness row.  One a minute, written by the
+#: ``sgc-worker`` unit, read by ``sgc.cli doctor``.  It is a run row so "is the
+#: worker alive" stays a query the console can show, not a process check.
+HEARTBEAT_RUN_KIND = "worker.heartbeat"
+
 # ``meetup_send`` and ``reddit_post`` are needed by PRD 27's rate-limit state.
 # They are declared here (PRD 24) so no later PRD has to change the schema.
 # ``campaign.*`` records one audit row per campaign verb (PRD 43).
@@ -148,6 +153,9 @@ RUN_KINDS = (
     # plan id and the ops it ran.  There is no op for sending.
     "assistant.apply",
     "assistant.undo",
+    # PRD 56: the worker's heartbeat, declared above so the doctor and the
+    # worker import one name.
+    HEARTBEAT_RUN_KIND,
 )
 
 RUN_STATUS = ("running", "ok", "failed", "partial")

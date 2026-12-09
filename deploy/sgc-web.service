@@ -1,0 +1,18 @@
+[Unit]
+Description=Seattle GiveCamp console (FastAPI on 127.0.0.1:8100)
+Documentation=file:///home/microshak/Source/SeattleGiveCamp/deploy/README.md
+
+[Service]
+Type=simple
+WorkingDirectory=/home/microshak/Source/SeattleGiveCamp
+# Non-secret process defaults only.  The MongoDB URI is NOT here: it stays in
+# the repo .env, which sgc.config loads itself.  Leading '-' = file optional.
+EnvironmentFile=-/home/microshak/Source/SeattleGiveCamp/deploy/sgc.env
+ExecStart=/home/microshak/Source/SeattleGiveCamp/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8100
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

@@ -3,6 +3,7 @@
 Run it with::
 
     python -m app.worker --once --dry-run     # report what it would send
+    python -m app.worker --heartbeat          # liveness only (deploy/sgc-worker.service)
 
 The worker implements the pipeline the console approves: every pass picks the
 next unclaimed member of one due campaign, claims it with the deterministic
@@ -14,6 +15,10 @@ sender**: it refuses to send and the dry run only reports.  That is deliberate:
 * this repository has 12 live ``GMailer/.env`` profiles and 3,918 real sends in
   its history, and nothing in this console may open an SMTP connection.
 
+``--heartbeat`` is the one mode ``deploy/sgc-worker.service`` runs (PRD 56): one
+``runs`` row a minute, so "is the worker alive" is a query the doctor makes.  It
+never builds a :class:`Worker`, claims nothing, renders nothing and sends nothing.
+
 The tests inject :class:`tests.fixtures.fake_sender.FakeSender`, which is the
 only implementation that ever "sends" anything.  A future deliberate change can
 pass a real sender to :class:`Worker`; nothing in this module constructs one.
@@ -22,6 +27,7 @@ pass a real sender to :class:`Worker`; nothing in this module constructs one.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time as time_module
 from dataclasses import dataclass
@@ -32,10 +38,17 @@ from bson import ObjectId
 
 from sgc import pipeline
 from sgc.claim import claim, claim_key, is_claimed
+from sgc.enums import HEARTBEAT_RUN_KIND
 from sgc.repo._util import as_object_id, utcnow
 
 #: How long the loop waits when there is nothing to do.
 DEFAULT_POLL_SECONDS = 5.0
+
+#: The ``runs`` kind of the heartbeat row (PRD 56); ``sgc.cli doctor`` reads it.
+HEARTBEAT_KIND = HEARTBEAT_RUN_KIND
+
+#: One heartbeat a minute, so two missed beats is a visible stopped worker.
+HEARTBEAT_SECONDS = 60.0
 
 
 def _int(value: Any, default: int) -> int:
@@ -524,13 +537,51 @@ def format_dry_run(result: dict[str, Any], when: Optional[datetime] = None) -> s
     return "\n".join(lines)
 
 
+def write_heartbeat(*, now: Optional[datetime] = None) -> Any:
+    """Write one finished ``runs`` row so "is the worker alive" is a query.
+
+    PRD 56: the row carries ``kind=worker.heartbeat`` and ``status=ok``; it
+    proves the loop reached the top of the minute, nothing else.  Nothing is
+    claimed, rendered or sent here, and a database that is down is the caller's
+    problem — :func:`heartbeat_forever` reports it and keeps the loop alive.
+    """
+    from sgc.repo import runs as runs_repo
+
+    return runs_repo.record_heartbeat(
+        now, {"worker": "app.worker", "pid": os.getpid()}
+    )
+
+
+def heartbeat_forever(
+    *,
+    interval: float = HEARTBEAT_SECONDS,
+    beat: Callable[..., Any] = write_heartbeat,
+    sleep: Callable[[float], None] = time_module.sleep,
+    clock: Optional[Callable[[], datetime]] = None,
+) -> None:
+    """Beat once, sleep, repeat — until the process is stopped.
+
+    This is the loop ``deploy/sgc-worker.service`` runs in this build.  A failed
+    write (Mongo down) is printed and retried on the next beat: the doctor
+    reports the worker as `warn` while the database is unreachable precisely
+    because the loop is still there trying.
+    """
+    while True:
+        try:
+            beat(now=clock() if clock is not None else None)
+        except Exception as exc:  # a database blink must not kill the loop
+            print(f"worker heartbeat failed: {exc}", file=sys.stderr, flush=True)
+        sleep(interval)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """``--once --dry-run`` reports; any non-dry-run invocation refuses to send."""
+    """``--once --dry-run`` reports; ``--heartbeat`` beats; sending still refuses."""
     parser = argparse.ArgumentParser(
         prog="python -m app.worker",
         description=(
             "Campaign worker. This build never sends: use --dry-run to see what "
-            "a configured sender would be handed."
+            "a configured sender would be handed, or --heartbeat for the "
+            "liveness loop the systemd unit runs."
         ),
     )
     parser.add_argument(
@@ -544,6 +595,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="render and report; write nothing and send nothing",
     )
     parser.add_argument(
+        "--heartbeat",
+        action="store_true",
+        help=(
+            "liveness only: one runs row a minute, nothing claimed, rendered "
+            "or sent (this is what deploy/sgc-worker.service runs)"
+        ),
+    )
+    parser.add_argument(
         "--poll",
         type=float,
         default=DEFAULT_POLL_SECONDS,
@@ -551,10 +610,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.heartbeat:
+        if args.once:
+            write_heartbeat()
+            print(f"heartbeat written: {HEARTBEAT_KIND}")
+            return 0
+        print(
+            f"worker heartbeat loop: one {HEARTBEAT_KIND} row every "
+            f"{HEARTBEAT_SECONDS:g}s; this process never claims, renders or sends."
+        )
+        heartbeat_forever()
+        return 0
+
     if not args.dry_run:
         print(
             "Refusing to send: this console has no mailer and sending is a human "
-            "action. Run with --dry-run to see what would be sent.",
+            "action. Run with --dry-run to see what would be sent, or with "
+            "--heartbeat for the liveness loop the systemd unit runs.",
             file=sys.stderr,
         )
         return 2

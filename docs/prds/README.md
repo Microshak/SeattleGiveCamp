@@ -93,3 +93,4 @@ the implementing agent's report.
 | 51 | Sponsors | ✅ |
 | 54 | Assistant | ✅ |
 | 55 | Archive & agents | ✅ |
+| 56 | Run it | ✅ |
