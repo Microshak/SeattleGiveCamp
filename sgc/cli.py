@@ -29,6 +29,7 @@ NATURAL_KEYS = {
     "suppressions": "email_normalized",
     "channels": "channel_id",
     "forms": "url_normalized",
+    "sponsorship_agreements": "_id",
     "runs": "_id",
     "settings": "_id",
 }

@@ -43,6 +43,7 @@ COLLECTION_HOLDS: dict[str, str] = {
     "suppressions": "Hard bounces and unsubscribes",
     "channels": "Listings and communities, with their state",
     "forms": "Sponsorship forms and their submission state",
+    "sponsorship_agreements": "What each sponsor was promised, and what is still owed",
     "runs": "What executed, when, how it ended",
     "settings": "Singleton settings values",
 }

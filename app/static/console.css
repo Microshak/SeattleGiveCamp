@@ -1179,3 +1179,29 @@ td[data-cell]{position:relative}
 .ltile .due.over{color:#ff8f99;font-weight:700}
 /* The document library's path line under each ticked file. */
 label.check .lbl small.mono{font-family:var(--mono);font-size:10.8px;color:var(--faint)}
+
+/* 20 · sponsors (PRD 51) -------------------------------------------------- */
+/* The board is six columns (the PRD's stages) and seven only when the imported
+   `declined` rows are present; the base `.board` is five. */
+.board.cols-6{grid-template-columns:repeat(6,minmax(148px,1fr))}
+.board.cols-7{grid-template-columns:repeat(7,minmax(140px,1fr))}
+@media (max-width:1180px){
+  .board.cols-6,.board.cols-7{grid-template-columns:repeat(3,minmax(180px,1fr))}
+}
+@media (max-width:720px){
+  .board.cols-6,.board.cols-7{grid-template-columns:repeat(2,minmax(160px,1fr))}
+}
+@media (max-width:460px){
+  .board.cols-6,.board.cols-7{grid-template-columns:1fr}
+}
+/* A sponsor card is a link here, so it keeps the card's type and has no
+   underline; the selected one is marked the same way the mockup marks a row. */
+a.mini{display:block;color:inherit;text-decoration:none}
+a.mini:hover{text-decoration:none;border-color:#2c4563}
+a.mini.selected{border-color:#2dd4bf;box-shadow:inset 2px 0 0 #2dd4bf}
+/* The checklist's evidence form: a small input and a button on the row. It
+   wraps at narrow widths instead of pushing the label off the pane. */
+.benefit-check{flex-wrap:wrap}
+.benefit-check .lbl{flex:1 1 180px}
+.benefit-check form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.benefit-check .benefit-form .input{width:148px;padding:3px 7px;font-size:11.5px}

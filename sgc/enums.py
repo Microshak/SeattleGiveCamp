@@ -141,6 +141,9 @@ RUN_KINDS = (
     "campaign.audience.remove",
     "campaign.audience.field",
     "campaign.audience.import",
+    # PRD 51: one audit row per sponsor stage move and per benefit tick/undo.
+    "sponsor.stage",
+    "sponsor.benefit",
 )
 
 RUN_STATUS = ("running", "ok", "failed", "partial")
@@ -184,9 +187,37 @@ PIPELINE_EVENTS = (
     "cancel",
 )
 
+#: PRD 51: the sponsor pipeline the board renders, in order.  A new sponsor row
+#: with no ``pipeline.stage`` is a ``prospect``; every later stage is a move the
+#: console validates with ``sgc.repo.sponsors.TRANSITIONS``.
+SPONSOR_STAGES = (
+    "prospect",
+    "contacted",
+    "negotiating",
+    "signed",
+    "paid",
+    "fulfilled",
+)
+
+#: PRD 51: the promises an agreement can carry.  ``label`` is display text, the
+#: key is what is stored in ``sponsorship_agreements.benefits[].key``.
+BENEFIT_KEYS = (
+    "logo_shirt",
+    "logo_site",
+    "social_post",
+    "booth",
+    "email_mention",
+    "program_ad",
+    "other",
+)
+
 PIPELINE_STAGES: dict[str, tuple[str, ...]] = {
     "nonprofit": (),
-    "sponsor_prospect": ("not_contacted", "contacted", "replied", "declined"),
+    # PRD 51 replaces the four imported values with the six-stage board.  The
+    # old four stay legal so the 709 imported sponsor rows keep validating;
+    # ``sgc.repo.sponsors.stage_of`` maps them onto the new columns.
+    "sponsor_prospect": SPONSOR_STAGES
+    + ("not_contacted", "replied", "declined"),
     "consulting_firm": ("not_contacted", "queued", "contacted", "replied"),
     "venue": ("new", "contacted", "visit_scheduled", "declined", "no_response"),
     "college": (),

@@ -1,0 +1,45 @@
+{# The benefit checklist on the selected sponsor's agreement.
+   Ticking POSTs the evidence and a timestamp; Undo posts undo=1 (the same
+   route also accepts DELETE for an API caller). A sponsor with no agreement
+   gets a disabled control and the reason, never a hidden gap. #}
+{% macro benefits(selected) -%}
+{% set agreement = selected.agreement if selected else none %}
+{% if not selected %}
+<div class="empty">Select a sponsor on the board to see its agreement.</div>
+{% elif not agreement %}
+<div class="note info" id="no-agreement">
+  <span class="i">ℹ</span>
+  <div><b>No agreement yet.</b> {{ selected.name }} has no sponsorship agreement recorded, so there
+  are no promised benefits to tick off. The checklist stays disabled until an agreement exists.</div>
+</div>
+<div class="check benefit-check">
+  <div class="box"></div>
+  <div class="lbl">Benefit checklist<small>no agreement yet — nothing is promised until an agreement is recorded</small></div>
+  <button class="btn sm" type="button" disabled title="No agreement yet">Mark delivered</button>
+</div>
+{% elif not agreement.benefits %}
+<div class="empty">This agreement has no benefits recorded yet.</div>
+{% else %}
+{% for benefit in agreement.benefits %}
+{% if benefit.delivered %}
+<div class="check done benefit-check" data-benefit="{{ benefit.key }}">
+  <div class="box"></div>
+  <div class="lbl">{{ benefit.label }}<small>{{ benefit.detail }}</small></div>
+  <form method="post" action="/agreements/{{ agreement.id }}/benefit/{{ benefit.key }}">
+    <input type="hidden" name="undo" value="1">
+    <button class="btn ghost sm" type="submit" title="Clear the timestamp and evidence; the benefit is owed again">Undo</button>
+  </form>
+</div>
+{% else %}
+<div class="check benefit-check" data-benefit="{{ benefit.key }}">
+  <div class="box"></div>
+  <div class="lbl">{{ benefit.label }}{% if benefit.promised_by %}<small>promised by {{ benefit.promised_by }}</small>{% else %}<small>not delivered yet</small>{% endif %}</div>
+  <form class="benefit-form" method="post" action="/agreements/{{ agreement.id }}/benefit/{{ benefit.key }}">
+    <input class="input" name="evidence" required placeholder="URL or file name" aria-label="Evidence for {{ benefit.label }}">
+    <button class="btn sm" type="submit">Mark delivered</button>
+  </form>
+</div>
+{% endif %}
+{% endfor %}
+{% endif %}
+{%- endmacro %}

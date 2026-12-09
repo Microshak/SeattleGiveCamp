@@ -1,0 +1,9 @@
+{# One sponsor card on the pipeline board. A link, not a drag handle: the
+   board is server-rendered and a click opens the agreement pane. #}
+{% macro sponsor_card(card) -%}
+<a class="mini{% if card.selected %} selected{% endif %}" href="/money/sponsors?org={{ card.id }}#sponsor" data-org="{{ card.id }}" data-stage="{{ card.stage }}"{% if card.selected %} aria-current="true"{% endif %}>
+  <b>{{ card.name }}</b>
+  {% if card.meta %}<div class="m">{{ card.meta }}</div>{% endif %}
+  {% if card.tags %}<div class="tags">{% for tag in card.tags %}<span class="pill{% if tag.tone %} {{ tag.tone }}{% endif %}" title="{{ tag.title }}">{{ tag.label }}</span>{% endfor %}</div>{% endif %}
+</a>
+{%- endmacro %}

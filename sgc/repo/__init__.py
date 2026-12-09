@@ -15,6 +15,7 @@ from sgc.repo import (
     people,
     runs,
     settings,
+    sponsors,
     suppressions,
 )
 
@@ -27,5 +28,6 @@ __all__ = [
     "people",
     "runs",
     "settings",
+    "sponsors",
     "suppressions",
 ]

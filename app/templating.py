@@ -13,6 +13,7 @@ from typing import Any, Callable
 from fastapi.templating import Jinja2Templates
 
 from app.settings import Settings
+from app.sponsor_stores import last_owed
 from sgc.facts import (
     donate_url,
     ein,
@@ -82,7 +83,12 @@ NAV_GROUPS: list[dict[str, Any]] = [
         "label": "Money",
         "items": [
             {"label": "Campaigns", "icon": "✈"},
-            {"label": "Sponsors", "icon": "◆"},
+            {
+                "label": "Sponsors",
+                "icon": "◆",
+                "key": "money.sponsors",
+                "href": "/money/sponsors",
+            },
             {
                 "label": "Grants",
                 "icon": "◈",
@@ -128,9 +134,11 @@ def nav_groups() -> list[dict[str, Any]]:
 
     The Integrations badge is the broken count from the last check pass.  It
     stays absent until a pass has run, so a fresh process never shows an
-    invented number.
+    invented number.  The Sponsors badge is the owed-benefit count from the last
+    board load; it too is absent until the board has computed one.
     """
     broken = last_broken_count()
+    owed = last_owed()
     groups: list[dict[str, Any]] = []
     for group in NAV_GROUPS:
         items: list[dict[str, Any]] = []
@@ -138,6 +146,9 @@ def nav_groups() -> list[dict[str, Any]]:
             entry = dict(item)
             if broken is not None and entry.get("key") == "settings.integrations":
                 entry["badge"] = broken
+            if owed is not None and entry.get("key") == "money.sponsors":
+                entry["badge"] = owed
+                entry["badge_tone"] = "warn" if owed else ""
             items.append(entry)
         groups.append({"label": group["label"], "items": items})
     return groups

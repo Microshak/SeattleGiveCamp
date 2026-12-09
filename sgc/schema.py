@@ -4,7 +4,8 @@
 ``docs/mongo-migration/02-target-schema.md``.  Later PRDs may add repository
 helpers and, when their PRD needs a field, add that field here and re-run
 ``schema apply``; they must not add collections or indexes without a PRD that
-names the collection.  PRD 50 adds the tenth, ``grants``.
+names the collection.  PRD 50 adds the tenth, ``grants``; PRD 51 adds the
+eleventh, ``sponsorship_agreements``.
 
 The module is pure data + two functions (:func:`apply`, :func:`check`); it never
 creates a client of its own.
@@ -20,6 +21,7 @@ from pymongo.errors import CollectionInvalid, OperationFailure
 
 from sgc.enums import (
     ALL_PIPELINE_STAGES,
+    BENEFIT_KEYS,
     CAMPAIGN_KINDS,
     CAMPAIGN_STATUS,
     CHANNEL_PLATFORMS,
@@ -214,6 +216,21 @@ _NOTE_ITEM = _object(
     extra=True,
 )
 
+#: PRD 51: one promised benefit on a sponsorship agreement.  ``delivered_at``
+#: is null until a person ticks it off; ``evidence`` is the URL or file name
+#: that proves it, and is required by the route when ticking.
+_BENEFIT_ITEM = _object(
+    {
+        "key": _enum(BENEFIT_KEYS),
+        "label": _str(),
+        "promised_by": _str(),
+        "delivered_at": _date_or_null(),
+        "evidence": _str(),
+    },
+    required=("key",),
+    extra=True,
+)
+
 _PIPELINE = _object(
     {
         "stage": _enum(ALL_PIPELINE_STAGES),
@@ -228,7 +245,7 @@ _PIPELINE = _object(
 
 
 # ---------------------------------------------------------------------------
-# The nine collections
+# The eleven collections
 # ---------------------------------------------------------------------------
 
 CAMPAIGNS = CollectionSpec(
@@ -619,6 +636,27 @@ GRANTS = CollectionSpec(
     enums={"kind": GRANT_KINDS, "status": GRANT_STATUS},
 )
 
+SPONSORSHIP_AGREEMENTS = CollectionSpec(
+    name="sponsorship_agreements",
+    validator=_jsonschema(
+        {
+            "org_id": {"bsonType": "objectId"},
+            "tier": _str(),
+            "amount": {"bsonType": ["int", "double", "null"], "minimum": 0},
+            "signed_on": _date_or_null(),
+            # Recorded, never reconciled: the books live elsewhere (PRD 51 §4).
+            "invoice_status": _str(),
+            "payment_status": _str(),
+            "benefits": _array(_BENEFIT_ITEM),
+        },
+        required=("org_id", "tier", "benefits"),
+    ),
+    indexes=(
+        IndexSpec((("org_id", 1),), "ix_sponsor_agreement_org", unique=True),
+    ),
+    enums={"benefits.key": BENEFIT_KEYS},
+)
+
 RUNS = CollectionSpec(
     name="runs",
     validator=_jsonschema(
@@ -673,6 +711,7 @@ COLLECTIONS: dict[str, CollectionSpec] = {
         CHANNELS,
         FORMS,
         GRANTS,
+        SPONSORSHIP_AGREEMENTS,
         RUNS,
         SETTINGS,
     )
@@ -863,7 +902,7 @@ def drop_all(db: Database, *, confirm: Optional[str] = None) -> list[str]:
 
 
 def counts(db: Database) -> dict[str, int]:
-    """Document counts for the nine collections (missing collections count 0)."""
+    """Document counts for the eleven collections (missing collections count 0)."""
     result: dict[str, int] = {}
     existing = set(db.list_collection_names())
     for name in COLLECTIONS:
