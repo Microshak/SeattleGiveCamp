@@ -20,9 +20,12 @@ exist yet, build the smallest version of it inside your PRD and say so.
 
 ## The set
 
+Files opened by the build live in this directory unless the link says `completed/`. A PRD that has shipped may
+have been moved to [`completed/`](completed/), or may still be here with a close-out note there.
+
 | # | PRD | Delivers | Size |
 |---|---|---|---|
-| 40 | [Console foundation](40-console-foundation.md) | FastAPI + Jinja app, shell, dark CSS, nav, empty roster | 1 d |
+| 40 | [Console foundation](completed/40-console-foundation.md) | FastAPI + Jinja app, shell, dark CSS, nav, empty roster | 1 d |
 | 41 | [Facts](41-facts.md) | `facts.yaml`, renderers, Facts screen, `dist/facts.json` | ½ d |
 | 42 | [Rosters](42-rosters.md) | Editable volunteers (268) and nonprofits (6,417), CSV import | 2 d |
 | 43 | [Campaigns](43-campaigns.md) | The object + create / rename / duplicate / delete | 1½ d |
@@ -42,6 +45,14 @@ exist yet, build the smallest version of it inside your PRD and say so.
 
 **Total:** ~22 days of focused work. Nothing here needs a server, a cloud account, or a second person;
 everything runs on the laptop.
+
+## Completed and closed-out files
+
+| File | One line |
+|---|---|
+| [completed/40-console-foundation.md](completed/40-console-foundation.md) | PRD 40 in full, with its execution notes — the console foundation shipped. |
+| [completed/41-facts.md](completed/41-facts.md) | Close-out note for PRD 41: PRD 45 verified the two clauses it deferred. |
+| [completed/49-volunteer-report.md](completed/49-volunteer-report.md) | Close-out note for PRD 49: PRD 54's shared `console.js` revised its literal no-`<script>` check. |
 
 ## Suggested order
 
@@ -81,3 +92,4 @@ the implementing agent's report.
 | 50 | Grants | ✅ |
 | 51 | Sponsors | ✅ |
 | 54 | Assistant | ✅ |
+| 55 | Archive & agents | ✅ |

@@ -38,7 +38,7 @@ LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:8080/v1").strip()
 LLM_MODEL = os.getenv("LLM_MODEL", "").strip()
 SIGNUP_URL = os.getenv("VOLUNTEER_SIGNUP_URL", "https://givebutter.com/WlAKAi").strip()
 
-PROFILE_YAML = REPO_ROOT / "FormFillerouter" / "givecamp_profile.yaml"
+FACTS_YAML = REPO_ROOT / "facts.yaml"
 OUTREACH_DIR = PROJECT_ROOT / "outreach"
 
 SYSTEM_PROMPT = (
@@ -128,40 +128,45 @@ DEFAULT_INSTRUCTION = (
 
 
 def _load_profile_text() -> str:
-    """Build a compact facts block from givecamp_profile.yaml (no secrets)."""
-    if not PROFILE_YAML.exists():
-        return "Seattle GiveCamp is a 501(c)(3) nonprofit that runs a weekend hackathon for local nonprofits."
-    data = yaml.safe_load(PROFILE_YAML.read_text())
-    org = data.get("org", {})
-    contact = data.get("contact", {})
-    event = data.get("event", {})
-    mission = data.get("mission", {})
-    social = data.get("social", {})
+    """Build a compact facts block from facts.yaml (no secrets).
 
-    addr = contact.get("mailing_address", {})
+    facts.yaml replaced the archived FormFillerouter/givecamp_profile.yaml; it is
+    the single source for event facts, so this prompt cannot carry a stale venue.
+    """
+    if not FACTS_YAML.exists():
+        return "Seattle GiveCamp is a 501(c)(3) nonprofit that runs a weekend hackathon for local nonprofits."
+    data = yaml.safe_load(FACTS_YAML.read_text(encoding="utf-8")) or {}
+    org = data.get("org") or {}
+    contact = data.get("contact") or {}
+    event = data.get("event") or {}
+    links = data.get("links") or {}
+    dates = event.get("dates") or {}
+    address = org.get("address") or {}
+    venue = event.get("venue")
+    start = dates.get("start")
+    end = dates.get("end")
+    when = f"{start} to {end}" if start and end else (start or "dates not announced")
+    tiers = ", ".join(
+        f"{tier.get('name', '')} ${tier.get('amount', '')}"
+        for tier in data.get("tiers") or []
+        if tier.get("name")
+    )
     lines = [
-        f"Organization: {org.get('legal_name', 'Seattle GiveCamp')} ({org.get('type', '501(c)(3) nonprofit')})",
-        f"Website: {org.get('website', 'https://seattlegivecamp.org')}",
+        f"Organization: {org.get('legal_name', 'Seattle GiveCamp')} "
+        f"({org.get('status', '501(c)(3) nonprofit')})",
+        f"Website: {links.get('site', 'https://seattlegivecamp.org')}",
         f"EIN: {org.get('ein', '')}",
-        f"Founded: {org.get('year_founded', '')}",
-        f"Contact: {contact.get('name', '')}, {contact.get('title', '')} <{contact.get('email', '')}>",
-        f"Phone: {contact.get('phone', '')}",
-        f"Address: {addr.get('street', '')}, {addr.get('city', '')}, {addr.get('state', '')} {addr.get('zip', '')}",
+        f"Founded: {org.get('founded', '')}",
+        f"Contact: {contact.get('email', '')}",
+        f"Address: {address.get('line1', '')}, {address.get('city', '')}, "
+        f"{address.get('state', '')} {address.get('zip', '')}",
         "",
-        f"Event: {event.get('name', 'Seattle GiveCamp')}",
-        f"Date: {event.get('date_2026', '')}",
-        f"Location: {event.get('location', '')}",
-        f"Years running: {event.get('years_running', '')}",
-        f"Nonprofits served/year: {event.get('nonprofits_served_per_year', '')}",
-        f"Volunteers/year: {event.get('volunteers_per_year', '')}",
+        f"Event: {event.get('name', 'Seattle GiveCamp')} {event.get('year', '')}",
+        f"Dates: {when}",
+        f"Venue: {venue or 'announced soon'}",
         "",
-        f"Mission: {mission.get('one_sentence', '')}",
-        mission.get("paragraph", ""),
-        "",
-        f"Impact: {mission.get('impact_statement', '')}",
-        "",
-        f"LinkedIn: {social.get('linkedin', '')}",
-        f"YouTube: {social.get('youtube', '')}",
+        f"Donate: {links.get('donate', '')}",
+        f"Sponsorship tiers: {tiers}",
     ]
     return "\n".join(lines).strip()
 

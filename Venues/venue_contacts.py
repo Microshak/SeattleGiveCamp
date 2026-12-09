@@ -304,6 +304,8 @@ def llm_extract(text):
     if _LLM_READY is False:      # already failed once — don't retry per page
         return None
     try:
+        # llm-server is retired to archive/llm-server-2026-12-08; this import is
+        # kept as the pointer, and fails into the regex-only path as intended.
         sys.path.insert(0, str(REPO_ROOT / "llm-server"))
         from llm_server import ensure_llm_server  # noqa: WPS433
         if _LLM_READY is None:

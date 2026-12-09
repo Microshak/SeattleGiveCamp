@@ -99,7 +99,7 @@ an email or mutate a remote system. No secret values are ever rendered — only 
 python3 -m pytest tests/test_integrations.py -q
 curl -s http://127.0.0.1:8100/settings/integrations | grep -c 'class="ltile'   # 16
 time curl -s -X POST http://127.0.0.1:8100/settings/integrations/test-all -o /dev/null
-curl -s http://127.0.0.1:8100/settings/integrations | grep -c 'Givecamp@26' || echo "no secret on the page"
+curl -s http://127.0.0.1:8100/settings/integrations | grep -cE 'Give[c]amp@[0-9]{2}' || echo "no secret on the page"
 ```
 
 ## 9 · Done means

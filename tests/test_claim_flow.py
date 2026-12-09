@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from email_monitor import ledger
-from GMailer import send_org_emails
+from GMailer import clean_bounces, send_org_emails
 from sgc.repo import campaigns, organizations, outreach, suppressions
 
 
@@ -76,7 +75,10 @@ def test_stale_claim_becomes_ambiguous_and_not_reselected(test_db):
 
 def test_bounce_records_suppression_and_keeps_org(test_db):
     org_id = organizations.upsert_org("nonprofit", "Bouncy", emails=["bounce@example.test"])
-    assert ledger.record_bounce("bounce@example.test", "550 user unknown", "nonprofits-2026")
+    suppressed, org_found = clean_bounces.suppress_bounce(
+        {"campaign_slug": "nonprofits-2026"}, "bounce@example.test", "550 user unknown"
+    )
+    assert suppressed and org_found
     assert suppressions.is_suppressed("bounce@example.test")
     assert organizations.get_org(org_id) is not None
     doc = organizations.get_org(org_id)
@@ -93,11 +95,19 @@ def test_extract_recipient_ignores_mailer_daemon():
             "Final-Recipient: rfc822; victim@example.test\n"
         ),
     }
-    assert ledger.extract_bounced_address(msg) == "victim@example.test"
+    assert clean_bounces.extract_bounced_address(msg["body_text"], msg["subject"]) == (
+        "victim@example.test"
+    )
 
 
 def test_sponsor_reply_is_manual_suppression(test_db):
-    assert ledger.record_sponsor_reply("sponsor@example.test")
+    suppressions.suppress(
+        "sponsor@example.test",
+        "manual",
+        detail="sponsorship reply detected",
+        source="test",
+        campaign_slug="sponsors-2026",
+    )
     assert suppressions.is_suppressed("sponsor@example.test")
     doc = suppressions.get_suppression("sponsor@example.test")
     assert doc["reason"] == "manual"

@@ -206,4 +206,6 @@ def test_settings_seeds_copy_existing_values():
     seeds = transforms.settings_seeds(Path(__file__).resolve().parents[1])
     assert seeds["utm"]["signup_url"] == "https://givebutter.com/WlAKAi"
     assert "lutheran" in seeds["filters"]["stop_words"]
-    assert seeds["event"]["year"] == 2026
+    # facts.yaml is the single source now (PRD 41/55); the old profile said 2026.
+    assert seeds["event"]["year"] == 2027
+    assert seeds["event"].get("venue") is None

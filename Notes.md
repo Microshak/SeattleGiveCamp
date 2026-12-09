@@ -1,7 +1,7 @@
 Email
 Outlook.com - Michael@SeattleGivecamp.org
 
-Givecamp@26
+REDACTED — rotate. This value is already in public git history; see SECURITY.md.
 
 
 https://dashboard.givebutter.com/accounts/97715/contacts

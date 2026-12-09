@@ -16,6 +16,8 @@ import re
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
+import yaml
+
 from sgc.normalize import (
     html_unescape,
     legacy_event_key,
@@ -165,21 +167,34 @@ def _settings_filter_words(repo_root: Path) -> list[str]:
 
 
 def settings_seeds(repo_root: Path) -> dict[str, Any]:
-    """Settings seeds copied from existing repo data (no invented values)."""
-    profile = (repo_root / "FormFillerouter" / "givecamp_profile.yaml").read_text(encoding="utf-8")
-    name_match = re.search(r'^\s*name:\s*"([^"]+)"', profile, re.M)
-    location_match = re.search(r'^\s*location:\s*"([^"]+)"', profile, re.M)
-    date_match = re.search(r'^\s*date_2026:\s*"([^"]+)"', profile, re.M)
-    event_name = name_match.group(1) if name_match else ""
-    location = location_match.group(1) if location_match else ""
-    date_raw = date_match.group(1) if date_match else ""
-    event: dict[str, Any] = {"name": event_name, "year": 2026}
-    if date_raw:
-        event["dates"] = {"start": parse_datetime("2026-10-16"), "end": None, "raw": date_raw}
-    if location:
-        event["venue"] = {"address": location}
-        if "Redmond" in location:
-            event["city"] = "Redmond"
+    """Settings seeds copied from existing repo data (no invented values).
+
+    PRD 55 archived ``FormFillerouter/givecamp_profile.yaml``; ``facts.yaml`` is
+    the single source for event facts now, so the seed reads that instead.
+    """
+    facts = yaml.safe_load((repo_root / "facts.yaml").read_text(encoding="utf-8")) or {}
+    event_facts = facts.get("event") or {}
+    org = facts.get("org") or {}
+    dates = event_facts.get("dates") or {}
+
+    event: dict[str, Any] = {
+        "name": event_facts.get("name") or org.get("legal_name") or "",
+        "year": event_facts.get("year") or 2026,
+    }
+    if dates.get("start"):
+        start = dates["start"]
+        end = dates.get("end")
+        event["dates"] = {
+            "start": start.isoformat() if hasattr(start, "isoformat") else start,
+            "end": end.isoformat() if hasattr(end, "isoformat") else end,
+            "raw": "",
+        }
+    if event_facts.get("venue"):
+        event["venue"] = event_facts["venue"]
+    city = (org.get("address") or {}).get("city")
+    if city:
+        event["city"] = city
+
     return {
         "filters": {"stop_words": _settings_filter_words(repo_root), "filter_mode": "true"},
         "utm": {"campaign": "volunteer2026", "signup_url": "https://givebutter.com/WlAKAi"},

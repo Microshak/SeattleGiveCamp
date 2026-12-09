@@ -8,7 +8,6 @@ from pathlib import Path
 
 from sgc.normalize import normalize_url
 from sgc.repo import forms
-from FormFillerouter import targets_db
 
 
 def test_url_variants_collapse():
@@ -39,32 +38,11 @@ def test_failure_records_attempt_without_submission(test_db):
     assert not forms.is_submitted("https://x.test/fail")
 
 
-def test_record_submission_creates_outreach_form_event(test_db):
-    from sgc.repo import campaigns, outreach
-
-    campaigns.upsert_campaign(
-        {
-            "slug": "sponsor-forms-2026",
-            "name": "Forms",
-            "kind": "form_fill",
-            "year": 2026,
-            "status": "active",
-        }
-    )
-    forms.add_form("Acme", "https://x.test/apply")
-    assert targets_db.record_submission("Acme", "https://x.test/apply", "submitted")
-    event = outreach.events("sponsor-forms-2026", channel="form")[0]
-    assert event["channel"] == "form"
-    assert event["campaign_slug"] == "sponsor-forms-2026"
-    assert "email" not in (event.get("recipient") or {})
-    assert "@" not in event["recipient"].get("url", "")
-
-
 def test_no_legacy_sheet_client_in_target_packages():
     root = Path(__file__).resolve().parents[1]
     code = (
         "import sys; sys.path.insert(0, r'%s');"
-        "import Consulting.normalize, FormFillerouter.targets_db;"
+        "import Consulting.normalize;"
         "assert ('gs' + 'pread') not in sys.modules"
     ) % str(root)
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
