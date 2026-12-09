@@ -507,6 +507,10 @@ CHANNELS = CollectionSpec(
             # stays the human's field; these two point at the evidence.
             "last_run_at": _date_or_null(),
             "last_run_id": _str(),
+            # PRD 48: where a community post landed, and why a room was
+            # rejected or skipped.  A reason is data, not a failure.
+            "posted_url": _str(),
+            "outcome_reason": _str(),
             "metrics": _object(
                 {"clicks": _int(), "signups": _int(), "as_of": _date_or_null()}, extra=True
             ),

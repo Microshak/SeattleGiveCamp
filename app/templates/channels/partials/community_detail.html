@@ -1,0 +1,164 @@
+{# One community room: its rules, its copy, the manual steps when there are
+   any, the outcome form and the audit history. Rendered inside
+   channels/communities.html when GET /volunteers/communities/{id} is asked. #}
+<div class="page-head">
+  <div>
+    <h1>{{ channel.name }}</h1>
+    <p>{{ tile.description }}{% if channel.target_url %} · <span class="u">{{ channel.target_url }}</span>{% endif %}</p>
+  </div>
+  <div class="actions">
+    {{ chip(tile.label, tile.tone) }}
+    <a class="btn" href="/volunteers/communities">← All communities</a>
+  </div>
+</div>
+
+{% if marked %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Recorded: {{ marked }}.</b> That was your confirmation; the history below keeps the timestamp and the reason.</div>
+</div>
+{% endif %}
+
+{% if copied %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Copy regenerated from facts.yaml and this room's rules.</b> It is stored on the channel and is what
+    the driver will paste.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Nothing was recorded.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if copy.warning %}
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>Length limit.</b> {{ copy.warning }}</div>
+</div>
+{% endif %}
+
+<div class="split wide-detail">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>The room</h2>
+      <div style="margin-left:auto">{{ chip(tile.label, tile.tone) }}</div>
+    </div>
+    <div class="pane-b">
+      <dl class="kv">
+        <dt>Platform</dt><dd>{{ tile.platform_label }}</dd>
+        <dt>State</dt><dd>{{ tile.label }}{% if tile.reason %} — {{ tile.reason }}{% endif %}</dd>
+        <dt>Target</dt>
+        <dd>{% if channel.target_url %}<a href="{{ channel.target_url }}" target="_blank" rel="noopener">{{ channel.target_url }}</a>{% else %}No URL is recorded on this channel.{% endif %}</dd>
+        <dt>Campaign</dt><dd>{{ channel.campaign_slug }}</dd>
+      </dl>
+
+      <h2 style="font-size:13px;margin:16px 0 8px">The room's rules</h2>
+      {% if room_notes %}
+      <div class="note info">
+        <span class="i">ℹ</span>
+        <div>{% for note in room_notes %}<p>{{ note }}</p>{% endfor %}</div>
+      </div>
+      {% else %}
+      <div class="empty">No rules are written on this channel yet. Whoever reads the room should add them to its notes.</div>
+      {% endif %}
+
+      {% if steps %}
+      <h2 style="font-size:13px;margin:16px 0 8px">Do it by hand</h2>
+      <div class="note warn" style="margin-bottom:12px">
+        <span class="i">⚠</span>
+        <div><b>No automation for {{ tile.platform_label }}.</b> {{ manual_why }} The steps below are the whole
+          procedure; the console will not open a browser for this room.</div>
+      </div>
+      <ol class="steps">
+        {% for step in steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+      {% endif %}
+
+      <div class="draft" style="margin-top:14px">
+        <div class="dh"><b>Draft</b><span>{{ copy.source }}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px">
+          {% for rule in rules %}<span class="pill">{{ rule }}</span>{% endfor %}
+          <span class="pill">{{ copy.length }}{% if copy.limit %} / {{ copy.limit }}{% endif %} chars</span>
+        </div>
+        <textarea id="room-copy" readonly rows="10">{{ copy.text }}</textarea>
+        <div class="cite"><span>From:</span><span class="pill">facts.yaml</span><span class="pill">channel rules</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn sm" type="button" data-copy="#room-copy">Copy text</button>
+        <form method="post" action="/channels/{{ channel.channel_id }}/copy">
+          <button class="btn sm" type="submit">Regenerate</button>
+        </form>
+        {% if tile.action.kind == 'run' %}
+        <form method="post" action="{{ tile.action.href }}">
+          <button class="btn primary sm" type="submit">{{ tile.action.label }}</button>
+        </form>
+        {% elif tile.action.kind == 'mailto' %}
+        <a class="btn ghost sm" href="{{ tile.action.href }}">Email organizer</a>
+        {% elif tile.action.kind == 'link' and tile.action.external %}
+        <a class="btn sm" href="{{ tile.action.href }}" target="_blank" rel="noopener">{{ tile.action.label }}</a>
+        {% endif %}
+      </div>
+      {% if tile.action.kind == 'run' %}
+      <p style="font-size:11.5px;color:var(--muted);margin-top:10px">A browser draft fills the composer, takes the
+        evidence screenshot and stops. The final button is yours, in the Chrome window.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="pane-h"><h2>Record the outcome</h2></div>
+      <div class="pane-b">
+        <form class="form" method="post" action="/channels/{{ channel.channel_id }}/mark">
+          <div class="field">
+            <label for="mark-status">What happened</label>
+            <select class="select" id="mark-status" name="status">
+              <option value="posted">posted — it is live</option>
+              <option value="rejected">rejected — the room said no</option>
+              <option value="skipped">skipped — deliberately not used</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mark-url">Live URL</label>
+            <input class="input" id="mark-url" name="url" type="url" placeholder="https://… (needed for posted)">
+          </div>
+          <div class="field">
+            <label for="mark-reason">Reason</label>
+            <input class="input" id="mark-reason" name="reason" placeholder="e.g. removed by moderators (needed for rejected/skipped)">
+          </div>
+          <div><button class="btn go" type="submit">Record outcome</button></div>
+        </form>
+        <div class="note info" style="margin-top:12px">
+          <span class="i">ℹ</span>
+          <div>A rejection is data, not a failure: the reason is stored on the channel and shown on the tile.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" style="margin-top:14px">
+      <div class="pane-h">
+        <h2>History</h2>
+        <div style="margin-left:auto"><span class="hint">{{ history|length }} action{% if history|length != 1 %}s{% endif %}</span></div>
+      </div>
+      <div class="pane-b">
+        {% if history %}
+        <div class="timeline">
+          {% for item in history %}
+          <div class="tl {{ item.tone }}">
+            <div class="when">{{ item.when }}</div>
+            <div class="what"><b>{{ item.label }}</b>{% if item.detail %} — {{ item.detail }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No actions recorded for this room yet. Draft, copy and outcome all land here with a timestamp.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

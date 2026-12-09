@@ -1,0 +1,187 @@
+{
+  "_note": "Test/verification fixture only - the 17 rooms drawn in redesign/volunteer-communities.html, not production data. target_url values are the canonical subreddit URLs or meetup.com where the mockup does not name a group URL.",
+  "channels": [
+    {
+      "channel_id": "reddit-r-seattle",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/Seattle",
+      "platform": "reddit",
+      "status": "new",
+      "priority": 1,
+      "target_url": "https://www.reddit.com/r/Seattle/",
+      "notes": [
+        {"text": "Weekly thread only: the sub posts a pinned weekly thread. Post a comment there, never a standalone post. No links in the body."}
+      ]
+    },
+    {
+      "channel_id": "reddit-r-seattlewa",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/SeattleWA",
+      "platform": "reddit",
+      "status": "posted",
+      "priority": 2,
+      "target_url": "https://www.reddit.com/r/SeattleWA/",
+      "posted_at": "2026-09-12T17:00:00+00:00",
+      "posted_url": "https://www.reddit.com/r/SeattleWA/",
+      "copy": {"title": "Seattle GiveCamp 2026 — volunteer with a local nonprofit", "text": "Seattle folks — Seattle GiveCamp is back for its next weekend of building software for local nonprofits.\n\nAbout 30 of us spend a weekend pairing with nonprofit teams on real projects: a volunteer scheduling tool, a donations page, an intake form that actually works. Devs, designers and PMs all welcome, and first-timers are the point, not the exception.\n\nSign-ups open now — details in my profile. Happy to answer questions here."}
+    },
+    {
+      "channel_id": "reddit-r-hackathon",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/hackathon",
+      "platform": "reddit",
+      "status": "posted",
+      "priority": 3,
+      "target_url": "https://www.reddit.com/r/hackathon/",
+      "posted_at": "2026-09-12T17:05:00+00:00",
+      "copy": {"title": "Seattle GiveCamp 2026 — a weekend hackathon for nonprofits", "text": "Seattle GiveCamp is a weekend where volunteers build software for local nonprofits. Teams of devs, designers and PMs ship real tools for organizations that could not afford them otherwise.\n\nFirst-timers are welcome. Sign-ups: see my profile."}
+    },
+    {
+      "channel_id": "reddit-r-programming",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/programming",
+      "platform": "reddit",
+      "status": "skipped",
+      "priority": 4,
+      "target_url": "https://www.reddit.com/r/programming/",
+      "outcome_reason": "no self-promo allowed",
+      "notes": [{"text": "No self-promo allowed. The mods remove volunteer posts."}]
+    },
+    {
+      "channel_id": "reddit-r-webdev",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/webdev",
+      "platform": "reddit",
+      "status": "rejected",
+      "priority": 5,
+      "target_url": "https://www.reddit.com/r/webdev/",
+      "outcome_reason": "removed by moderators",
+      "notes": [{"text": "Self-promotion is limited to the weekly thread. Standalone posts are removed."}]
+    },
+    {
+      "channel_id": "reddit-r-csmajors",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/csMajors",
+      "platform": "reddit",
+      "status": "rejected",
+      "priority": 6,
+      "target_url": "https://www.reddit.com/r/csMajors/",
+      "outcome_reason": "removed by moderators",
+      "notes": [{"text": "No self-promotion outside the weekly thread."}]
+    },
+    {
+      "channel_id": "reddit-r-cscareerquestions",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "r/cscareerquestions",
+      "platform": "reddit",
+      "status": "skipped",
+      "priority": 7,
+      "target_url": "https://www.reddit.com/r/cscareerquestions/",
+      "outcome_reason": "weekly thread only",
+      "notes": [{"text": "Weekly thread only: volunteer posts belong in the weekly thread."}]
+    },
+    {
+      "channel_id": "meetup-gdg-seattle",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "GDG Seattle",
+      "platform": "meetup",
+      "status": "posted",
+      "priority": 8,
+      "target_url": "https://www.meetup.com/",
+      "posted_at": "2026-09-12T17:10:00+00:00",
+      "copy": {"title": "Seattle GiveCamp 2026 — volunteer with a local nonprofit", "text": "Seattle GiveCamp 2026 — a weekend building software for Seattle nonprofits. Devs, designers and PMs all welcome, first-timers especially. Sign up: givebutter.com/WlAKai"}
+    },
+    {
+      "channel_id": "meetup-seattle-python",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "Seattle Python",
+      "platform": "meetup",
+      "status": "posted",
+      "priority": 9,
+      "target_url": "https://www.meetup.com/",
+      "posted_at": "2026-09-12T17:11:00+00:00",
+      "copy": {"title": "Seattle GiveCamp 2026 — volunteer with a local nonprofit", "text": "Seattle GiveCamp 2026 — a weekend building software for Seattle nonprofits. Devs, designers and PMs all welcome, first-timers especially. Sign up: givebutter.com/WlAKai"}
+    },
+    {
+      "channel_id": "meetup-new-tech-seattle",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "New Tech Seattle",
+      "platform": "meetup",
+      "status": "posted",
+      "priority": 10,
+      "target_url": "https://www.meetup.com/",
+      "posted_at": "2026-09-12T17:12:00+00:00",
+      "copy": {"title": "Seattle GiveCamp 2026 — volunteer with a local nonprofit", "text": "Seattle GiveCamp 2026 — a weekend building software for Seattle nonprofits. Devs, designers and PMs all welcome, first-timers especially. Sign up: givebutter.com/WlAKai"}
+    },
+    {
+      "channel_id": "meetup-seattle-devops",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "Seattle DevOps",
+      "platform": "meetup",
+      "status": "new",
+      "priority": 11,
+      "target_url": "https://www.meetup.com/",
+      "notes": [{"text": "Organizers prefer a message through Meetup, not email."}]
+    },
+    {
+      "channel_id": "meetup-aws-azure-ug",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "AWS / Azure UG",
+      "platform": "meetup",
+      "status": "new",
+      "priority": 12,
+      "target_url": "https://www.meetup.com/",
+      "notes": [{"text": "Organizers prefer a message through Meetup, not email."}]
+    },
+    {
+      "channel_id": "meetup-seattle-js",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "Seattle JS",
+      "platform": "meetup",
+      "status": "new",
+      "priority": 13,
+      "target_url": "https://www.meetup.com/",
+      "notes": [{"text": "Messaging is disabled on this group. The organizer email is organizer@example.test — email instead of messaging."}]
+    },
+    {
+      "channel_id": "discord-uw-cse",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "UW CSE",
+      "platform": "discord",
+      "status": "new",
+      "priority": 14,
+      "target_url": "",
+      "notes": [{"text": "Join the server first and read the rules channel. Post opportunities in #opportunities."}]
+    },
+    {
+      "channel_id": "discord-uw-acm",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "UW ACM",
+      "platform": "discord",
+      "status": "new",
+      "priority": 15,
+      "target_url": "",
+      "notes": [{"text": "Join the server first and read the rules channel. Post opportunities in #opportunities."}]
+    },
+    {
+      "channel_id": "discord-uw-bothell-acm",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "UW Bothell ACM",
+      "platform": "discord",
+      "status": "new",
+      "priority": 16,
+      "target_url": "",
+      "notes": [{"text": "Join the server first and read the rules channel. Post opportunities in #opportunities."}]
+    },
+    {
+      "channel_id": "discord-seattle-tech",
+      "campaign_slug": "volunteer-communities-2026",
+      "name": "Seattle tech Discords",
+      "platform": "discord",
+      "status": "new",
+      "priority": 17,
+      "target_url": "",
+      "notes": [{"text": "No invite link is written down yet. Find one before posting; read the rules channel first."}]
+    }
+  ]
+}

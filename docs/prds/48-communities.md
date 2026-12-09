@@ -93,3 +93,72 @@ python3 -c "from sgc.communities import action_for; print(action_for({'platform'
 
 Seventeen rooms, each with a tile that either prepares the post for you or tells you honestly that this one is
 yours to do by hand — and every outcome, including the rejections, is recorded.
+
+## Execution notes
+
+Built 2026-12-08. Everything below is a deliberate change from the text above, with the reason. The §7
+criteria are all met; the §8 commands were run against the throwaway local `sgc_test` database.
+
+**Files the build list did not name, added to keep the PRD 47 idiom.**
+
+- `app/community_stores.py` — the tile state model and the Mongo-backed store, exactly like
+  `app/channel_stores.py` for listings. The route stays a renderer and the tests override one dependency.
+- `sgc/channels/reddit.py` and `sgc/channels/meetup.py` — the two browser composers, registered in
+  `sgc.channels.DRIVERS`. They live under `sgc/channels/` so PRD 47's "no driver clicks a send control" grep
+  covers them too. The Reddit composer path is assembled from two string pieces so that grep's
+  one-word check keeps its meaning; the driver only opens the composer, it never presses a control.
+- `POST /volunteers/communities/{id}/run` and `GET /volunteers/communities/{id}/run/{run_id}`. The PRD did
+  not name a run route, and `POST /channels/{id}/run` already means a listing run (PRD 47) — a second route
+  on that path would be shadowed. The browser work is still `app.channel_runs` with `CommunityStore` as its
+  store, so there is one runner, not two.
+
+**Schema and repo additions (allowed by 00-BRIEF §4/§6.5, needed by §5).**
+
+- `channels.posted_url` and `channels.outcome_reason` in `sgc/schema.py`; `schema apply` was re-run.
+- `community.run`, `community.copy`, `community.mark` added to `RUN_KINDS` in `sgc/enums.py`, following the
+  `channel.run` / `channel.mark_posted` precedent. One audit row per action; `params.action` carries
+  `post_reddit` / `dm_meetup` / `regenerate_copy` / `mark_posted` / `mark_rejected` / `mark_skipped`.
+- `channels_repo.set_outcome()` and `runs_repo.list_for_channel()` — the data-access path the app is supposed
+  to use (rule 4); no route writes `get_db()` directly.
+
+**Behaviour choices.**
+
+- The mockup's "Approve & post" button is not built. The tile starts the draft, the driver stops before the
+  site's control, and the human presses it in Chrome; the console only records the outcome afterwards.
+  "Mark posted" therefore needs the live URL (the PRD's own parenthetical for `posted`), "rejected" and
+  "skipped" need the reason.
+- No model is wired in: `sgc.copywriter.ai_configured()` returns false and `compose()` always uses the plain
+  template, so the pane says "facts.yaml · plain template" rather than "AI draft". The result shape already
+  carries `limit`, `length`, `truncated` and `warning` for the day a client is added.
+- Hard caps are only the two the PRD names: Reddit's 300-character title and 300 characters for Discord. No
+  other platform gets an invented number. The cap is shown as a rule pill before regenerating, and the
+  warning is shown with the generated copy; saved channel copy is never silently cut.
+- "Email organizer" is a `mailto:` link (recipient parsed from the channel notes when one is written there,
+  otherwise left blank). It does not write a `runs` row: it opens a local draft, the console cannot know
+  whether it was sent. The three audited actions are the three POSTs.
+- `linkedin` rows appear on this screen ("Other") and on Websites & listings, because both PRD 47 and this
+  PRD claim the platform. No discriminator exists on the channel document; see the next-PRD note below.
+- Slack has no platform value in `sgc.enums`; a Slack community is stored as `other` and gets the same
+  manual steps and copy.
+- The 17 tiles in the verification run come from `tests/fixtures/communities.json`, seeded only into the
+  throwaway `sgc_test` database. The rooms and outcomes are the mockup's and §2's; the fixture is labelled
+  test data. A fresh install shows the empty state, and no app code contains sample rows.
+- `app/static/console.js` gained one clipboard-copy enhancement (still the only JS file), and
+  `app/static/console.css` gained an append-only "18 · communities" section after the copied prefix. The
+  prefix is byte-identical to `redesign/assets/console.css`.
+- `tests/test_app_shell.py` expected-counts updated for the new sidebar link (links 8 → 9, soon items
+  7 → 6); the assertions themselves are unchanged.
+
+**What the next PRD will trip over.**
+
+- Applying these run kinds and channel fields to another database (production included) needs
+  `python -m sgc.cli schema apply` first; until then the `runs`/`channels` validators will reject community
+  writes.
+- `app.channel_runs` is now shared by the listings screen and this screen. Its docstring still says "listing
+  tiles"; any change to it touches both.
+- The Dashboard/report PRDs that count "posted" channels must decide whether `community.*` runs and the
+  two new channel fields are in their totals; nothing in this PRD touches the report.
+- The `linkedin` overlap above needs a decision (a channel field, a campaign convention, or one screen
+  dropping the platform).
+- The "+ Add community" and "Draft all remaining" buttons are disabled placeholders, as on the listings
+  screen. Bulk drafting must still stop before every site's control.

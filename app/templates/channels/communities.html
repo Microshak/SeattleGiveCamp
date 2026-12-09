@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% from "channels/partials/community_tile.html" import community_tile %}
+{% from "channels/partials/runlog.html" import runlog %}
+
+{% block title %}Communities · GiveCamp Console{% endblock %}
+
+{% block content %}
+{% if channel %}
+{% include "channels/partials/community_detail.html" %}
+{% else %}
+<div class="page-head">
+  <div>
+    <h1>Communities</h1>
+    <p>Every forum and group worth reaching, as tiles. Click one and Chrome fills the post for that community's
+       rules — or gives you the steps when there is nothing to automate.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" disabled title="Not in this build">+ Add community</button>
+    <button class="btn primary" type="button" disabled title="One draft at a time — nothing queues itself">Draft all remaining</button>
+  </div>
+</div>
+
+{% if marked %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Recorded: {{ marked }}.</b> The outcome is stored on the channel and the run history keeps the timestamp.</div>
+</div>
+{% endif %}
+
+{% if copied %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Copy regenerated from facts.yaml.</b> Open the room to read it and check the length against its limit.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Nothing was started.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Tiles unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+<div class="seasonbar">
+  <span class="sy">Season</span>
+  <span class="cnt">{{ season }}</span>
+  <span class="cnt">{{ summary.posted }} of {{ summary.total }} done</span>
+  <div class="bar" style="flex:1;margin:0;max-width:280px"><i class="good" style="width:{{ percent }}%"></i></div>
+  <div class="grow"></div>
+  <span class="pill">Chrome DevTools · CDP</span>
+  <span class="pill" style="background:var(--t-violet);border-color:var(--b-violet);color:#a884e0">Copy from facts.yaml</span>
+</div>
+
+<div class="toolbar" style="border-radius:var(--r);border-bottom:1px solid var(--line);margin-bottom:16px">
+  <div class="seg">
+    {% for seg in segments %}<a class="{% if seg.on %}on{% endif %}" href="/volunteers/communities?platform={{ seg.key }}">{{ seg.label }} {{ seg.count }}</a>{% endfor %}
+  </div>
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">{{ summary.draftable }} ready to draft · {{ summary.need_human }} need a human{% if summary.rejected %} · {{ summary.rejected }} rejected{% endif %}{% if summary.running %} · {{ summary.running }} running{% endif %}</span>
+</div>
+
+{% if not tiles and not data_error %}
+<div class="empty">No community rooms on this view. Each tile is a row in <code>channels</code> with a community
+  platform — Reddit, Meetup, Discord, LinkedIn or other — and this grid fills in when they exist.</div>
+{% endif %}
+
+<div class="lgrid">
+  {% for tile in tiles %}
+  {{ community_tile(tile) }}
+  {% endfor %}
+</div>
+
+{% if manual_tile %}
+<div class="card" id="manual-steps" style="margin-top:20px">
+  <div class="card-h">
+    <h2>When there is nothing to automate — {{ manual_tile.platform_label }}</h2>
+    <div class="grow"></div>
+    <span class="hint">{{ summary.manual }} channel{% if summary.manual != 1 %}s{% endif %}</span>
+  </div>
+  <div class="card-b">
+    <div class="split" style="gap:16px">
+      <div>
+        <p style="font-size:12.7px;color:var(--muted);margin-bottom:12px">No bot sits in these rooms, so the tile
+          gives you the steps and the copy instead of pretending. {{ manual_tile.name }} is the first one on this
+          view; every tile has its own copy.</p>
+        <ol class="steps">
+          {% for step in manual_steps %}<li>{{ step }}</li>{% endfor %}
+        </ol>
+      </div>
+      <div>
+        <div class="copyme" id="manual-copy">{{ manual_copy.text }}</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn sm" type="button" data-copy="#manual-copy">Copy text</button>
+          <a class="btn sm" href="/volunteers/communities/{{ manual_tile.channel_id }}">Open room</a>
+        </div>
+        <form method="post" action="/channels/{{ manual_tile.channel_id }}/mark" style="margin-top:10px">
+          <input type="hidden" name="status" value="posted">
+          <div class="mkrow">
+            <input class="input" type="url" name="url" placeholder="link to the live post" required>
+            <button class="btn go sm" type="submit">Mark posted</button>
+          </div>
+        </form>
+        <div class="note ok" style="margin-top:12px">
+          <span class="i">✓</span>
+          <div>A manual channel still counts toward the season total — the tile just needs a different button.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:18px" id="run-panel"
+     data-channel-id="{{ selected_run.channel_id if selected_run else '' }}"
+     data-run-status="{{ selected_run.status if selected_run else '' }}"
+     data-run-status-base="{% if selected_run and selected_run.channel_id %}/volunteers/communities/{{ selected_run.channel_id }}/run{% endif %}">
+  <div class="card-h">
+    <h2>Chrome DevTools run</h2>
+    <div class="grow"></div>
+    <span class="hint">{{ run_hint }}</span>
+  </div>
+  <div class="card-b">
+    {{ runlog(selected_run) }}
+    <div class="runmeta">
+      <span><b>browser</b> real Chrome over CDP · profile keeps the session between runs</span>
+      <span><b>on finish</b> the composer is staged and a screenshot is written to the run log</span>
+      <span id="run-evidence"{% if not selected_run or not selected_run.screenshot %} hidden{% endif %}>
+        <b>evidence</b> <span class="u">{{ selected_run.screenshot if selected_run else '' }}</span></span>
+    </div>
+    <div class="actions" id="run-actions" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      {% if selected_run %}{% for action in selected_run.actions %}
+      {% if action.kind == 'link' %}
+      <a class="btn {{ action.style }} sm" href="{{ action.href }}"{% if action.external %} target="_blank" rel="noopener"{% endif %}>{{ action.label }}</a>
+      {% else %}
+      <button class="btn {{ action.style }} sm" type="button" disabled>{{ action.label }}</button>
+      {% endif %}
+      {% endfor %}{% endif %}
+    </div>
+  </div>
+  <div class="card-f">Nothing posts from this screen. Check the Chrome window, press the site's own button yourself,
+    then record the outcome on the room — posted with its URL, rejected with the reason, or skipped with the reason.</div>
+</div>
+
+<div class="footer-note">
+  <b>One grid, four behaviours.</b> Draft-and-post where Chrome can drive it, open-the-thread where it is already
+  done, explain-the-steps where it cannot, and show-the-reason where a moderator said no. Every one of them is the
+  same tile — only the footer changes.
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

@@ -1158,3 +1158,16 @@ td[data-cell]{position:relative}
 /* 17 · template checks (PRD 45) ------------------------------------------ */
 .lint.error span{color:var(--red)}
 .lint.error{border-bottom-color:rgba(255,95,109,.28)}
+
+/* 18 · communities (PRD 48) ---------------------------------------------- */
+/* The segmented filter is navigation here, so its items are anchors. */
+.seg a{padding:5px 10px;font-size:12px;color:var(--muted);border-right:1px solid var(--line);text-decoration:none}
+.seg a:last-child{border-right:0}
+.seg a:hover{color:var(--ink)}
+.seg a.on{background:#2f3a63;color:#eef0ff;font-weight:600}
+/* A tile's name opens the room; it keeps the mockup's type, not the link blue. */
+.ltile .lh b a{color:inherit;text-decoration:none}
+.ltile .lh b a:hover{text-decoration:underline;color:#eef0ff}
+/* Inline outcome / link rows on the room and the manual card. */
+.mkrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mkrow .input{flex:1;min-width:160px}

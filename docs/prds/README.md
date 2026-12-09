@@ -76,3 +76,4 @@ the implementing agent's report.
 | 45 | Campaign template | ✅ |
 | 46 | Campaign pipeline | ✅ |
 | 47 | Websites & listings | ✅ |
+| 48 | Communities | ✅ |

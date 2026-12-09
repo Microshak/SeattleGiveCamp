@@ -107,3 +107,12 @@ def list_for_slug(kind: str, slug: str, limit: Optional[int] = None) -> list[dic
     if limit:
         cursor = cursor.limit(int(limit))
     return list(cursor)
+
+
+def list_for_channel(channel_id: str, limit: Optional[int] = None) -> list[dict[str, Any]]:
+    """Runs whose ``params.channel_id`` names one channel (PRD 48's history)."""
+    query = {"params.channel_id": channel_id}
+    cursor = _coll().find(query).sort([("started_at", -1), ("_id", 1)])
+    if limit:
+        cursor = cursor.limit(int(limit))
+    return list(cursor)

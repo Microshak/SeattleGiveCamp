@@ -1,9 +1,11 @@
-/* The console's only JavaScript. Four progressive enhancements, one module:
+/* The console's only JavaScript. Five progressive enhancements, one module:
    - save one roster or audience cell without a page reload (PRD 42);
    - add or remove campaign-audience rows and refresh the panel (PRD 44);
    - redraw the campaign template preview 250ms after typing stops (PRD 45);
-   - start a listing run and stream its steps every 1.5s (PRD 47).
-   Without this file every form still POSTs and redirects. */
+   - start a listing run and stream its steps every 1.5s (PRD 47);
+   - copy a community's draft to the clipboard (PRD 48).
+   Without this file every form still POSTs and redirects; the copy button
+   falls back to selecting the text so a person can copy it by hand. */
 (function () {
   "use strict";
 
@@ -154,6 +156,54 @@
       field.addEventListener("change", function () {
         window.clearTimeout(timer);
         timer = window.setTimeout(refresh, 250);
+      });
+    });
+  }
+
+  /* PRD 48: copy a community draft. The button names its source with a
+     data-copy selector so the same handler serves the grid card and the room. */
+  var COPIED_FOR_MS = 1600;
+
+  function copyFallback(target) {
+    var text = target.value !== undefined ? target.value : target.textContent;
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  function markCopied(button, ok) {
+    if (button.dataset.label === undefined) button.dataset.label = button.textContent;
+    button.textContent = ok ? "Copied ✓" : "Select the text and copy";
+    window.setTimeout(function () {
+      button.textContent = button.dataset.label;
+    }, COPIED_FOR_MS);
+  }
+
+  function bindCopy(root) {
+    root.querySelectorAll("[data-copy]").forEach(function (button) {
+      if (button.dataset.bound === "1") return;
+      button.dataset.bound = "1";
+      button.addEventListener("click", function () {
+        var target = document.querySelector(button.getAttribute("data-copy"));
+        if (!target) return;
+        var text = target.value !== undefined ? target.value : target.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            markCopied(button, true);
+          }).catch(function () {
+            markCopied(button, copyFallback(target));
+          });
+        } else {
+          markCopied(button, copyFallback(target));
+        }
       });
     });
   }
@@ -374,6 +424,7 @@
     bindAudience(document);
     bindPreview(document);
     bindEstimate(document);
+    bindCopy(document);
     bindRuns();
   });
 })();

@@ -63,6 +63,38 @@ def set_status(
     return result.matched_count == 1
 
 
+def set_outcome(
+    channel_id: str,
+    status: str,
+    *,
+    posted_url: Optional[str] = None,
+    outcome_reason: Optional[str] = None,
+    posted_at: Optional[datetime] = None,
+    by: Optional[str] = None,
+) -> bool:
+    """Record a human outcome on a community channel (PRD 48).
+
+    ``posted`` carries the live URL; ``rejected`` and ``skipped`` carry the
+    reason.  The reason is also copied to the legacy ``skip_reason`` field so
+    the old deck keeps reading the same story.  This is the only writer of
+    ``posted_url``/``outcome_reason``.
+    """
+    values: dict[str, Any] = {
+        "status": status,
+        "posted_url": (posted_url or "").strip(),
+        "outcome_reason": (outcome_reason or "").strip(),
+        "updated_at": utcnow(),
+    }
+    if status in ("rejected", "skipped"):
+        values["skip_reason"] = (outcome_reason or "").strip()
+    if posted_at is not None:
+        values["posted_at"] = posted_at
+    if by is not None:
+        values["posted_by"] = by
+    result = _coll().update_one({"channel_id": channel_id}, {"$set": values})
+    return result.matched_count == 1
+
+
 def set_copy(channel_id: str, text: str, **meta: Any) -> bool:
     values: dict[str, Any] = {"copy.text": text, "updated_at": utcnow()}
     for key, value in meta.items():

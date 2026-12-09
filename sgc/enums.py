@@ -109,6 +109,11 @@ RUN_KINDS = (
     # human's separate "this is posted" confirmation.
     "channel.run",
     "channel.mark_posted",
+    # PRD 48: one audit row per community action — the browser draft, a copy
+    # regeneration, and the human's outcome.
+    "community.run",
+    "community.copy",
+    "community.mark",
     "campaign.create",
     "campaign.rename",
     "campaign.duplicate",
