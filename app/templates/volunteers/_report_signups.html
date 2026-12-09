@@ -1,0 +1,98 @@
+{% from "partials/empty.html" import empty %}
+{% from "partials/svg_line.html" import svg_line %}
+
+<div class="grid g4" style="margin-bottom:16px">
+  <a class="stat warn" href="{{ roster_link }}" style="text-decoration:none">
+    <div class="k">Signed up</div>
+    <div class="v">{{ "{:,}".format(signup_view.total) }}</div>
+    <div class="d">volunteer-role people with a ticket type</div>
+  </a>
+  <a class="stat" href="?tab=3&amp;rows=signups" style="text-decoration:none">
+    <div class="k">Days of data</div>
+    <div class="v">{{ "{:,}".format(signup_view.days) }}</div>
+    <div class="d">{% if signup_view.first_label %}{{ signup_view.first_label }} → {{ signup_view.last_label }}{% else %}no dated signups{% endif %}</div>
+  </a>
+  <a class="stat teal" href="{{ signup_view.best_link or '?tab=3&rows=signups' }}" style="text-decoration:none">
+    <div class="k">Best day</div>
+    <div class="v">{{ "+" if signup_view.best_day else "" }}{{ signup_view.best_day }}</div>
+    <div class="d">{% if signup_view.best_label %}{{ signup_view.best_label }}{% else %}no signup days yet{% endif %}</div>
+  </a>
+  <a class="stat" href="?tab=3&amp;rows=signups" style="text-decoration:none">
+    <div class="k">Days with a signup</div>
+    <div class="v">{{ "{:,}".format(signup_view.days_with_signups) }}</div>
+    <div class="d">of {{ "{:,}".format(signup_view.days) }}</div>
+  </a>
+</div>
+
+{% if signup_chart %}
+<div class="chartbox">
+  {{ svg_line(signup_chart, "Cumulative volunteer signups") }}
+  <div class="chartaxis">
+    {% for label in signup_chart.axis_labels %}<span>{{ label }}</span>{% endfor %}
+  </div>
+</div>
+{% else %}
+{{ empty("No data yet — no dated signups. A GiveButter registration lands on a person row as attributes.signup_at; import one and this line draws.") }}
+{% endif %}
+
+{% if signup_view.undated %}
+<div class="note info" style="margin-top:16px">
+  <span class="i">ℹ</span>
+  <div><b>{{ signup_view.undated }} signup{% if signup_view.undated != 1 %}s{% endif %} ha{% if signup_view.undated == 1 %}s{% else %}ve{% endif %} no date.</b>
+    They are counted in the total and in the ticket mix, and cannot be placed on the line — a missing date is
+    left missing rather than spread across the month.</div>
+</div>
+{% endif %}
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>The funnel</h2><div class="grow"></div><span class="hint">as far as it is measured</span></div>
+    <div class="card-b">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)">
+        <span><a href="?tab=2&amp;rows=sent">Emails sent</a></span>
+        <b style="font-family:var(--mono)">{{ "{:,}".format(funnel.sent) }}</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)">
+        <span>Clicked a link</span>
+        <b style="font-family:var(--mono);color:var(--faint)">not tracked</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px">
+        <span><a href="{{ roster_link }}">Signed up</a></span>
+        <b style="font-family:var(--mono)">{{ "{:,}".format(funnel.signed_up) }} <span class="dim">({{ funnel.signed_up_percent }}% of sends)</span></b>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>There is no click to count: the ledger records sends, not link hits. The signup count does not depend
+          on the email at all — a signup is a roster row, whether or not a send ever reached that address.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>The arithmetic</h2></div>
+    <div class="card-b">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Signed up today</span><b style="font-family:var(--mono)">{{ "{:,}".format(signup_view.total) }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Target</span><b style="font-family:var(--mono)">{% if target %}{{ "{:,}".format(target) }}{% else %}target not set{% endif %}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Remaining</span><b style="font-family:var(--mono);color:#e3b48f">{% if target %}{{ "{:,}".format(reached.remaining) }}{% else %}no denominator{% endif %}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px"><span>Best single day</span><b style="font-family:var(--mono)">{% if signup_view.best_day %}+{{ signup_view.best_day }}{% else %}0{% endif %}</b></div>
+      {% if target %}
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>{{ signup_view.total }} over {{ signup_view.days }} day{% if signup_view.days != 1 %}s{% endif %} against a
+          {{ "{:,}".format(target) }} target. {{ "{:,}".format(reached.remaining) }} more at the same rate is roughly
+          {% if signup_view.days and signup_view.total %}{{ ((reached.remaining * signup_view.days) / signup_view.total) | round | int }} days{% else %}never{% endif %}
+          — the rate has to change, not the target.</div>
+      </div>
+      {% else %}
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>No target is set, so no percentage and no "days to go" is computed here. Set
+          <code>event.volunteer_target</code> in <a href="/settings/facts">Facts</a>.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">The line is the same cumulative series the old deck drew, generated as inline SVG here so
+  it prints and draws offline. A flat stretch is a real quiet period; a step is a day when registrations landed.</div>

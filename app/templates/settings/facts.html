@@ -115,6 +115,18 @@
             <input id="event_format" name="event_format" value="{{ values.event_format }}">
             <div class="hint">Used by: {{ used_by['event.format'] }}</div>
           </div>
+          <div class="field">
+            <label for="volunteer_target">Volunteer signup target</label>
+            <input id="volunteer_target" name="volunteer_target" type="number" min="1" value="{{ values.volunteer_target }}" placeholder="— not set —">
+            {% if not values.volunteer_target %}
+            <div class="relay">
+              <span>⛔</span>
+              <div>The volunteer report renders <b>“target not set”</b> and computes no percentage while
+                this is empty. Set it here once the source disagreement is resolved.</div>
+            </div>
+            {% endif %}
+            <div class="hint">Used by: {{ used_by['event.volunteer_target'] }}</div>
+          </div>
         </div>
       </div>
     </div>

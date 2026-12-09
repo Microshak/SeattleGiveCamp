@@ -1,0 +1,78 @@
+{% from "partials/empty.html" import empty %}
+
+<div class="grid g4" style="margin-bottom:16px">
+  <a class="stat teal" href="?tab=2&amp;rows=sent" style="text-decoration:none">
+    <div class="k">Emails sent</div>
+    <div class="v">{{ "{:,}".format(summary.sent) }}</div>
+    <div class="d">across {{ "{:,}".format(email_count) }} template{% if email_count != 1 %}s{% endif %}</div>
+  </a>
+  <a class="stat" href="?tab=2&amp;rows=replied" style="text-decoration:none">
+    <div class="k">Replies</div>
+    <div class="v">{{ "{:,}".format(summary.replied) }}</div>
+    <div class="d">{{ summary.reply_rate }}% of sends</div>
+  </a>
+  <a class="stat bad" href="?tab=2&amp;rows=bounced" style="text-decoration:none">
+    <div class="k">Bounced</div>
+    <div class="v">{{ "{:,}".format(summary.bounced) }}</div>
+    <div class="d">{{ summary.bounce_rate }}% of sends</div>
+  </a>
+  <a class="stat" href="?tab=2&amp;rows=suppressed" style="text-decoration:none">
+    <div class="k">Suppressed</div>
+    <div class="v">{{ "{:,}".format(suppressed_count) }}</div>
+    <div class="d">active suppression{% if suppressed_count != 1 %}s{% endif %}</div>
+  </a>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-h"><h2>Sent by template</h2><div class="grow"></div><span class="hint">the ledger's own grouping</span></div>
+  <div class="card-b tight">
+    {% if email_rows %}
+    <div class="tablewrap standalone" style="border:0">
+      <table class="data">
+        <thead><tr><th>Template</th><th class="num">Sent</th><th class="num">Replies</th><th class="num">Signups (email match)</th><th class="num">Unsubscribed</th><th style="width:18%">Volume</th></tr></thead>
+        <tbody>
+          {% for row in email_rows %}
+          <tr>
+            <td class="strong"><a href="?tab=2&amp;rows=sent&amp;template={{ row.key | urlencode }}">{{ row.label }}</a><span class="sub">{% if row.campaign_labels %}{{ row.campaign_labels | join(", ") }}{% else %}no campaign recorded{% endif %}</span></td>
+            <td class="num">{{ "{:,}".format(row.sent) }}</td>
+            <td class="num">{{ "{:,}".format(row.replied) }}</td>
+            <td class="num">{{ "{:,}".format(row.signups) }}</td>
+            <td class="num">{{ "{:,}".format(row.unsubscribes) }} <span class="dim">({{ row.unsubscribe_rate }}%)</span></td>
+            <td><div class="bar" style="margin:0"><i style="width:{{ row.width }}%"></i></div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {{ empty("No data yet — no email sends recorded. Binding a template to a campaign and running its queue fills this table.") }}
+    {% endif %}
+  </div>
+  <div class="card-f">{{ "{:,}".format(summary.sent) }} total. "Signups" is an email match between a signup and this
+    template's recipients — identity, not proof that the email caused it. "Unsubscribed" is the rate of the
+    campaigns that used the template: a suppression records the campaign, not the template.</div>
+</div>
+
+<div class="grid g2" style="align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What this tab can't tell you</h2></div>
+    <div class="card-b">
+      <div class="check"><div class="box"></div><div class="lbl">Opens<small>no tracking pixel exists, and none is planned</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Clicks<small>no outbound tracking: a link that leaves is not counted</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Causal attribution<small>only an email match, never "this send produced that signup"</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Volume, replies and bounces<small>the ledger carries all three, per row</small></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>How this table is counted</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">One row per template label found on a ledger
+        row: the template file when the sender knew it, otherwise the subject, otherwise
+        <code>{{ no_template_label }}</code>. A send is counted once, in the status it ended in —
+        <code>sent</code>, <code>delivered</code> and <code>replied</code> all count as having left.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">Open a template name to see
+        exactly the rows it was counted from. Nothing on this tab is derived from a spreadsheet.</p>
+    </div>
+  </div>
+</div>

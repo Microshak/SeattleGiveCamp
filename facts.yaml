@@ -6,6 +6,10 @@ event:
     end: null
   venue: null
   format: in-person
+  # PRD 49: the volunteer report shows signups against this number. It is null
+  # on purpose — the old deck says 100, the campaign documents say 251 — and the
+  # report renders "target not set" until a human resolves it here.
+  volunteer_target: null
 org:
   legal_name: Seattle GiveCamp
   ein: 47-2723225

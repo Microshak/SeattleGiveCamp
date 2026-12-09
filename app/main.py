@@ -26,6 +26,7 @@ from app.routes import (
     integrations,
     nonprofits,
     pipeline,
+    report,
     settings,
     templates as template_routes,
     volunteers,
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     application.include_router(integrations.router)
     application.include_router(settings.router)
     application.include_router(volunteers.router)
+    application.include_router(report.router)
     application.include_router(channels.router)
     application.include_router(communities.router)
     application.include_router(campaigns.router)

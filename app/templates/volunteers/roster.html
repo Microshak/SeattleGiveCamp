@@ -90,6 +90,13 @@
     <option value="{{ option }}"{% if option == year %} selected{% endif %}>{{ option }}</option>
     {% endfor %}
   </select>
+  <select class="select" name="ticket" aria-label="Ticket type">
+    <option value="">Any ticket type</option>
+    <option value="any"{% if ticket == "any" %} selected{% endif %}>Has a ticket type</option>
+    {% for value, label in ticket_options %}
+    <option value="{{ value }}"{% if value == ticket %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
   <button class="btn sm" type="submit">Filter</button>
   <a class="btn ghost sm" href="/volunteers">Clear</a>
   {% if missing_email %}<input type="hidden" name="missing" value="1">{% endif %}
@@ -97,6 +104,7 @@
   <input type="hidden" name="dir" value="{{ direction }}">
   <div class="grow"></div>
   {% if missing_email %}<span class="pill warn">missing email only</span>{% endif %}
+  {% if ticket_label %}<span class="pill">ticket: {{ ticket_label }}</span>{% endif %}
   <span style="font-size:11.5px;color:var(--faint)">{{ state.first }}–{{ state.last }} of {{ "{:,}".format(total) }}</span>
 </form>
 

@@ -52,7 +52,12 @@ NAV_GROUPS: list[dict[str, Any]] = [
                 "key": "volunteers.communities",
                 "href": "/volunteers/communities",
             },
-            {"label": "Report", "icon": "▥"},
+            {
+                "label": "Report",
+                "icon": "▥",
+                "key": "volunteers.report",
+                "href": "/volunteers/report",
+            },
         ],
     },
     {

@@ -1,0 +1,22 @@
+{# Inline SVG line chart, generated server-side by sgc.reporting.line_chart.
+
+   No chart library, no CDN and no client-side script: the geometry arrives with
+   the HTML, so the chart prints and draws with the network off. #}
+{% macro svg_line(chart, label="") -%}
+{% if chart %}
+{% set step = (chart.dots | length // 10) or 1 %}
+<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ label }}">
+  {% for tick in chart.ticks %}
+  <line x1="{{ chart.left }}" y1="{{ tick.y }}" x2="{{ chart.right }}" y2="{{ tick.y }}" stroke="#e8eef6" stroke-width="1"/>
+  <text x="{{ chart.left - 7 }}" y="{{ tick.y + 3.5 }}" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">{{ tick.label }}</text>
+  {% endfor %}
+  {% if chart.area %}<polygon points="{{ chart.area }}" fill="#0d9488" opacity="0.10"/>{% endif %}
+  <polyline points="{{ chart.points }}" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round"/>
+  {% for point in chart.dots %}
+  {% if loop.index0 % step == 0 or loop.last %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="2.4" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>{% endif %}
+  {% endfor %}
+  <circle cx="{{ chart.last.x }}" cy="{{ chart.last.y }}" r="4" fill="#0d9488"/>
+  <text x="{{ chart.last.x - 6 }}" y="{{ chart.last.y - 9 }}" font-size="10.5" fill="#0f766e" text-anchor="end" font-weight="700" font-family="monospace">{{ chart.max }}</text>
+</svg>
+{% endif %}
+{%- endmacro %}

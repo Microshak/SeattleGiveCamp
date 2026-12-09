@@ -1,0 +1,17 @@
+{# Inline SVG bar chart, generated server-side by sgc.reporting.bar_chart.
+
+   Used for the "sends per day" series. Every bar carries a <title> so a hover
+   names its day without a tooltip script. #}
+{% macro svg_bars(chart, label="") -%}
+{% if chart %}
+<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ label }}">
+  {% for tick in chart.ticks %}
+  <line x1="{{ chart.left }}" y1="{{ tick.y }}" x2="{{ chart.right }}" y2="{{ tick.y }}" stroke="#e8eef6" stroke-width="1"/>
+  <text x="{{ chart.left - 7 }}" y="{{ tick.y + 3.5 }}" font-size="9.5" fill="#94a3b8" text-anchor="end" font-family="monospace">{{ tick.label }}</text>
+  {% endfor %}
+  {% for bar in chart.bars %}
+  <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}" rx="1" fill="#0d9488" opacity="0.82"><title>{{ chart.labels[loop.index0] }}: {{ bar.value }}</title></rect>
+  {% endfor %}
+</svg>
+{% endif %}
+{%- endmacro %}

@@ -32,6 +32,7 @@ from app.rosters import (
     with_param,
 )
 from app.templating import templates
+from sgc import reporting
 
 router = APIRouter()
 
@@ -46,6 +47,35 @@ EMPTY_STATS = {
 }
 
 SORT_FIELDS = ("name", "email", "first_year", "stage")
+
+#: ``ticket`` is a read-only filter (PRD 49 links here from the report).  The
+#: URL carries a canonical ticket label or ``any``; the repository only ever
+#: sees the whitelisted spellings from ``sgc.reporting``.
+TICKET_ANY = "any"
+
+
+def _ticket_filter(value: str) -> tuple[list[str], bool]:
+    """Resolve a URL ticket filter to (stored spellings, any-ticket flag)."""
+    text = str(value or "").strip()
+    if not text:
+        return [], False
+    if text.lower() == TICKET_ANY:
+        return [], True
+    for spec in reporting.TICKET_TYPES:
+        if text.lower() in {choice.lower() for choice in spec.choices}:
+            return list(spec.choices), False
+    return [], False
+
+
+def _ticket_label(value: str) -> str:
+    """The canonical label of the active ticket filter, or ``""``."""
+    spellings, any_ticket = _ticket_filter(value)
+    if any_ticket:
+        return "any ticket type"
+    for spec in reporting.TICKET_TYPES:
+        if set(spellings) & set(spec.choices):
+            return spec.label
+    return ""
 
 
 def _int(value: Any, default: int) -> int:
@@ -109,6 +139,7 @@ def roster(
     stage: str = "",
     year: str = "",
     missing: str = "",
+    ticket: str = "",
     sort: str = "name",
     direction: str = Query("asc", alias="dir"),
     page: str = "1",
@@ -126,6 +157,7 @@ def roster(
     direction = direction if direction in ("asc", "desc") else "asc"
     year_value = _int(year, 0) or None
     missing_email = missing in ("1", "true", "on", "yes")
+    ticket_values, ticket_any = _ticket_filter(ticket)
     page_value = max(1, _int(page, 1))
 
     stats: dict[str, int] = dict(EMPTY_STATS)
@@ -141,6 +173,8 @@ def roster(
             stage=stage,
             year=year_value,
             missing_email=missing_email,
+            ticket=ticket_values,
+            ticket_present=ticket_any,
             sort=sort,
             direction=direction,
             page=page_value,
@@ -154,6 +188,8 @@ def roster(
                 stage=stage,
                 year=year_value,
                 missing_email=missing_email,
+                ticket=ticket_values,
+                ticket_present=ticket_any,
                 sort=sort,
                 direction=direction,
                 page=page_value,
@@ -191,6 +227,11 @@ def roster(
             "stage": stage,
             "year": year_value,
             "missing_email": missing_email,
+            "ticket": ticket,
+            "ticket_label": _ticket_label(ticket),
+            "ticket_options": [
+                (spec.label, spec.label) for spec in reporting.TICKET_TYPES
+            ],
             "sort": sort,
             "direction": direction,
             "sort_links": _sort_links(request, sort, direction),

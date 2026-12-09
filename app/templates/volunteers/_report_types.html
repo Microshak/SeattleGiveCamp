@@ -1,0 +1,86 @@
+{% from "partials/empty.html" import empty %}
+
+{% set colors = ["#9ce6e0", "#7791dd", "#9b71dc", "#e1a288", "#94a3b8"] %}
+{% set tech = types.rows[0] if types.rows | length > 0 else none %}
+{% set pm = types.rows[1] if types.rows | length > 1 else none %}
+{% set design = types.rows[3] if types.rows | length > 3 else none %}
+
+<div class="grid g4" style="margin-bottom:16px">
+  <a class="stat" href="{{ roster_link }}" style="text-decoration:none">
+    <div class="k">Total volunteers</div>
+    <div class="v">{{ "{:,}".format(types.total) }}</div>
+    <div class="d">one row per person</div>
+  </a>
+  <a class="stat teal" href="{{ tech.roster_link if tech else roster_link }}" style="text-decoration:none">
+    <div class="k">Technical</div>
+    <div class="v">{{ "{:,}".format(tech.count if tech else 0) }}</div>
+    <div class="d">{% if types.total and tech %}{{ tech.percent }}% of signups{% else %}no signups yet{% endif %}</div>
+  </a>
+  <a class="stat bad" href="{{ design.roster_link if design else roster_link }}" style="text-decoration:none">
+    <div class="k">Designers</div>
+    <div class="v">{{ "{:,}".format(design.count if design else 0) }}</div>
+    <div class="d">{% if types.total and design %}{{ design.percent }}% of signups{% else %}no signups yet{% endif %}</div>
+  </a>
+  <a class="stat warn" href="{{ pm.roster_link if pm else roster_link }}" style="text-decoration:none">
+    <div class="k">Project managers</div>
+    <div class="v">{{ "{:,}".format(pm.count if pm else 0) }}</div>
+    <div class="d">{% if types.total and pm %}{{ pm.percent }}% of signups{% else %}no signups yet{% endif %}</div>
+  </a>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-h"><h2>By ticket type</h2><div class="grow"></div><span class="hint">{{ "{:,}".format(types.total) }} unique person{% if types.total != 1 %}s{% endif %}</span></div>
+  <div class="card-b">
+    {% if types.total %}
+    {% for row in types.rows %}
+    <div class="tbar">
+      <div class="tn"><a href="{{ row.roster_link }}">{{ row.label }}</a> <span style="color:var(--muted)">{{ row.percent }}%</span></div>
+      <div class="tt"><i style="width:{{ row.width }}%;background:{{ colors[loop.index0] if loop.index0 < colors | length else colors[-1] }}"></i></div>
+      <div class="tv">{{ row.count }}</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    {{ empty("No data yet — no ticket types. A GiveButter registration carries one as people.attributes.ticket_type; import a registration and the bars appear.") }}
+    {% endif %}
+  </div>
+  {% if types.total %}<div class="card-f">Bars share one scale — {{ types.rows | map(attribute="count") | max }} is the maximum. The percentages add up to 100%.</div>{% endif %}
+</div>
+
+<div class="grid g2" style="align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>How a signup is counted</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">A signup is a person row with the
+        <code>volunteer</code> role <b>and</b> a ticket type in <code>attributes.ticket_type</code>. The role comes
+        from every roster import; the ticket type is what makes the row a registration for this event rather than a
+        name on the accumulated volunteer list.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">The roster holds
+        <a href="/volunteers?stage=volunteer">{{ "{:,}".format(volunteer_count) }} volunteer-role people</a>;
+        {{ "{:,}".format(types.total) }} of them carr{% if types.total == 1 %}ies{% else %}y{% endif %} a ticket type.
+        The difference is a volunteer who has not registered for this event, or whose registration has not been
+        imported — not a missing person.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>At the target</h2><div class="grow"></div><span class="hint">projected</span></div>
+    <div class="card-b">
+      {% if target and types.total %}
+      {% for row in types.rows %}
+      <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.7px"><span>{{ row.label }} at {{ "{:,}".format(target) }}</span><b style="font-family:var(--mono)">~{{ ((target * row.percent) / 100) | round | int }}</b></div>
+      {% endfor %}
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>A proportion, not a forecast: it assumes today's mix does not move. The mix is the lever, not just the
+          total.</div>
+      </div>
+      {% elif target %}
+      <div class="empty">No signups to project from yet. The projection is arithmetic on the target and today's
+        mix, never a guess.</div>
+      {% else %}
+      <div class="empty">No target is set, so there is nothing to project towards. Set
+        <code>event.volunteer_target</code> in <a href="/settings/facts">Facts</a>.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>

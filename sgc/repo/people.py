@@ -187,13 +187,27 @@ def _roster_query(
     role: Optional[str] = None,
     year: Optional[int] = None,
     missing_email: bool = False,
+    ticket: Optional[Iterable[str]] = None,
+    ticket_present: bool = False,
 ) -> dict[str, Any]:
-    """Build the roster filter without ever interpolating user text as a regex."""
+    """Build the roster filter without ever interpolating user text as a regex.
+
+    ``ticket`` is the whitelisted spellings of one ticket bucket (PRD 49's
+    volunteer report links here); ``ticket_present`` is the "any ticket type"
+    filter.  Both come from ``sgc.reporting.TICKET_TYPES``, never from the URL.
+    """
     clauses: list[dict[str, Any]] = []
     if role:
         clauses.append({"roles": role})
     if year is not None:
         clauses.append({"attributes.first_year": int(year)})
+    spellings = [str(value) for value in (ticket or []) if value]
+    if spellings:
+        clauses.append({"attributes.ticket_type": {"$in": spellings}})
+    elif ticket_present:
+        clauses.append(
+            {"attributes.ticket_type": {"$exists": True, "$nin": ["", None]}}
+        )
     if missing_email:
         clauses.append(
             {
@@ -228,13 +242,22 @@ def roster_page(
     role: Optional[str] = None,
     year: Optional[int] = None,
     missing_email: bool = False,
+    ticket: Optional[Iterable[str]] = None,
+    ticket_present: bool = False,
     sort: str = "name",
     direction: str = "asc",
     page: int = 1,
     per_page: int = 100,
 ) -> tuple[list[dict[str, Any]], int]:
     """Return one page of people plus the unpaged match count."""
-    query = _roster_query(q=q, role=role, year=year, missing_email=missing_email)
+    query = _roster_query(
+        q=q,
+        role=role,
+        year=year,
+        missing_email=missing_email,
+        ticket=ticket,
+        ticket_present=ticket_present,
+    )
     total = _coll().count_documents(query)
     if total == 0:
         return [], 0
@@ -253,13 +276,19 @@ def roster_page(
 
 
 def count_people(
-    *, role: Optional[str] = None, missing_email: Optional[bool] = None
+    *,
+    role: Optional[str] = None,
+    missing_email: Optional[bool] = None,
+    ticket: Optional[Iterable[str]] = None,
+    ticket_present: bool = False,
 ) -> int:
-    """Count everyone, or the subset matching a role / email-presence rule."""
+    """Count everyone, or the subset matching a role / email / ticket rule."""
     return _coll().count_documents(
         _roster_query(
             role=role,
             missing_email=bool(missing_email) if missing_email is not None else False,
+            ticket=ticket,
+            ticket_present=ticket_present,
         )
     )
 

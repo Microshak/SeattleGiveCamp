@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Volunteer report · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Volunteer report</h1>
+    <p>Everything the console recorded about the volunteer drive, read as one campaign: the email ledger, the
+       roster's ticket types, the channels and the suppressions. Four tabs, one honest number per question —
+       and every headline number opens the rows behind it.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/volunteers">Roster</a>
+    <a class="btn primary" href="/volunteers/report.csv">Download CSV</a>
+  </div>
+</div>
+
+{% if data_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Report unavailable.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+{% if target is none %}
+<div class="note info" style="margin-bottom:16px">
+  <span class="i">ℹ</span>
+  <div><b>Target not set.</b> The signup figure is shown on its own: the two source documents disagree about
+    the number, so the console renders no target and no percentage until someone sets one in
+    <a href="/settings/facts">Facts</a>. This is the guard against a made-up denominator.</div>
+</div>
+{% endif %}
+
+<div class="vtabs">
+  <input type="radio" name="vt" id="vt1"{% if active_tab == "1" %} checked{% endif %}>
+  <input type="radio" name="vt" id="vt2"{% if active_tab == "2" %} checked{% endif %}>
+  <input type="radio" name="vt" id="vt3"{% if active_tab == "3" %} checked{% endif %}>
+  <input type="radio" name="vt" id="vt4"{% if active_tab == "4" %} checked{% endif %}>
+
+  <nav class="tabs">
+    {% for number, label in tabs %}
+    <label for="vt{{ number }}"><span class="tno">0{{ number }}</span>{{ label }}</label>
+    {% endfor %}
+  </nav>
+
+  <div class="panels">
+    <div class="panel">
+      {% include "volunteers/_report_overview.html" %}
+      {% if active_tab == "1" and rows_table %}{% include "volunteers/_report_rows.html" %}{% endif %}
+    </div>
+
+    <div class="panel">
+      {% include "volunteers/_report_email.html" %}
+      {% if active_tab == "2" and rows_table %}{% include "volunteers/_report_rows.html" %}{% endif %}
+    </div>
+
+    <div class="panel">
+      {% include "volunteers/_report_signups.html" %}
+      {% if active_tab == "3" and rows_table %}{% include "volunteers/_report_rows.html" %}{% endif %}
+    </div>
+
+    <div class="panel">
+      {% include "volunteers/_report_types.html" %}
+      {% if active_tab == "4" and rows_table %}{% include "volunteers/_report_rows.html" %}{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

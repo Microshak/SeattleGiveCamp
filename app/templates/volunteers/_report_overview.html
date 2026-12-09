@@ -1,0 +1,83 @@
+{% from "partials/empty.html" import empty %}
+{% from "partials/svg_bars.html" import svg_bars %}
+
+<div class="grid g4" style="margin-bottom:16px">
+  <a class="stat{% if target and reached.percent < 100 %} warn{% elif target %} good{% endif %}" href="{{ roster_link }}" style="text-decoration:none">
+    <div class="k">Signed up</div>
+    <div class="v">{{ "{:,}".format(signup_view.total) }}</div>
+    <div class="d">{% if target %}of a {{ "{:,}".format(target) }} target{% else %}target not set{% endif %}</div>
+  </a>
+  <a class="stat{% if target %} warn{% endif %}" href="{{ roster_link }}" style="text-decoration:none">
+    <div class="k">Reached</div>
+    <div class="v">{% if target %}{{ reached.percent }}%{% else %}—{% endif %}</div>
+    <div class="d">{% if target %}{{ "{:,}".format(reached.remaining) }} still to go{% else %}no target to reach{% endif %}</div>
+  </a>
+  <a class="stat teal" href="?tab=2&amp;rows=sent" style="text-decoration:none">
+    <div class="k">Emails sent</div>
+    <div class="v">{{ "{:,}".format(summary.sent) }}</div>
+    <div class="d">across {{ "{:,}".format(email_count) }} template{% if email_count != 1 %}s{% endif %}</div>
+  </a>
+  <a class="stat" href="?tab=1&amp;rows=channels" style="text-decoration:none">
+    <div class="k">Channels</div>
+    <div class="v">{{ "{:,}".format(channels.total) }}</div>
+    <div class="d">{{ channels.done }} done · {{ channels.drafted }} drafted</div>
+  </a>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-b">
+    {% if target %}
+    <div style="display:flex;justify-content:space-between;font-size:12.6px;margin-bottom:6px">
+      <span><b style="color:var(--navy-2);font-size:15px">{{ signup_view.total }}</b> volunteers</span>
+      <span style="color:var(--muted)">target {{ "{:,}".format(target) }}</span>
+    </div>
+    <div class="bar" style="height:8px"><i class="warn" style="width:{{ reached.percent if reached.percent <= 100 else 100 }}%"></i></div>
+    <div style="font-size:11.4px;color:var(--faint);margin-top:6px">{{ reached.percent }}% — {{ "{:,}".format(reached.remaining) }} to go</div>
+    {% else %}
+    <div class="empty">Signups are counted from the roster; the bar needs a denominator. Set
+      <code>event.volunteer_target</code> in <a href="/settings/facts">Facts</a> and the honest percentage appears here.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if daily_chart %}
+<div class="chartbox">
+  {{ svg_bars(daily_chart, "Emails sent per day") }}
+  <div class="chartaxis">
+    {% for label in daily_chart.axis_labels %}<span>{{ label }}</span>{% endfor %}
+  </div>
+</div>
+{% else %}
+{{ empty("No data yet — no dated email sends. Every ledger row with a timestamp draws here; the campaign delivery tab writes them.") }}
+{% endif %}
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Where we are</h2><div class="grow"></div><span class="hint">{{ summary.days }} day{% if summary.days != 1 %}s{% endif %} of sends</span></div>
+    <div class="card-b">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=1&amp;rows=channels">Channels posted or sent</a></span><b style="font-family:var(--mono)">{{ channels.done }} / {{ channels.total }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=1&amp;rows=channels">Channels drafted, ready to fire</a></span><b style="font-family:var(--mono);color:#e3b48f">{{ channels.drafted }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=1&amp;rows=channels">Rejected by a community</a></span><b style="font-family:var(--mono);color:#e49393">{{ channels.rejected }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=2&amp;rows=sent">Emails sent</a></span><b style="font-family:var(--mono)">{{ "{:,}".format(summary.sent) }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=2&amp;rows=delivered">Delivered</a></span><b style="font-family:var(--mono)">{{ "{:,}".format(summary.delivered) }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span>Opened</span><b style="font-family:var(--mono);color:var(--faint)">not tracked</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=2&amp;rows=replied">Replied</a></span><b style="font-family:var(--mono)">{{ "{:,}".format(summary.replied) }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px;border-bottom:1px solid var(--line-2)"><span><a href="?tab=2&amp;rows=bounced">Bounced</a></span><b style="font-family:var(--mono)">{{ "{:,}".format(summary.bounced) }}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.8px"><span><a href="?tab=1&amp;rows=suppressed">Suppressed addresses</a></span><b style="font-family:var(--mono)">{{ "{:,}".format(suppressed_count) }}</b></div>
+    </div>
+    <div class="card-f">{% if suppressed_count %}{{ suppressed_count }} address{% if suppressed_count != 1 %}es{% endif %} the audience builder will not send to{% if suppression_reasons %} — {% for reason, count in suppression_reasons.items() %}{{ reason | replace("_", " ") }} {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}.{% else %}Nothing has bounced, complained or unsubscribed: the suppressions collection is empty.{% endif %}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>What this tab can't tell you</h2></div>
+    <div class="card-b">
+      <div class="check"><div class="box"></div><div class="lbl">Opens<small>no tracking pixel exists, and none is planned</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Clicks<small>the ledger records sends, not clicks on a link</small></div></div>
+      <div class="check"><div class="box"></div><div class="lbl">Why someone signed up<small>coincidence in time is not attribution</small></div></div>
+      <div class="check done"><div class="box"></div><div class="lbl">Volume per day<small>the one thing this tab is actually good for</small></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">The chart is inline SVG generated from the ledger — no chart library and no CDN, so it draws
+  offline and prints. The rows behind every number are one click away, in the tab that owns them.</div>

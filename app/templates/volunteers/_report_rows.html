@@ -1,0 +1,25 @@
+{% from "partials/empty.html" import empty %}
+{% from "partials/pager.html" import pager %}
+
+<div class="card" id="rows" style="margin-top:16px">
+  <div class="card-h">
+    <h2>Rows behind “{{ rows_table.title }}”</h2>
+    <div class="grow"></div>
+    <span class="hint">{{ "{:,}".format(rows_table.count) }} row{% if rows_table.count != 1 %}s{% endif %}</span>
+  </div>
+  <div class="card-b tight">
+    <div class="tablewrap standalone" style="border:0">
+      <table class="data">
+        <thead><tr>{% for column in rows_table.columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in rows_table.rows %}
+          <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows_table.rows %}{{ empty(rows_table.empty) }}{% endif %}
+      {{ pager(rows_table.state, rows_table.count) }}
+    </div>
+  </div>
+  <div class="card-f">{{ rows_table.note }}</div>
+</div>

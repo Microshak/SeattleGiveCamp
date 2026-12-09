@@ -209,6 +209,8 @@ class FakePeopleStore:
         stage: str = "",
         year: Optional[int] = None,
         missing_email: bool = False,
+        ticket: Optional[list[str]] = None,
+        ticket_present: bool = False,
         sort: str = "name",
         direction: str = "asc",
         page: int = 1,
@@ -228,6 +230,13 @@ class FakePeopleStore:
             rows = [row for row in rows if row["first_year"] == int(year)]
         if missing_email:
             rows = [row for row in rows if not row["email"]]
+        if ticket:
+            wanted = {value.lower() for value in ticket}
+            rows = [
+                row for row in rows if str(row.get("ticket") or "").lower() in wanted
+            ]
+        elif ticket_present:
+            rows = [row for row in rows if row.get("ticket")]
         keys = {
             "name": lambda row: row["name"].lower(),
             "email": lambda row: row["email"].lower(),

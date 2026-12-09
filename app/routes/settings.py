@@ -35,6 +35,7 @@ FIELD_USED_BY: dict[str, str] = {
     "event.dates": "10 email templates ({{ event_dates }}) · 26 channel copies",
     "event.venue": "10 email templates ({{ venue_line }}) · 26 channel copies · print flyer",
     "event.format": "10 email templates · WordPress facts.json",
+    "event.volunteer_target": "Volunteer report (PRD 49) — signups against the target",
     "org.legal_name": "Acknowledgment letters · grant forms · WordPress facts.json",
     "org.ein": "Acknowledgment letters · grant forms · WordPress facts.json",
     "org.status": "Acknowledgment letters · grant forms",
@@ -60,6 +61,7 @@ TEXT_FIELDS = (
     "venue_state",
     "venue_zip",
     "event_format",
+    "volunteer_target",
     "org_legal_name",
     "org_ein",
     "org_status",
@@ -102,6 +104,11 @@ def _values_from_facts(facts: Facts) -> dict[str, Any]:
         "venue_state": venue.state if venue else "",
         "venue_zip": venue.zip if venue else "",
         "event_format": facts.event.format,
+        "volunteer_target": (
+            str(facts.event.volunteer_target)
+            if facts.event.volunteer_target is not None
+            else ""
+        ),
         "org_legal_name": facts.org.legal_name,
         "org_ein": facts.org.ein,
         "org_status": facts.org.status,
@@ -159,6 +166,13 @@ def _whole_number(raw: str, key: str) -> int:
         raise FactsError(
             f"facts.yaml: {key}: {raw!r} is not a whole number"
         ) from None
+
+
+def _optional_whole_number(raw: str, key: str) -> Optional[int]:
+    """An empty field clears the fact; anything else must be a whole number."""
+    if not raw:
+        return None
+    return _whole_number(raw, key)
 
 
 def _iso_date(raw: str, key: str) -> Optional[date]:
@@ -222,6 +236,9 @@ def _payload_from_values(values: Mapping[str, Any], current: Facts) -> dict[str,
     )
     payload["event"]["venue"] = _venue_from_values(values)
     payload["event"]["format"] = values["event_format"]
+    payload["event"]["volunteer_target"] = _optional_whole_number(
+        values["volunteer_target"], "event.volunteer_target"
+    )
     payload["org"]["legal_name"] = values["org_legal_name"]
     payload["org"]["ein"] = values["org_ein"]
     payload["org"]["status"] = values["org_status"]

@@ -1,0 +1,1702 @@
+{
+  "_note": "Synthetic demo dataset for the PRD 49 report tests and the local verification run. It is NOT production data: every name, address, date and id is invented so the report's shapes can be asserted without touching the live database.",
+  "campaigns": [
+    {
+      "slug": "volunteer-2026",
+      "name": "Volunteer drive 2026",
+      "kind": "volunteer_recruitment",
+      "year": 2026,
+      "status": "active"
+    },
+    {
+      "slug": "alumni-2026",
+      "name": "Alumni outreach 2026",
+      "kind": "volunteer_recruitment",
+      "year": 2026,
+      "status": "active"
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "full": "Demo Volunteer 01"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo01@example.test",
+          "address_normalized": "demo01@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-25",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 02"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo02@example.test",
+          "address_normalized": "demo02@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-28",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 03"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo03@example.test",
+          "address_normalized": "demo03@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-31",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 04"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo04@example.test",
+          "address_normalized": "demo04@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-03",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 05"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo05@example.test",
+          "address_normalized": "demo05@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-06",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 06"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo06@example.test",
+          "address_normalized": "demo06@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-09",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 07"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo07@example.test",
+          "address_normalized": "demo07@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-23",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 08"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo08@example.test",
+          "address_normalized": "demo08@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-26",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 09"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo09@example.test",
+          "address_normalized": "demo09@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-29",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 10"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo10@example.test",
+          "address_normalized": "demo10@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-01",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 11"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo11@example.test",
+          "address_normalized": "demo11@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-04",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 12"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo12@example.test",
+          "address_normalized": "demo12@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-07",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 13"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo13@example.test",
+          "address_normalized": "demo13@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-10",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 14"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo14@example.test",
+          "address_normalized": "demo14@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-24",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 15"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo15@example.test",
+          "address_normalized": "demo15@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-27",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 16"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo16@example.test",
+          "address_normalized": "demo16@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-30",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 17"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo17@example.test",
+          "address_normalized": "demo17@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-02",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 18"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo18@example.test",
+          "address_normalized": "demo18@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-05",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 19"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo19@example.test",
+          "address_normalized": "demo19@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-08",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 20"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo20@example.test",
+          "address_normalized": "demo20@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-22",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 21"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo21@example.test",
+          "address_normalized": "demo21@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-25",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 22"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo22@example.test",
+          "address_normalized": "demo22@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-28",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 23"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo23@example.test",
+          "address_normalized": "demo23@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-05-31",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 24"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo24@example.test",
+          "address_normalized": "demo24@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-03",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 25"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo25@example.test",
+          "address_normalized": "demo25@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Technical Volunteer",
+        "signup_at": "2026-06-06",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 26"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo26@example.test",
+          "address_normalized": "demo26@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Project Manager",
+        "signup_at": "2026-06-09",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 27"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo27@example.test",
+          "address_normalized": "demo27@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Project Manager",
+        "signup_at": "2026-05-23",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 28"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo28@example.test",
+          "address_normalized": "demo28@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Project Manager",
+        "signup_at": "2026-05-26",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 29"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo29@example.test",
+          "address_normalized": "demo29@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Project Manager",
+        "signup_at": "2026-05-29",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 30"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo30@example.test",
+          "address_normalized": "demo30@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Project Manager",
+        "signup_at": "2026-06-01",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 31"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo31@example.test",
+          "address_normalized": "demo31@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Project Manager",
+        "signup_at": "2026-06-04",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 32"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo32@example.test",
+          "address_normalized": "demo32@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Non-technical Volunteer",
+        "signup_at": "2026-06-07",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 33"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo33@example.test",
+          "address_normalized": "demo33@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Non-technical Volunteer",
+        "signup_at": "2026-06-10",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 34"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo34@example.test",
+          "address_normalized": "demo34@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Non-technical Volunteer",
+        "signup_at": "2026-05-24",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 35"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo35@example.test",
+          "address_normalized": "demo35@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Non-technical Volunteer",
+        "signup_at": "2026-05-27",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 36"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo36@example.test",
+          "address_normalized": "demo36@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Designer",
+        "signup_at": "2026-05-30",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 37"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo37@example.test",
+          "address_normalized": "demo37@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Designer",
+        "signup_at": "2026-06-02",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Volunteer 38"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "demo38@example.test",
+          "address_normalized": "demo38@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Designer",
+        "signup_at": "2026-06-05",
+        "first_year": 2026
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Roster Volunteer 1"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "roster1@example.test",
+          "address_normalized": "roster1@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "first_year": 2025
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Roster Volunteer 2"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "roster2@example.test",
+          "address_normalized": "roster2@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "first_year": 2025
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Roster Volunteer 3"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "roster3@example.test",
+          "address_normalized": "roster3@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "first_year": 2025
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Roster Volunteer 4"
+      },
+      "roles": [
+        "volunteer"
+      ],
+      "emails": [
+        {
+          "address": "roster4@example.test",
+          "address_normalized": "roster4@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "first_year": 2025
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Alumnus 1"
+      },
+      "roles": [
+        "alumni"
+      ],
+      "emails": [
+        {
+          "address": "alumni1@example.test",
+          "address_normalized": "alumni1@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Designer"
+      }
+    },
+    {
+      "name": {
+        "full": "Demo Alumnus 2"
+      },
+      "roles": [
+        "alumni"
+      ],
+      "emails": [
+        {
+          "address": "alumni2@example.test",
+          "address_normalized": "alumni2@example.test",
+          "status": "unverified"
+        }
+      ],
+      "attributes": {
+        "ticket_type": "Designer"
+      }
+    }
+  ],
+  "outreach": [
+    {
+      "event_key": "volunteer-2026:email:demo01@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-22T09:15:00",
+      "recipient": {
+        "name": "Recipient 1",
+        "email": "demo01@example.test",
+        "email_normalized": "demo01@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-01@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-23T10:15:00",
+      "recipient": {
+        "name": "Recipient 2",
+        "email": "recipient-volunteer-2026-01@example.test",
+        "email_normalized": "recipient-volunteer-2026-01@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-02@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-24T11:15:00",
+      "recipient": {
+        "name": "Recipient 3",
+        "email": "recipient-volunteer-2026-02@example.test",
+        "email_normalized": "recipient-volunteer-2026-02@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-03@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-25T12:15:00",
+      "recipient": {
+        "name": "Recipient 4",
+        "email": "recipient-volunteer-2026-03@example.test",
+        "email_normalized": "recipient-volunteer-2026-03@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-04@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-26T13:15:00",
+      "recipient": {
+        "name": "Recipient 5",
+        "email": "recipient-volunteer-2026-04@example.test",
+        "email_normalized": "recipient-volunteer-2026-04@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-05@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-27T14:15:00",
+      "recipient": {
+        "name": "Recipient 6",
+        "email": "recipient-volunteer-2026-05@example.test",
+        "email_normalized": "recipient-volunteer-2026-05@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-06@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-28T15:15:00",
+      "recipient": {
+        "name": "Recipient 7",
+        "email": "recipient-volunteer-2026-06@example.test",
+        "email_normalized": "recipient-volunteer-2026-06@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-07@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-29T16:15:00",
+      "recipient": {
+        "name": "Recipient 8",
+        "email": "recipient-volunteer-2026-07@example.test",
+        "email_normalized": "recipient-volunteer-2026-07@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-08@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-30T09:15:00",
+      "recipient": {
+        "name": "Recipient 9",
+        "email": "recipient-volunteer-2026-08@example.test",
+        "email_normalized": "recipient-volunteer-2026-08@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-09@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-31T10:15:00",
+      "recipient": {
+        "name": "Recipient 10",
+        "email": "recipient-volunteer-2026-09@example.test",
+        "email_normalized": "recipient-volunteer-2026-09@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-10@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-06-01T11:15:00",
+      "recipient": {
+        "name": "Recipient 11",
+        "email": "recipient-volunteer-2026-10@example.test",
+        "email_normalized": "recipient-volunteer-2026-10@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-11@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-06-02T12:15:00",
+      "recipient": {
+        "name": "Recipient 12",
+        "email": "recipient-volunteer-2026-11@example.test",
+        "email_normalized": "recipient-volunteer-2026-11@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-12@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-06-03T13:15:00",
+      "recipient": {
+        "name": "Recipient 13",
+        "email": "recipient-volunteer-2026-12@example.test",
+        "email_normalized": "recipient-volunteer-2026-12@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-13@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-06-04T14:15:00",
+      "recipient": {
+        "name": "Recipient 14",
+        "email": "recipient-volunteer-2026-13@example.test",
+        "email_normalized": "recipient-volunteer-2026-13@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-14@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-06-05T15:15:00",
+      "recipient": {
+        "name": "Recipient 15",
+        "email": "recipient-volunteer-2026-14@example.test",
+        "email_normalized": "recipient-volunteer-2026-14@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-15@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-22T16:15:00",
+      "recipient": {
+        "name": "Recipient 16",
+        "email": "recipient-volunteer-2026-15@example.test",
+        "email_normalized": "recipient-volunteer-2026-15@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-16@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-23T09:15:00",
+      "recipient": {
+        "name": "Recipient 17",
+        "email": "recipient-volunteer-2026-16@example.test",
+        "email_normalized": "recipient-volunteer-2026-16@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-17@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-24T10:15:00",
+      "recipient": {
+        "name": "Recipient 18",
+        "email": "recipient-volunteer-2026-17@example.test",
+        "email_normalized": "recipient-volunteer-2026-17@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-18@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-25T11:15:00",
+      "recipient": {
+        "name": "Recipient 19",
+        "email": "recipient-volunteer-2026-18@example.test",
+        "email_normalized": "recipient-volunteer-2026-18@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-19@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-26T12:15:00",
+      "recipient": {
+        "name": "Recipient 20",
+        "email": "recipient-volunteer-2026-19@example.test",
+        "email_normalized": "recipient-volunteer-2026-19@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-20@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-27T13:15:00",
+      "recipient": {
+        "name": "Recipient 21",
+        "email": "recipient-volunteer-2026-20@example.test",
+        "email_normalized": "recipient-volunteer-2026-20@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-21@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-28T14:15:00",
+      "recipient": {
+        "name": "Recipient 22",
+        "email": "recipient-volunteer-2026-21@example.test",
+        "email_normalized": "recipient-volunteer-2026-21@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-22@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-29T15:15:00",
+      "recipient": {
+        "name": "Recipient 23",
+        "email": "recipient-volunteer-2026-22@example.test",
+        "email_normalized": "recipient-volunteer-2026-22@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-23@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-30T16:15:00",
+      "recipient": {
+        "name": "Recipient 24",
+        "email": "recipient-volunteer-2026-23@example.test",
+        "email_normalized": "recipient-volunteer-2026-23@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-24@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "delivered",
+      "at": "2026-05-31T09:15:00",
+      "recipient": {
+        "name": "Recipient 25",
+        "email": "recipient-volunteer-2026-24@example.test",
+        "email_normalized": "recipient-volunteer-2026-24@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-25@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "delivered",
+      "at": "2026-06-01T10:15:00",
+      "recipient": {
+        "name": "Recipient 26",
+        "email": "recipient-volunteer-2026-25@example.test",
+        "email_normalized": "recipient-volunteer-2026-25@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-26@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "delivered",
+      "at": "2026-06-02T11:15:00",
+      "recipient": {
+        "name": "Recipient 27",
+        "email": "recipient-volunteer-2026-26@example.test",
+        "email_normalized": "recipient-volunteer-2026-26@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-27@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "replied",
+      "at": "2026-06-03T12:15:00",
+      "recipient": {
+        "name": "Recipient 28",
+        "email": "recipient-volunteer-2026-27@example.test",
+        "email_normalized": "recipient-volunteer-2026-27@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-28@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "bounced",
+      "at": "2026-06-04T13:15:00",
+      "recipient": {
+        "name": "Recipient 29",
+        "email": "recipient-volunteer-2026-28@example.test",
+        "email_normalized": "recipient-volunteer-2026-28@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:recipient-volunteer-2026-29@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "failed",
+      "at": "2026-06-05T14:15:00",
+      "recipient": {
+        "name": "Recipient 30",
+        "email": "recipient-volunteer-2026-29@example.test",
+        "email_normalized": "recipient-volunteer-2026-29@example.test"
+      },
+      "template": {
+        "id": "volunteer-invite",
+        "subject": "Build something that matters",
+        "template_file": "volunteer-invite.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:demo30@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-25T09:15:00",
+      "recipient": {
+        "name": "Recipient 1",
+        "email": "demo30@example.test",
+        "email_normalized": "demo30@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-01@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-26T10:15:00",
+      "recipient": {
+        "name": "Recipient 2",
+        "email": "recipient-alumni-2026-01@example.test",
+        "email_normalized": "recipient-alumni-2026-01@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-02@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-27T11:15:00",
+      "recipient": {
+        "name": "Recipient 3",
+        "email": "recipient-alumni-2026-02@example.test",
+        "email_normalized": "recipient-alumni-2026-02@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-03@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-28T12:15:00",
+      "recipient": {
+        "name": "Recipient 4",
+        "email": "recipient-alumni-2026-03@example.test",
+        "email_normalized": "recipient-alumni-2026-03@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-04@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-29T13:15:00",
+      "recipient": {
+        "name": "Recipient 5",
+        "email": "recipient-alumni-2026-04@example.test",
+        "email_normalized": "recipient-alumni-2026-04@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-05@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-30T14:15:00",
+      "recipient": {
+        "name": "Recipient 6",
+        "email": "recipient-alumni-2026-05@example.test",
+        "email_normalized": "recipient-alumni-2026-05@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-06@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-05-31T15:15:00",
+      "recipient": {
+        "name": "Recipient 7",
+        "email": "recipient-alumni-2026-06@example.test",
+        "email_normalized": "recipient-alumni-2026-06@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-07@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": "2026-06-01T16:15:00",
+      "recipient": {
+        "name": "Recipient 8",
+        "email": "recipient-alumni-2026-07@example.test",
+        "email_normalized": "recipient-alumni-2026-07@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-08@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "replied",
+      "at": "2026-06-02T09:15:00",
+      "recipient": {
+        "name": "Recipient 9",
+        "email": "recipient-alumni-2026-08@example.test",
+        "email_normalized": "recipient-alumni-2026-08@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "alumni-2026:email:recipient-alumni-2026-09@example.test",
+      "campaign_slug": "alumni-2026",
+      "channel": "email",
+      "status": "queued",
+      "at": "2026-06-03T10:15:00",
+      "recipient": {
+        "name": "Recipient 10",
+        "email": "recipient-alumni-2026-09@example.test",
+        "email_normalized": "recipient-alumni-2026-09@example.test"
+      },
+      "template": {
+        "id": "alumni-nudge",
+        "subject": "One weekend, one nonprofit",
+        "template_file": "alumni-nudge.html"
+      },
+      "actor": "demo"
+    },
+    {
+      "event_key": "volunteer-2026:email:undated@example.test",
+      "campaign_slug": "volunteer-2026",
+      "channel": "email",
+      "status": "sent",
+      "at": null,
+      "recipient": {
+        "name": "Undated Recipient",
+        "email": "undated@example.test",
+        "email_normalized": "undated@example.test"
+      },
+      "template": {
+        "template_file": "volunteer-invite.html",
+        "subject": "Build something that matters"
+      },
+      "actor": "demo"
+    }
+  ],
+  "channels": [
+    {
+      "channel_id": "demo-community-1",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Demo Discord",
+      "platform": "discord",
+      "status": "posted",
+      "priority": 1,
+      "posted_at": "2026-06-01T10:00:00"
+    },
+    {
+      "channel_id": "demo-community-2",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Demo Meetup",
+      "platform": "meetup",
+      "status": "sent",
+      "priority": 2,
+      "posted_at": null
+    },
+    {
+      "channel_id": "demo-listing-1",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Demo Listing",
+      "platform": "idealist",
+      "status": "posted",
+      "priority": 3,
+      "posted_at": "2026-06-02T11:00:00"
+    },
+    {
+      "channel_id": "demo-listing-2",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Demo Listing Two",
+      "platform": "volunteermatch",
+      "status": "drafted",
+      "priority": 4,
+      "posted_at": null
+    },
+    {
+      "channel_id": "demo-community-3",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Demo Reddit",
+      "platform": "reddit",
+      "status": "rejected",
+      "priority": 5,
+      "posted_at": null
+    },
+    {
+      "channel_id": "demo-listing-3",
+      "campaign_slug": "volunteer-channels-2026",
+      "name": "Demo Listing Three",
+      "platform": "geekwire",
+      "status": "skipped",
+      "priority": 6,
+      "posted_at": null
+    }
+  ],
+  "suppressions": [
+    {
+      "email_normalized": "bounced@example.test",
+      "reason": "hard_bounce",
+      "at": "2026-06-03T12:00:00",
+      "active": true,
+      "campaign_slug": "volunteer-2026",
+      "expires_at": null
+    },
+    {
+      "email_normalized": "gone@example.test",
+      "reason": "unsubscribe",
+      "at": "2026-06-04T12:00:00",
+      "active": true,
+      "campaign_slug": "volunteer-2026",
+      "expires_at": null
+    }
+  ]
+}

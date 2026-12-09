@@ -89,6 +89,9 @@ class Event(_Model):
     dates: Dates
     venue: Optional[Venue]
     format: str
+    # PRD 49: the volunteer signup target.  Optional because the number is
+    # disputed at the source; ``None`` renders "target not set", never a guess.
+    volunteer_target: Optional[int] = None
 
 
 class Org(_Model):
