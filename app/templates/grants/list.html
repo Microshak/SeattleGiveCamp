@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "grants/partials/grant_tile.html" import grant_tile %}
+{% from "grants/partials/month_header.html" import month_header %}
+
+{% block title %}Grants · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Grants</h1>
+    <p>Every funder the programme is applying to, grouped by the month the application falls due. Each tile
+       opens the funder's own form with the answers already filled in — you review, correct and submit.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" disabled title="Not in this build">Grant calendar</button>
+    <a class="btn primary" href="#add-grant">+ Add grant</a>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:6px">
+  {{ stat("Open applications", stats.open, stats.open_detail, "bad" if stats.overdue else "teal") }}
+  {{ stat("Due this month", stats.due, stats.due_detail, "warn") }}
+  {{ stat("Drafted", stats.drafted, stats.drafted_detail, "") }}
+  {{ stat("Reports owed", stats.reports, stats.reports_detail, "good") }}
+</div>
+
+{% if added %}
+<div class="note ok" style="margin:14px 0">
+  <span class="i">✓</span>
+  <div><b>Added {{ added }}.</b> It is in its month below; open the tile to record what the form asks.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin:14px 0">
+  <span class="i">⛔</span>
+  <div><b>Nothing was saved.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if data_error %}
+<div class="note bad" style="margin:14px 0">
+  <span class="i">⛔</span>
+  <div><b>The calendar is empty because the database is not answering.</b> {{ data_error }}</div>
+</div>
+{% endif %}
+
+<div class="note info" style="margin:14px 0">
+  <span class="i">ℹ</span>
+  <div><b>The forms are filled in Chrome, not by hand.</b> The tile opens the funder's portal in the
+  instrumented browser, types the answers from <code>facts.yaml</code>, the grant profile and the ledger,
+  attaches the documents, then <b>stops before submit</b>. You read it, fix whatever the form disagrees with,
+  and press submit yourself. The run log records what was entered and when.</div>
+</div>
+
+<div class="toolbar" style="border-radius:var(--r);margin-bottom:4px">
+  <div class="seg">
+    {% for option in filters %}
+    <a{% if option.on %} class="on"{% endif %} href="{{ option.href }}">{{ option.label }} {{ option.count }}</a>
+    {% endfor %}
+  </div>
+  <div class="grow"></div>
+  <span class="hint" style="font-size:11.5px;color:var(--faint)">{{ stats.open }} open · {{ stats.drafted }} drafted · {{ stats.overdue }} overdue · {{ stats.reports }} report{% if stats.reports != 1 %}s{% endif %}</span>
+</div>
+
+{% if empty and not data_error %}
+<div class="empty">No grants yet. The calendar starts with the two TEEEM reporting obligations — run
+  <code>python -m sgc.cli grants seed</code> — or add a funder below. Nothing is invented here: a month with no
+  amount says so instead of showing $0.</div>
+{% elif empty_filter %}
+<div class="empty">No grants match this filter. <a href="/money/grants">Show the whole calendar</a>.</div>
+{% endif %}
+
+{% for group in months %}
+<div class="mgroup">
+  {{ month_header(group) }}
+  <div class="lgrid">
+    {% for tile in group.tiles %}
+    {{ grant_tile(tile) }}
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<div class="card" style="margin-top:26px" id="add-grant">
+  <div class="card-h"><h2>Add a grant</h2><div class="grow"></div><span class="hint">one row, one calendar date</span></div>
+  <div class="card-b">
+    <form class="form" method="post" action="/money/grants">
+      <div class="form-row">
+        <div class="field">
+          <label for="new-funder">Funder</label>
+          <input class="input" id="new-funder" name="funder" required value="{{ values.funder or '' }}" placeholder="e.g. BECU Foundation">
+        </div>
+        <div class="field">
+          <label for="new-purpose">Purpose</label>
+          <input class="input" id="new-purpose" name="purpose" value="{{ values.purpose or '' }}" placeholder="e.g. community tech grant">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="new-kind">Kind</label>
+          <select class="select" id="new-kind" name="kind">
+            {% for kind in kinds %}
+            <option value="{{ kind }}"{% if values.kind == kind %} selected{% endif %}>{{ kind }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="new-due">Due date</label>
+          <input class="input" id="new-due" name="due_date" type="date" required value="{{ values.due_date or '' }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="new-amount">Amount asked (dollars)</label>
+          <input class="input" id="new-amount" name="amount" inputmode="numeric" value="{{ values.amount or '' }}" placeholder="leave blank until the funder publishes a range">
+        </div>
+        <div class="field">
+          <label for="new-url">Form URL</label>
+          <input class="input" id="new-url" name="url" type="url" value="{{ values.url or '' }}" placeholder="https://… (leave blank until you have it)">
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-fields">What the form asks (one per line)</label>
+        <textarea id="new-fields" name="required_fields" rows="3" placeholder="Legal name&#10;EIN&#10;Project narrative">{{ values.required_fields or '' }}</textarea>
+      </div>
+      <div class="field">
+        <label for="new-docs">Documents it requires (one per line)</label>
+        <textarea id="new-docs" name="required_docs" rows="2" placeholder="501(c)(3) letter&#10;Budget">{{ values.required_docs or '' }}</textarea>
+      </div>
+      <div><button class="btn primary" type="submit">Add grant</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-top:26px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>What the form filler knows</h2><div class="grow"></div><span class="hint">one source</span></div>
+    <div class="card-b">
+      <div class="bind">
+        <div class="bi">◈</div>
+        <div class="bt"><div class="lbl">From facts.yaml</div><b>Legal name, EIN {{ ein }}, address, 501(c)(3) status</b>
+          <span>These never change between forms, so they are never retyped</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">▤</div>
+        <div class="bt"><div class="lbl">From the console</div><b>{% if ledger %}{{ "{:,}".format(ledger.organizations_reached or 0) }} nonprofits reached · {{ "{:,}".format(ledger.volunteers or 0) }} volunteers · {{ ledger.campaigns_run or 0 }} campaigns run{% else %}the ledger is not readable right now{% endif %}</b>
+          <span>Drawn from the same ledger the campaigns write to</span></div>
+      </div>
+      <div class="bind">
+        <div class="bi">✎</div>
+        <div class="bt"><div class="lbl">By hand, once</div><b>Mission statement, project narrative, budget, outcomes</b>
+          <span>Long answers live in <a href="/money/grants/profile">the grant profile</a>, not in each form</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Why month grouping and not a list</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">Grant deadlines cluster. A sorted table hides
+        that; months make the crunch visible before it arrives.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">It also gives the year a
+        shape: reports are <i>money already committed</i> that has to be accounted for. They sit in the same
+        calendar so they cannot be forgotten behind the next application.</p>
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>Missing a report is how a grant gets clawed back. The month header counts a report as an item, and
+        its tile never pretends to be an application.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>{{ stats.open }} application{% if stats.open != 1 %}s{% endif %} open, {{ stats.reports }} report{% if stats.reports != 1 %}s{% endif %} owed.</b>
+  Funders, amounts and form URLs are entered by hand — the repo knows the EIN, the two TEEEM reporting dates and
+  the programme's real numbers, and nothing else is seeded.
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

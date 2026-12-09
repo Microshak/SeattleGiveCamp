@@ -1,0 +1,27 @@
+{# One grant tile: funder initial, name, what it is, what the form asks, one
+   action and the days remaining. A report's action is always "Open report";
+   a grant with no URL shows a disabled Fill form and the reason. #}
+{% macro grant_tile(tile) -%}
+<div class="ltile {{ tile.css }}" data-grant="{{ tile.slug }}" data-kind="{{ tile.kind }}" data-status="{{ tile.status }}" data-stored-status="{{ tile.stored_status }}">
+  <div class="lh">
+    <span class="ico" style="{{ tile.icon_style }}">{{ tile.icon }}</span>
+    <b><a href="/money/grants/{{ tile.slug }}">{{ tile.funder }}</a></b>
+    {{ chip(tile.label, tile.tone) }}
+  </div>
+  <div class="desc">{{ tile.purpose or "purpose not written down yet" }}</div>
+  <div class="req">{{ tile.req }}{% if tile.amount_label %} · {{ tile.amount_label }}{% endif %}</div>
+  <div class="lf">
+    {% if tile.action.kind == 'fill' %}
+    <form method="post" action="{{ tile.action.href }}" data-run-form>
+      <button class="btn {{ tile.action.style }} sm" type="submit">{{ tile.action.label }}</button>
+    </form>
+    {% elif tile.action.kind == 'link' %}
+    <a class="btn sm" href="{{ tile.action.href }}">{{ tile.action.label }}</a>
+    {% else %}
+    <button class="btn {{ tile.action.style }} sm" type="button" disabled{% if tile.action.title is defined %} title="{{ tile.action.title }}"{% endif %}>{{ tile.action.label }}</button>
+    {% if tile.action.reason is defined %}<span class="hint" style="font-size:10.5px;color:var(--faint)">{{ tile.action.reason }}</span>{% endif %}
+    {% endif %}
+    <span class="due{% if tile.hot %} hot{% endif %}{% if tile.overdue %} over{% endif %}"{% if tile.due_title %} title="Due {{ tile.due_title }}"{% endif %}>{{ tile.due_label }}</span>
+  </div>
+</div>
+{%- endmacro %}

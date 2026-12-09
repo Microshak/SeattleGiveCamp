@@ -129,6 +129,15 @@ class BrowserSession:
         self.last_action = "fill"
         self._page.fill(selector, text)
 
+    def set_input_files(self, selector: str, paths: list[str]) -> None:
+        """Attach local files to a file input (PRD 50's document library).
+
+        Attaching is not sending: the input is populated, the form is not
+        submitted.  No method in this module clicks.
+        """
+        self.last_action = "attach"
+        self._page.set_input_files(selector, list(paths))
+
     def exists(self, selector: str) -> bool:
         try:
             return self._page.query_selector(selector) is not None

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Grant profile · GiveCamp Console{% endblock %}
+
+{% block content %}
+{% set labels = {"mission": "Mission statement", "narrative": "Project narrative", "budget": "Budget", "outcomes": "Outcomes"} %}
+
+<div class="page-head">
+  <div>
+    <h1>Grant profile</h1>
+    <p>The long answers every funder form asks for, written once here and typed into each form by the filler.
+       The legal name, EIN and address come from <a href="/settings/facts">facts.yaml</a>; the programme numbers
+       come from the ledger. Nothing on this page is submitted anywhere.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/money/grants">← All grants</a>
+  </div>
+</div>
+
+{% if saved %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Grant profile saved.</b> The next fill will offer these answers and attach the documents you ticked.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Nothing was saved.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if facts_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>facts.yaml cannot be read.</b> {{ facts_error }}</div>
+</div>
+{% endif %}
+
+<div class="split wide-detail">
+  <div class="pane">
+    <div class="pane-h"><h2>Write it once</h2><div class="grow"></div><span class="hint">stored in settings · grant_profile</span></div>
+    <div class="pane-b">
+      <form class="form" method="post" action="/money/grants/profile">
+        {% for field in fields %}
+        <div class="field">
+          <label for="profile-{{ field }}">{{ labels.get(field, field|title) }}</label>
+          <textarea id="profile-{{ field }}" name="{{ field }}" rows="{{ 6 if field == 'narrative' else 4 }}" placeholder="{{ 'What the programme does and who it serves' if field == 'mission' else ('The project this grant pays for, in the funder’s language' if field == 'narrative' else ('Where the money goes, line by line' if field == 'budget' else 'What changed because of the money — numbers where you have them')) }}">{{ profile[field] }}</textarea>
+        </div>
+        {% endfor %}
+
+        <h2 style="font-size:13px;margin:18px 0 8px">Document library</h2>
+        {% if documents %}
+        <p style="font-size:11.6px;color:var(--muted);margin-bottom:9px">Files under <code>Fundraising/grants/</code>.
+          Ticked files are the ones a fill may attach; the form's own file input decides whether they can go in.</p>
+        {% for doc in documents %}
+        <label class="check{% if doc.selected %} done{% endif %}" style="display:flex;gap:9px;align-items:flex-start;padding:5px 0">
+          <input type="checkbox" name="document" value="{{ doc.path }}"{% if doc.selected %} checked{% endif %}>
+          <span class="lbl"><b>{{ doc.name }}</b><small class="mono">{{ doc.path }}</small></span>
+        </label>
+        {% endfor %}
+        {% else %}
+        <div class="empty">No documents in <code>Fundraising/grants/</code> yet. Put the PDFs there and they
+          appear here to be ticked.</div>
+        {% endif %}
+
+        <div style="margin-top:14px"><button class="btn primary" type="submit">Save profile</button></div>
+      </form>
+    </div>
+    <div class="card-f">The narrative and budget are stored as plain text in one Mongo document. They are never
+      edited by a fill; the driver only reads them.</div>
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="pane-h"><h2>What a fill will be offered</h2><div class="grow"></div><span class="hint">{{ answers|length }} answer{% if answers|length != 1 %}s{% endif %}</span></div>
+      <div class="pane-b">
+        {% if answers %}
+        {% for item in answers %}
+        <div class="bind">
+          <div class="bi">◈</div>
+          <div class="bt">
+            <div class="lbl">{{ item.label }}{% if item.source %} · {{ item.source }}{% endif %}</div>
+            <b style="white-space:pre-wrap;overflow-wrap:anywhere">{{ item.value }}</b>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">Nothing yet. The answers above and facts.yaml are joined here; a fill types this list
+          and skips a value it cannot find.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><h2>Where each answer comes from</h2></div>
+      <div class="card-b">
+        <div class="bind">
+          <div class="bi">◈</div>
+          <div class="bt"><div class="lbl">facts.yaml</div><b>Legal name, EIN, 501(c)(3) status, address, contact</b>
+            <span>One source; a missing fact is omitted, never guessed</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">▤</div>
+          <div class="bt"><div class="lbl">The ledger</div><b>Organisations reached, volunteers, campaigns run</b>
+            <span>Read from the same repositories the rosters and the volunteer report use</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">✎</div>
+          <div class="bt"><div class="lbl">This page</div><b>Mission, narrative, budget, outcomes</b>
+            <span>Written once, offered to every form</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

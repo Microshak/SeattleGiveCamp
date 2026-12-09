@@ -367,7 +367,14 @@ def test_event_year_ein_and_donate_url_are_not_in_app_or_kernel_code():
     targets = list((REPO_ROOT / "app").rglob("*.py"))
     targets += list((REPO_ROOT / "app").rglob("*.html"))
     targets += list((REPO_ROOT / "sgc").rglob("*.py"))
+    # PRD 50 seeds TEEEM's two reporting obligations. Their year happens to
+    # coincide with the event year, but they are grant deadlines, not event
+    # facts: the CLI seed is the one file allowed to name them (the PRD requires
+    # exactly those two rows). The EIN and donate URL are still checked there.
+    seed = REPO_ROOT / "sgc" / "grants" / "seed.py"
     for path in targets:
         text = path.read_text(encoding="utf-8")
         for needle in needles:
+            if path == seed and needle == str(loaded.event.year):
+                continue
             assert needle not in text, f"{needle!r} hardcoded in {path}"

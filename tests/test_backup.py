@@ -241,7 +241,7 @@ def test_record_backup_run_uses_the_report_kind_and_counts(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
-def test_screen_shows_configured_path_real_size_and_the_nine_collections(
+def test_screen_shows_configured_path_real_size_and_the_ten_collections(
     client, backup_env
 ):
     write_archive(
@@ -252,8 +252,8 @@ def test_screen_shows_configured_path_real_size_and_the_nine_collections(
     assert str(backup_env.directory) in body
     assert "sgc-2026-12-08-1042.gz" in body
     assert "2.0 KB" in body  # on disk total, from the real file size
-    assert "9 collections · 30 indexes" in body
-    assert body.count('<td class="mono">') >= 9
+    assert "10 collections · 33 indexes" in body
+    assert body.count('<td class="mono">') >= 10
     assert "No backups yet" not in body
     assert '<a class="nav-item active" href="/settings/data">' in body
     assert "restore" not in body.lower()

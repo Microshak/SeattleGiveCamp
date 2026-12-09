@@ -11,7 +11,7 @@ from sgc.db import get_client
 from sgc.schema import COLLECTIONS, apply, check, drop_all
 
 
-def test_nine_collections_and_stable_index_names():
+def test_ten_collections_and_stable_index_names():
     assert set(COLLECTIONS) == {
         "campaigns",
         "organizations",
@@ -20,6 +20,7 @@ def test_nine_collections_and_stable_index_names():
         "suppressions",
         "channels",
         "forms",
+        "grants",
         "runs",
         "settings",
     }
@@ -41,7 +42,7 @@ def test_apply_twice_is_idempotent(test_db):
 def test_check_ok(test_db):
     report = check(test_db)
     assert report.ok, report.problems
-    assert len(report.collections) == 9
+    assert len(report.collections) == 10
 
 
 def test_unique_organization_key(test_db):

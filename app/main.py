@@ -22,6 +22,7 @@ from app.routes import (
     channels,
     communities,
     data,
+    grants,
     home,
     integrations,
     nonprofits,
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
     application.include_router(audience.router)
     application.include_router(template_routes.router)
     application.include_router(nonprofits.router)
+    application.include_router(grants.router)
 
     @application.exception_handler(FactsError)
     async def facts_error_handler(

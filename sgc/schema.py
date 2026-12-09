@@ -1,9 +1,10 @@
 """The only place collections, validators and indexes are defined.
 
-``python -m sgc.cli schema apply`` creates the nine collections from
+``python -m sgc.cli schema apply`` creates the collections from
 ``docs/mongo-migration/02-target-schema.md``.  Later PRDs may add repository
 helpers and, when their PRD needs a field, add that field here and re-run
-``schema apply``; they must not add collections or indexes.
+``schema apply``; they must not add collections or indexes without a PRD that
+names the collection.  PRD 50 adds the tenth, ``grants``.
 
 The module is pure data + two functions (:func:`apply`, :func:`check`); it never
 creates a client of its own.
@@ -25,6 +26,8 @@ from sgc.enums import (
     CHANNEL_STATUS,
     EMAIL_STATUS,
     FORM_STATUS,
+    GRANT_KINDS,
+    GRANT_STATUS,
     ORG_KINDS,
     OUTREACH_CHANNELS,
     OUTREACH_STATUS,
@@ -566,6 +569,56 @@ FORMS = CollectionSpec(
     enums={"status": FORM_STATUS},
 )
 
+GRANTS = CollectionSpec(
+    name="grants",
+    validator=_jsonschema(
+        {
+            "slug": _str(),
+            "funder": _str(),
+            "purpose": _str(),
+            # ``amount`` is what was asked for (or, on a report, what has to be
+            # accounted for).  ``null`` is honest: the seeded TEEEM obligations
+            # name a due date, not a sum, so the month total omits them.
+            "amount": {"bsonType": ["int", "double", "null"], "minimum": 0},
+            "kind": _enum(GRANT_KINDS),
+            # ``due_date`` is the calendar date this row is grouped by.
+            "due_date": _date(),
+            "status": _enum(GRANT_STATUS),
+            "url": {"bsonType": ["string", "null"]},
+            "required_fields": _array(_str()),
+            "required_docs": _array(_str()),
+            "application": _object(
+                {
+                    "sent_at": _date_or_null(),
+                    "submitted_at": _date_or_null(),
+                    "decision": _str(),
+                    "awarded_amount": {
+                        "bsonType": ["int", "double", "null"],
+                        "minimum": 0,
+                    },
+                },
+                extra=True,
+            ),
+            "report": _object(
+                {
+                    "period": _str(),
+                    "due_date": _date_or_null(),
+                    "submitted_at": _date_or_null(),
+                },
+                extra=True,
+            ),
+            "notes": _str(),
+        },
+        required=("slug", "funder", "kind", "due_date", "status"),
+    ),
+    indexes=(
+        IndexSpec((("slug", 1),), "ix_grant_slug", unique=True),
+        IndexSpec((("due_date", 1),), "ix_grant_due"),
+        IndexSpec((("status", 1),), "ix_grant_status"),
+    ),
+    enums={"kind": GRANT_KINDS, "status": GRANT_STATUS},
+)
+
 RUNS = CollectionSpec(
     name="runs",
     validator=_jsonschema(
@@ -619,6 +672,7 @@ COLLECTIONS: dict[str, CollectionSpec] = {
         SUPPRESSIONS,
         CHANNELS,
         FORMS,
+        GRANTS,
         RUNS,
         SETTINGS,
     )

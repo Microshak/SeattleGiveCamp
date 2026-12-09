@@ -2,7 +2,7 @@
    - save one roster or audience cell without a page reload (PRD 42);
    - add or remove campaign-audience rows and refresh the panel (PRD 44);
    - redraw the campaign template preview 250ms after typing stops (PRD 45);
-   - start a listing run and stream its steps every 1.5s (PRD 47);
+   - start a listing or grant run and stream its steps every 1.5s (PRD 47/50);
    - copy a community's draft to the clipboard (PRD 48).
    Without this file every form still POSTs and redirects; the copy button
    falls back to selecting the text so a person can copy it by hand. */
@@ -366,9 +366,13 @@
       .then(function (run) {
         if (!run) return;
         renderRun(run);
-        if (run.tile) paintTile(tile, run.tile);
+        if (tile && run.tile) paintTile(tile, run.tile);
         if (run.status === "queued" || run.status === "running") {
           window.setTimeout(function () { pollRun(tile, base, runId); }, RUN_POLL_MS);
+        } else if (!run.tile) {
+          /* A run with no tile payload (a grant fill) changes the page's
+             status chip and history, so repaint by reloading once. */
+          window.location.reload();
         }
       })
       .catch(function () {
@@ -378,9 +382,9 @@
 
   function startRun(form) {
     var tile = form.closest(".ltile");
-    if (!tile || form.dataset.starting === "1") return;
+    if (form.dataset.starting === "1") return;
     form.dataset.starting = "1";
-    setStarting(tile);
+    if (tile) setStarting(tile);
     var panel = document.getElementById("run-panel");
     fetch(form.action, {
       method: "POST",
@@ -392,10 +396,15 @@
         return response.json();
       })
       .then(function (run) {
-        var base = tile.getAttribute("data-run-status-base");
+        /* A tile names its run API; a grant detail page posts from no tile, so
+           the form's own action (".../fill") is the status base. */
+        var base = (tile && tile.getAttribute("data-run-status-base")) ||
+                   (panel && panel.getAttribute("data-run-status-base")) ||
+                   form.action;
         if (panel) {
-          panel.setAttribute("data-channel-id", tile.getAttribute("data-channel-id"));
-          panel.setAttribute("data-run-status-base", base);
+          if (tile) panel.setAttribute("data-channel-id", tile.getAttribute("data-channel-id"));
+          if (base) panel.setAttribute("data-run-status-base", base);
+          panel.setAttribute("data-run-status", "queued");
         }
         pollRun(tile, base, run.run_id);
       })
@@ -415,8 +424,10 @@
     var state = panel.getAttribute("data-run-status");
     if (state !== "queued" && state !== "running") return;
     var channelId = panel.getAttribute("data-channel-id");
-    var tile = document.querySelector('.ltile[data-channel-id="' + channelId + '"]');
-    if (tile) pollRun(tile, panel.getAttribute("data-run-status-base"), log.dataset.runId);
+    var tile = channelId
+      ? document.querySelector('.ltile[data-channel-id="' + channelId + '"]')
+      : null;
+    pollRun(tile, panel.getAttribute("data-run-status-base"), log.dataset.runId);
   }
 
   document.addEventListener("DOMContentLoaded", function () {

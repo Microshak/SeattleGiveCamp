@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% from "channels/partials/runlog.html" import runlog %}
+
+{% block title %}{{ grant.funder }} · Grants · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ grant.funder }}</h1>
+    <p>{{ grant.purpose or "purpose not written down yet" }} · {% if grant.kind == 'report' %}a reporting obligation, not an application{% else %}an application to fill{% endif %}</p>
+  </div>
+  <div class="actions">
+    {{ chip(tile.label, tile.tone) }}
+    <a class="btn" href="/money/grants">← All grants</a>
+    <a class="btn" href="/money/grants/profile">Grant profile</a>
+  </div>
+</div>
+
+{% if saved %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Saved.</b> The status is now <b>{{ tile.label }}</b>; the change is in the history below.</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>Nothing was saved.</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if facts_error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>The filler cannot read facts.yaml.</b> {{ facts_error }} Open <a href="/settings/facts">Facts</a> and
+    fix it; until then a fill will refuse to type anything.</div>
+</div>
+{% endif %}
+
+{% if missing_address %}
+<div class="note warn" style="margin-bottom:16px">
+  <span class="i">⚠</span>
+  <div><b>facts.yaml has no street address yet.</b> The address answer is omitted rather than typed wrong; add
+    it on <a href="/settings/facts">Facts</a> before you fill this form.</div>
+</div>
+{% endif %}
+
+<div class="split wide-detail">
+  <div class="pane">
+    <div class="pane-h">
+      <h2>{% if grant.kind == 'report' %}This report{% else %}Fill this form{% endif %}</h2>
+      <div style="margin-left:auto">
+        <span class="hint">{{ answer_count }} answer{% if answer_count != 1 %}s{% endif %} ready</span>
+      </div>
+    </div>
+    <div class="pane-b">
+      {% if grant.kind == 'report' %}
+      <div class="note warn">
+        <span class="i">⚠</span>
+        <div><b>Money already committed, not a form to fill.</b> File the report with the funder, then record it
+          with the status form: <code>report_due → reported</code>. Missing it is how a grant gets clawed back.</div>
+      </div>
+      {% else %}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        {% if tile.action.kind == 'fill' %}
+        <form method="post" action="{{ tile.action.href }}" data-run-form>
+          <button class="btn primary" type="submit">Fill form</button>
+        </form>
+        {% elif tile.action.kind == 'link' %}
+        <a class="btn" href="{{ tile.action.href }}">{{ tile.action.label }}</a>
+        {% else %}
+        <button class="btn {{ tile.action.style }}" type="button" disabled{% if tile.action.title is defined %} title="{{ tile.action.title }}"{% endif %}>{{ tile.action.label }}</button>
+        {% if tile.action.reason is defined %}<span class="hint">{{ tile.action.reason }}</span>{% endif %}
+        {% endif %}
+        <span class="hint">Chrome DevTools · CDP · the last click is yours</span>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>The run opens real Chrome, types the answers below, attaches the documents the grant profile lists
+          and takes a screenshot. It <b>stops before submit</b>; read the form, correct anything, and press the
+          funder's button yourself.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="pane-h"><h2>Details</h2><div style="margin-left:auto">{{ chip(tile.label, tile.tone) }}</div></div>
+      <div class="pane-b">
+        <dl class="kv">
+          <dt>Kind</dt><dd>{{ grant.kind|title }}</dd>
+          <dt>Due</dt><dd>{{ tile.due.strftime('%d %b %Y') if tile.due else '—' }}{% if tile.overdue %} <span class="pill hot">overdue</span>{% endif %}</dd>
+          <dt>Amount</dt><dd>{{ tile.amount_label or "not recorded" }}</dd>
+          <dt>Status</dt><dd>{{ tile.label }}{% if tile.status != tile.stored_status %} <span class="hint">(stored as {{ tile.stored_status }})</span>{% endif %}</dd>
+          <dt>Form URL</dt>
+          <dd>{% if tile.url %}<a href="{{ tile.url }}" target="_blank" rel="noopener">{{ tile.url }}</a>{% else %}no form URL recorded{% endif %}</dd>
+          {% if grant.kind == 'report' %}
+          <dt>Period</dt><dd>{{ (grant.report or {}).get('period') or "not written down" }}</dd>
+          {% else %}
+          <dt>Sent</dt><dd>{{ grant.application.sent_at.strftime('%d %b %Y') if grant.application and grant.application.sent_at else "not recorded" }}</dd>
+          <dt>Submitted</dt><dd>{{ grant.application.submitted_at.strftime('%d %b %Y') if grant.application and grant.application.submitted_at else "not submitted by this console" }}</dd>
+          <dt>Decision</dt><dd>{{ (grant.application or {}).get('decision') or "not recorded" }}</dd>
+          <dt>Awarded</dt><dd>{{ '${:,}'.format(grant.application.awarded_amount) if grant.application and grant.application.awarded_amount else "not recorded" }}</dd>
+          {% endif %}
+        </dl>
+        {% if grant.notes %}<p style="font-size:12.4px;color:var(--muted);margin-top:12px">{{ grant.notes }}</p>{% endif %}
+      </div>
+      <div class="pane-f">
+        <form method="post" action="/money/grants/{{ grant.slug }}/field">
+          <input type="hidden" name="field" value="due_date">
+          <input type="hidden" name="next" value="/money/grants">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label for="edit-due" style="font-size:11.4px;color:var(--muted)">Move due date</label>
+            <input class="input" id="edit-due" name="value" type="date" value="{{ tile.due.isoformat() if tile.due else '' }}">
+            <button class="btn sm" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="pane" style="margin-top:14px">
+      <div class="pane-h"><h2>Change</h2></div>
+      <div class="pane-b">
+        <form class="form" method="post" action="/money/grants/{{ grant.slug }}/status">
+          <div class="field">
+            <label for="edit-status">Status</label>
+            <select class="select" id="edit-status" name="status">
+              {% for status in statuses %}
+              <option value="{{ status }}"{% if status == grant.status %} selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div><button class="btn sm" type="submit">Save status</button></div>
+        </form>
+        <form class="form" method="post" action="/money/grants/{{ grant.slug }}/field" style="margin-top:12px">
+          <input type="hidden" name="field" value="url">
+          <input type="hidden" name="next" value="/money/grants/{{ grant.slug }}">
+          <div class="field">
+            <label for="edit-url">Form URL</label>
+            <input class="input" id="edit-url" name="value" type="url" value="{{ tile.url }}" placeholder="https://…">
+          </div>
+          <div><button class="btn sm" type="submit">Save URL</button></div>
+        </form>
+        <p style="font-size:11.4px;color:var(--faint);margin-top:10px">A grant with no URL shows a disabled
+          <b>Fill form</b> and says why. Nothing on this screen submits a form.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="split" style="margin-top:14px">
+  <div>
+    <div class="pane">
+      <div class="pane-h"><h2>What the form asks</h2><div class="grow"></div><span class="hint">{{ required_fields|length }} field{% if required_fields|length != 1 %}s{% endif %} · {{ required_docs|length }} doc{% if required_docs|length != 1 %}s{% endif %}</span></div>
+      <div class="pane-b">
+        {% if required_fields %}
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          {% for field in required_fields %}<span class="pill">{{ field }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No field list is recorded for this {% if grant.kind == 'report' %}report{% else %}form{% endif %} yet. Open the funder's form, then add what it asks from the calendar's add form.</div>
+        {% endif %}
+        {% if required_docs %}
+        <h2 style="font-size:12.5px;margin:16px 0 8px">Documents it requires</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          {% for doc in required_docs %}<span class="pill">{{ doc }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <h2 style="font-size:12.5px;margin:16px 0 8px">The profile's document library</h2>
+        {% if profile_documents %}
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          {% for doc in profile_documents %}<span class="pill money">{{ doc.name }}</span>{% endfor %}
+        </div>
+        <p style="font-size:11.4px;color:var(--faint);margin-top:8px">These are attached when the page has a file
+          input. Edit the selection on <a href="/money/grants/profile">the grant profile</a>.</p>
+        {% else %}
+        <div class="empty">No documents are selected in the grant profile. Files under
+          <code>Fundraising/grants/</code> can be chosen there.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pane" style="margin-top:14px">
+      <div class="pane-h"><h2>What will be typed</h2><div class="grow"></div><span class="hint">facts.yaml · grant profile · ledger</span></div>
+      <div class="pane-b">
+        {% if answers %}
+        {% for item in answers %}
+        <div class="bind">
+          <div class="bi">◈</div>
+          <div class="bt">
+            <div class="lbl">{{ item.label }}{% if item.source %} · {{ item.source }}{% endif %}</div>
+            <b style="white-space:pre-wrap;overflow-wrap:anywhere">{{ item.value }}</b>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">Nothing will be typed yet. Fill in the grant profile and make sure facts.yaml has the
+          legal name, EIN and address.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if grant.kind != 'report' %}
+    <div class="card" id="run-panel" style="margin-top:14px"
+         data-run-status="{{ selected_run.status if selected_run else '' }}"
+         data-run-status-base="/money/grants/{{ grant.slug }}/fill">
+      <div class="card-h"><h2>Run log</h2><div class="grow"></div><span class="hint">{{ run_hint }}</span></div>
+      <div class="card-b">
+        {{ runlog(selected_run, "No fill run yet. Fill form opens Chrome, types the answers, attaches the documents, screenshots and stops before submit.") }}
+        <div class="runmeta">
+          <span><b>browser</b> real Chrome + CDP · the profile keeps the funder's login</span>
+          <span><b>on finish</b> the screenshot path is written to the run log</span>
+          <span id="run-evidence"{% if not selected_run or not selected_run.screenshot %} hidden{% endif %}>
+            <b>evidence</b> <span class="u">{{ selected_run.screenshot if selected_run else '' }}</span></span>
+        </div>
+        <div class="actions" id="run-actions" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"></div>
+      </div>
+      <div class="card-f">Nothing here presses submit. The run's last step is “stopped before submit”; the
+        button on the funder's form is yours.</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="pane-h"><h2>History</h2><div class="grow"></div><span class="hint">{{ history|length }} run{% if history|length != 1 %}s{% endif %}</span></div>
+      <div class="pane-b">
+        {% if history %}
+        <div class="timeline">
+          {% for item in history %}
+          <div class="tl {{ item.tone }}">
+            <div class="when">{{ item.when }}</div>
+            <div class="what"><b>{{ item.label }}</b>{% if item.detail %} — {{ item.detail }}{% endif %}
+              {% if item.screenshot %}<br><span class="u">{{ item.screenshot }}</span>{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No runs recorded for this grant yet. A fill writes one audit row with every step and
+          the screenshot path.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}

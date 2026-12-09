@@ -95,3 +95,77 @@ curl -s http://127.0.0.1:8100/money/grants | grep -i 'Feb 2027\|February 2027'
 
 Every funder and every reporting obligation is in one calendar, the crunch is visible a month before it bites,
 and filling a form is a button that types 20 fields correctly and hands you the last click.
+
+## Execution notes
+
+Executed 2026-12-08 against the disposable local `mongodb://127.0.0.1:27017/sgc_test` (never the
+repo `.env` Atlas cluster). `pytest` and the CLI were invoked through the repo `.venv`
+(`.venv/bin/python -m pytest`, `.venv/bin/python -m sgc.cli`) because that is where the
+dependencies are installed; `ruff` was the global binary.
+
+**Added beyond §6, and why**
+
+- `app/grant_stores.py` — the store plus the pure view models, following the
+  `app/channel_stores.py` precedent. It keeps the route thin and lets the offline tests replace one
+  dependency instead of reaching into the repository.
+- `app/grant_runs.py` — the background fill job. §6 says "same job/step model as PRD 47"; this is
+  `app/channel_runs.py`'s idiom reused for grants, not a second model.
+- `sgc/grants/seed.py` — TEEEM's two rows, so `sgc.cli grants seed` is the only writer and no date
+  reaches a template. It is idempotent: a second run inserts 0 and reports the two as existing.
+- `sgc/browser.py` gained `set_input_files` (additive). The goal says the driver attaches the
+  documents; attaching is not sending and the module still has no click method.
+
+**Decisions where the PRD left a choice**
+
+- **Overdue is computed, never written by a GET** (`sgc.repo.grants.effective_status`), per BRIEF
+  rule 2. `overdue` is also a legal stored value because §3 lists it in the enum.
+- **Reports are seeded with `amount: null`.** The month header shows the sum of the amounts
+  actually entered; a month whose rows have no amount says "no amount recorded" rather than "$0".
+  The two TEEEM rows name a due date and nothing else — no period, amount, URL or field list is
+  invented, so their tile reads "reporting obligation" instead of the mockup's sample
+  "5 sections · outcomes table".
+- The mockup's four stat cards are kept. When any grant is overdue the "Open applications" card
+  additionally carries the overdue count and switches to the red tone; overdue tiles get
+  `.ltile.overdue` and a red `.due.over` (one appended section in `app/static/console.css`; the
+  copied prefix is byte-identical and `redesign/assets/console.css` is untouched).
+- The mockup's segmented filter is GET navigation (`?filter=`), so it never mutates.
+- A fill records `filling` while the thread runs and `ready` when the driver stops; a failed or
+  needs-human run puts the previous status back.
+- The day count is shown as `15 Dec · 7 days left` in amber (`.due.hot`) inside seven days, and
+  `1 Dec · 7 days overdue` in red (`.due.over`) afterwards.
+
+**Verification limits**
+
+Chrome is not running on :9222 and verification must not drive a live funder portal, so §7.6 was
+exercised with the scripted fake driver and a recording fake session (§7.9): the ordered steps end
+with "stopped before submit", the screenshot path lands on the run, and no driver calls a click.
+The browser-unavailable path is covered too, producing the readable
+"Chrome isn't running on :9222 — start it with:" message. The real CDP path against an actual
+funder form was therefore not run end to end.
+
+**Existing tests updated (each a consequence of a tenth collection or the seed; no assertion was
+deleted)**
+
+- `tests/test_schema.py` — 9 → 10 collections and `len(report.collections) == 10`.
+- `tests/test_backup.py` — the data screen's live inventory is now "10 collections · 33 indexes"
+  and `>= 10` inventory rows.
+- `tests/test_facts.py` — the "no event year in code" guard exempts exactly `sgc/grants/seed.py`
+  for the year needle only: TEEEM's reporting dates happen to fall in the event year but are grant
+  deadlines, not the event year. The EIN and donate-URL needles are still checked there.
+- `tests/test_app_shell.py` — 11 nav links and 4 "soon" items; Grants is a link.
+
+**What the next PRD will trip over**
+
+- `COLLECTIONS` has ten entries, not nine; anything that hardcodes 9 (docs, tests, copy) needs the
+  new count. The data screen computes it, but `tests/test_backup.py` asserts the exact string.
+- `tests/test_facts.py` allows the literal event year only in `sgc/grants/seed.py`; another PRD
+  needing a 2027/2028 literal must extend that exemption with the same reasoning.
+- `tests/test_mcp_readonly.py` rejects the word "restore" anywhere in `app/`; a docstring that says
+  "restores" will fail the suite (say "puts back").
+- `app/grant_stores.py` imports `iso`/`step_view` from `app/channel_stores.py` so both run logs use
+  the same renderer; changing those helpers changes the grants pages too.
+- `console.js`'s `startRun` now runs without a `.ltile` ancestor, and a terminal run whose JSON has
+  no `tile` reloads the page once. A future run page that wants in-place painting should return a
+  `tile` payload.
+- `facts.yaml` has no street address (and no city), so a fill omits the address and the detail page
+  warns about it. Until Facts is filled in, every grant form will be missing the address.

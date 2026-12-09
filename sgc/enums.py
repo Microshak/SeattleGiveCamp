@@ -91,6 +91,25 @@ SUPPRESSION_REASONS = (
 
 FORM_STATUS = ("pending", "submitted", "failed", "skipped", "requires_w9")
 
+#: PRD 50: a grant is either an application (a form to fill) or a report
+#: (money already committed that has to be accounted for).
+GRANT_KINDS = ("application", "report")
+
+#: PRD 50: ``overdue`` is a *computed* status — the tile shows it when the due
+#: date has passed and the row is not finished — but it is also a legal stored
+#: value so a person can mark one by hand.
+GRANT_STATUS = (
+    "draft",
+    "filling",
+    "ready",
+    "submitted",
+    "awarded",
+    "declined",
+    "overdue",
+    "report_due",
+    "reported",
+)
+
 # ``meetup_send`` and ``reddit_post`` are needed by PRD 27's rate-limit state.
 # They are declared here (PRD 24) so no later PRD has to change the schema.
 # ``campaign.*`` records one audit row per campaign verb (PRD 43).

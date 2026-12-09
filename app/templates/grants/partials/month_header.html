@@ -1,0 +1,9 @@
+{# One month header: the label, how many items, and the summed amount.
+   `.mgh.now` is the current month's accent. #}
+{% macro month_header(group) -%}
+<div class="mgh{% if group.now %} now{% endif %}">
+  <h2>{{ group.label }}</h2>
+  <span class="cnt">{{ group.count_label }}</span>
+  <span class="tot">{{ group.total_label }}</span>
+</div>
+{%- endmacro %}

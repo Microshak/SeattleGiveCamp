@@ -417,6 +417,23 @@ def cmd_facts(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# PRD 50: the grant calendar's two known reporting obligations
+# ---------------------------------------------------------------------------
+
+
+def cmd_grants(args: argparse.Namespace) -> int:
+    """``grants seed`` writes TEEEM's two reports and nothing else."""
+    from sgc.grants import seed as seed_lib
+
+    if args.grants_command == "seed":
+        result = seed_lib.seed_reports()
+        for line in seed_lib.describe(result):
+            print(line)
+        return 0
+    return 2
+
+
+# ---------------------------------------------------------------------------
 # PRD 53: the read-only Mongo user the MCP server connects as
 # ---------------------------------------------------------------------------
 
@@ -541,6 +558,13 @@ def build_parser() -> argparse.ArgumentParser:
         "publish", help="write dist/facts.json for the WordPress theme"
     )
     facts_publish.set_defaults(func=cmd_facts)
+
+    grants = sub.add_parser("grants", help="grant calendar commands")
+    grants_sub = grants.add_subparsers(dest="grants_command", required=True)
+    grants_seed = grants_sub.add_parser(
+        "seed", help="insert the two TEEEM reporting obligations"
+    )
+    grants_seed.set_defaults(func=cmd_grants)
 
     ro_user = sub.add_parser(
         "ro-user", help="print the mongosh commands that create the sgc_ro user"
