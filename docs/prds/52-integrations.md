@@ -106,3 +106,31 @@ curl -s http://127.0.0.1:8100/settings/integrations | grep -c 'Givecamp@26' || e
 
 A broken API key or a missing disk is a coloured tile you see on the way past, not a traceback you find three
 weeks later in a script that ran at 3am.
+
+## Execution notes
+
+- **Mockup/design.** `redesign/integrations.html` uses `chip st-slate` for retired, not-ours and the
+  IRS row, but `console.css` has no `.st-slate` rule. The screen uses `st-new` (the same slate token
+  pair) instead; no CSS was edited. The mockup's decorative `.flow` / `.st` / `.ar` row in the
+  credentials card also has no CSS, so that row was left out rather than inventing styles.
+- **States.** The PRD's fixed vocabulary has no `static`, so the mockup's “static” IRS row is
+  `manual`, like Reddit · Meetup · Discord: a deliberate state that will never answer a network probe.
+- **Sample numbers.** The mockup's counts (twelve `.env` files, 574 threads, four workbooks, five
+  clients, VRAM, “used” timestamps) are illustrative. None are hardcoded; tiles render registry text
+  plus live check details, and stale inventories were left out rather than copied.
+- **Tile actions.** The mockup's verbs (Reconnect, Repair, Connect, View archive, Open site,
+  Re-import, Install, Send test) imply actions PRD 52 does not define and some would mutate a remote
+  system. Every tile's one action is the PRD's POST test endpoint. The header's “Add integration” is
+  a disabled button: integration creation is not in scope.
+- **Run log.** `sgc/enums.py` has no integration run kind and `sgc/` was not rewritten, so Test all
+  records one existing `report` row with `params.source = "settings/integrations"`, per-state
+  `counts`, and status `ok` / `partial`.
+- **Cache.** GET reuses the last pass for 60 seconds; Test all and a tile test always probe. The
+  sidebar badge is that pass's broken count and is absent before the first pass, so a fresh process
+  never invents a number.
+- **Overrides.** Fixed states (`retired`, `manual`, `not_ours`) are declared in the registry.
+  `settings.integration_overrides` was not implemented because §5 marks it optional and §3 defines
+  no route or UI for it; criterion 7 is covered by the declaration and a test that marks a formerly
+  checked row retired and confirms it stops counting as broken.
+- **Shell counts.** `tests/test_app_shell.py` was updated for the now-linked Integrations entry
+  (three nav links, twelve “soon” spans); the assertions were adjusted, not removed.

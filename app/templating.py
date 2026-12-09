@@ -21,6 +21,7 @@ from sgc.facts import (
     unsubscribe_line,
     venue_line,
 )
+from sgc.integrations import last_broken_count
 
 _settings = Settings()
 
@@ -75,7 +76,12 @@ NAV_GROUPS: list[dict[str, Any]] = [
                 "key": "settings.facts",
                 "href": "/settings/facts",
             },
-            {"label": "Integrations", "icon": "⇄"},
+            {
+                "label": "Integrations",
+                "icon": "⇄",
+                "key": "settings.integrations",
+                "href": "/settings/integrations",
+            },
             {"label": "Data & backups", "icon": "▣"},
         ],
     },
@@ -83,8 +89,23 @@ NAV_GROUPS: list[dict[str, Any]] = [
 
 
 def nav_groups() -> list[dict[str, Any]]:
-    """Return the five sidebar groups, in display order."""
-    return NAV_GROUPS
+    """Return the five sidebar groups, in display order.
+
+    The Integrations badge is the broken count from the last check pass.  It
+    stays absent until a pass has run, so a fresh process never shows an
+    invented number.
+    """
+    broken = last_broken_count()
+    groups: list[dict[str, Any]] = []
+    for group in NAV_GROUPS:
+        items: list[dict[str, Any]] = []
+        for item in group["items"]:
+            entry = dict(item)
+            if broken is not None and entry.get("key") == "settings.integrations":
+                entry["badge"] = broken
+            items.append(entry)
+        groups.append({"label": group["label"], "items": items})
+    return groups
 
 
 def _macro(template_name: str, macro_name: str) -> Callable[..., Any]:

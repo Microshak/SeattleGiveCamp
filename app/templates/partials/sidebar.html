@@ -9,7 +9,7 @@
     <div class="nav-group">{{ group.label }}</div>
     {% for item in group["items"] %}
     {% if item.href %}
-    <a class="nav-item{% if item.key == active_nav %} active{% endif %}" href="{{ item.href }}"><span class="ico">{{ item.icon }}</span>{{ item.label }}</a>
+    <a class="nav-item{% if item.key == active_nav %} active{% endif %}" href="{{ item.href }}"><span class="ico">{{ item.icon }}</span>{{ item.label }}{% if item.badge is defined and item.badge is not none %}<span class="count">{{ item.badge }}</span>{% endif %}</a>
     {% else %}
     <span class="nav-item soon"><span class="ico">{{ item.icon }}</span>{{ item.label }}</span>
     {% endif %}

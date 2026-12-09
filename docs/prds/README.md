@@ -68,3 +68,4 @@ the implementing agent's report.
 |---|---|---|
 | 40 | Console foundation | ✅ |
 | 41 | Facts | ✅ |
+| 52 | Integrations | ✅ |

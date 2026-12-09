@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "partials/integration_tile.html" import integration_tile %}
+
+{% block title %}Integrations · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Integrations</h1>
+    <p>Every outside system this console touches, what it is actually used for, and whether it is answering
+       right now. A dead key or a missing model should be a screen you glance at, not a stack trace at 2am.</p>
+  </div>
+  <div class="actions">
+    <form method="post" action="/settings/integrations/test-all">
+      <button class="btn" type="submit">Test all</button>
+    </form>
+    <button class="btn primary" type="button" disabled title="Not in this prototype">+ Add integration</button>
+  </div>
+</div>
+
+{% if checked %}
+<div class="note {% if checked.state == 'connected' %}ok{% elif checked.state in ('broken', 'not_configured') %}bad{% else %}warn{% endif %}" style="margin-bottom:16px">
+  <span class="i">{% if checked.state == 'connected' %}✓{% else %}!{% endif %}</span>
+  <div><b>{{ checked.name }}: {{ checked.label }}.</b> {{ checked.detail }}</div>
+</div>
+{% endif %}
+
+{% if tested %}
+<div class="note {% if summary.broken %}warn{% else %}ok{% endif %}" style="margin-bottom:16px">
+  <span class="i">{% if summary.broken %}!{% else %}✓{% endif %}</span>
+  <div><b>{{ tested }}</b>
+    {% if test_all %}{% if recorded %}The pass is written to the run log.{% else %}The pass could not be written to the run log — MongoDB did not answer in time.{% endif %}{% endif %}
+    {% if summary.broken %}{{ summary.broken }} still failing.{% endif %}</div>
+</div>
+{% endif %}
+
+<div class="grid g4" style="margin-bottom:8px">
+  {{ stat("Connected", summary.connected, "answering now", "good") }}
+  {{ stat("Needs attention", summary.needs_attention, "working, but will break", "warn") }}
+  {{ stat("Broken", summary.broken, "failing right now", "bad") }}
+  {{ stat("Not configured", summary.not_configured, "never connected") }}
+</div>
+
+{% if summary.broken %}
+<div class="note bad" style="margin-bottom:6px">
+  <span class="i">⛔</span>
+  <div><b>{{ summary.broken }} {% if summary.broken == 1 %}is{% else %}are{% endif %} broken today and nothing told you.</b>
+    {% for tile in broken_tiles %}{{ tile.name }} — {{ tile.detail }}{% if not loop.last %}; {% endif %}{% endfor %}</div>
+</div>
+{% endif %}
+
+{% for group in groups %}
+<div class="mgroup">
+  <div class="mgh"><h2>{{ group.category }}</h2><span class="cnt">{{ group.tiles|length }} integrations</span></div>
+  <div class="lgrid">
+    {% for tile in group.tiles %}
+    {{ integration_tile(tile) }}
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<div class="grid g2" style="margin-top:26px;align-items:start">
+  <div class="card">
+    <div class="card-h"><h2>Where the credentials live</h2><div class="grow"></div><span class="hint">today</span></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">The <code>.env</code> files in this
+        repository are plain text, in a <b>public repository</b>. One of them held the GiveCamp mailbox
+        password in clear until it was found in <code>Notes.md</code>.</p>
+      <div class="note warn" style="margin-top:12px">
+        <span class="i">⚠</span>
+        <div>Until credentials move out of <code>.env</code>, “connected” on this screen means “a secret is
+        sitting in a text file”. The rows that depend on a secret say so instead of showing a clean green tick.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>What this screen is for</h2></div>
+    <div class="card-b">
+      <p style="font-size:12.7px;color:var(--ink-2);line-height:1.65">Not documentation. Three questions, answered
+        per row: <b>what is it</b>, <b>what do I need to keep it working</b>, and <b>is it working now</b>.</p>
+      <p style="font-size:12.7px;color:var(--muted);line-height:1.65;margin-top:9px">The middle column is the one
+        that saves an afternoon. “App password, per profile” tells you what to rotate when the password leaks;
+        “needs <code>kb/</code> directory” tells you why the classifier has never answered anything.</p>
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div><b>Test all</b> re-checks every row in one pass and writes the result to the run log, so a failure
+        has a timestamp instead of a shrug.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>{{ tiles|length }} integrations, {{ summary.connected }} of them connected.</b> Every state comes from a
+  probe with a two-second budget, not a hand-written table. Retired, manual and not-ours rows are deliberate:
+  nothing will ever make them green, so they are declared that way instead of failing forever.
+</div>
+{% endblock %}

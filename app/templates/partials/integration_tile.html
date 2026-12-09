@@ -1,0 +1,18 @@
+{# One integration tile: state, purpose, dependency line and one POST action. #}
+{% macro integration_tile(tile) -%}
+<div class="ltile itile{% if tile.state in ("not_configured", "retired", "not_ours") %} off{% endif %}" data-integration="{{ tile.key }}">
+  <div class="lh">
+    <span class="ico" style="{{ tile.icon_style }}">{{ tile.icon }}</span>
+    <b>{{ tile.name }}</b>
+    {{ chip(tile.label, tile.chip_tone) }}
+  </div>
+  <div class="desc">{{ tile.purpose }}</div>
+  <div class="meta2">{% for label, value in tile.needs %}{% if not loop.first %}<br>{% endif %}<b>{{ label }}</b> {{ value }}{% endfor %}</div>
+  <div class="lf">
+    <form method="post" action="/settings/integrations/{{ tile.key }}/test">
+      <button class="btn sm" type="submit">{{ tile.action }}</button>
+    </form>
+    <span class="due" title="{{ tile.detail }}">{{ tile.detail }}</span>
+  </div>
+</div>
+{%- endmacro %}
