@@ -1,0 +1,18 @@
+{# One row per collection: real count, schema index count, and what it holds. #}
+{% macro collection_inventory(rows) -%}
+<div class="tablewrap standalone" style="border:0;border-radius:0">
+  <table class="data">
+    <thead><tr><th>Collection</th><th class="num">Documents</th><th class="num">Indexes</th><th>Holds</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+      <td class="mono">{{ row.name }}</td>
+      <td class="num">{% if row.count is none %}—{% else %}{{ row.count }}{% endif %}</td>
+      <td class="num">{{ row.indexes }}</td>
+      <td>{{ row.holds }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}

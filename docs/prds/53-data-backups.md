@@ -98,3 +98,46 @@ python3 mcp/sgc-mongo/server.py --list-tools
 
 Three archives on a second disk, produced by a button, pruned by a rule you can state in one sentence — and an
 assistant that can answer questions about the data through a connection that physically cannot delete anything.
+
+## Execution notes
+
+Implemented 2026-12-08. Deviations, each with the reason:
+
+- **Backup command.** The policy line says `mongodump --gzip --db sgc --out <dir>`, but §3 and §7 ask for one
+  `sgc-<YYYY-MM-DD-HHMM>.gz` archive and a directory that ends with three *files*. `sgc/backup.py` runs
+  `mongodump --gzip --db sgc --archive=<file>` — the same binary and gzip, in mongodump's single-archive form.
+  A same-minute rerun appends `-2`, `-3` rather than overwriting, because minute-only names would otherwise make
+  repeated presses collapse into one file and the three-file rule meaningless.
+- **Retention order.** Pruning sorts by file mtime (the clock-skew criterion needs that), deletes only
+  `sgc-*.gz`, and explicitly skips the path it just wrote when it lands in the tail. An `sgc-` file with a
+  skewed old mtime therefore stays, and the directory can hold four files in that one case.
+- **`runs` kind.** `sgc/enums.py` has no `backup` run kind and the kernel is frozen, so each backup writes a
+  `report` run with `params.source = "settings/data"`, `params.archive`, and `bytes`/`seconds` in `counts` —
+  the precedent PRD 52 set for integration passes. A later PRD that wants `kind: "backup"` needs an enum change
+  plus `schema apply`.
+- **Where the run row is written.** The route calls `record_backup_run()` after `run_backup()` returns, bounded
+  to 0.75 s. A stopped database therefore cannot cost a backup: the archive is already on disk. When Mongo is
+  down the table's "Took" column shows `—`; when it is up, it reads the recorded seconds.
+- **Criterion 10 vs the mockup.** `redesign/data.html`'s Scope card uses the word "restore" four times, but
+  criterion 10 allows it only in the MCP README. The card keeps its shape and says "writes back" / "putting
+  data back"; `grep -ri restore app/ mcp/` now matches exactly one sentence in `mcp/sgc-mongo/README.md`.
+- **Collection inventory.** The mockup lists `venues` and `messages`; the real nine collections in
+  `sgc/schema.py` are `campaigns`, `organizations`, `people`, `outreach`, `suppressions`, `channels`, `forms`,
+  `runs`, `settings`. The screen lists the real nine, index counts from `schema.py` (30 total), and live document
+  counts from `sgc.schema.counts()` — the helper `sgc.cli stats` uses. A dash means MongoDB is unreachable, not
+  that the collection is empty.
+- **Pane labels and footer.** The mockup labels the MCP server "lives in StackShak"; §6 puts the server in this
+  repo and the skill in StackShak, so the server chip says "read-only" and the skill footer points at StackShak.
+  The mockup footer shows an HTTP catalog address (`127.0.0.1:8095`); this server is stdio, so the footer shows the
+  command that lists its tools instead.
+- **"Open folder".** Kept from the design but disabled: a browser page cannot open a local folder. The
+  configured path is visible in "How it runs", the empty state and the archive row's title.
+- **Example questions.** The mockup shows one; the PRD asks for two. The second ("How many messages went out,
+  and how many bounced?") uses the same `aggregate` path. Neither example prints a result: the mockup's
+  "141 of 224" is sample data and BRIEF rule 7 forbids inventing it. The mockup's Oregon filter reads a
+  top-level `state`, but `sgc/schema.py` stores it at `address.state`; the screen uses `"address.state": "OR"`
+  so the example actually runs against this database.
+- **Verification environment.** `mongodump` is not installed on this machine, so §8's curl was exercised with a
+  fake `mongodump` in a temporary `bin` (the PRD's own test strategy) and `SGC_MONGODB_URI` pointed at an
+  unreachable loopback port. The route, redirect, retention and 500-with-message path are real; the bytes in
+  the three archives are not a database dump. No live database was read.

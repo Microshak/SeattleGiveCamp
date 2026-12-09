@@ -416,6 +416,32 @@ def cmd_facts(args: argparse.Namespace) -> int:
     return 2
 
 
+# ---------------------------------------------------------------------------
+# PRD 53: the read-only Mongo user the MCP server connects as
+# ---------------------------------------------------------------------------
+
+
+RO_USER_COMMANDS = """\
+// Run these two commands in mongosh, once, as a user that can create users.
+// Nothing here is executed by this CLI.
+use sgc
+db.createUser({
+  user: "sgc_ro",
+  pwd: prompt("sgc_ro password: "),
+  roles: [{ role: "read", db: "sgc" }]
+})
+
+// Then give the MCP client this connection string (replace the password):
+// SGC_RO_URI="mongodb://sgc_ro:<password>@127.0.0.1:27017/sgc?authSource=sgc"
+"""
+
+
+def cmd_ro_user(args: argparse.Namespace) -> int:
+    """Print the exact ``mongosh`` commands that create ``sgc_ro``; run none."""
+    print(RO_USER_COMMANDS, end="")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m sgc.cli", description=__doc__)
     parser.add_argument("--version", action="version", version=f"sgc {__version__}")
@@ -515,6 +541,11 @@ def build_parser() -> argparse.ArgumentParser:
         "publish", help="write dist/facts.json for the WordPress theme"
     )
     facts_publish.set_defaults(func=cmd_facts)
+
+    ro_user = sub.add_parser(
+        "ro-user", help="print the mongosh commands that create the sgc_ro user"
+    )
+    ro_user.set_defaults(func=cmd_ro_user)
     return parser
 
 

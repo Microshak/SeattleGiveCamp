@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% from "partials/collection_inventory.html" import collection_inventory %}
+
+{% block title %}Data &amp; backups · GiveCamp Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Data &amp; backups</h1>
+    <p>The kernel is a local MongoDB. This is what is in it, how it is copied, and the two ways to ask it
+       questions — one for you, one for an assistant.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" disabled title="A browser cannot open a local folder. The path is under How it runs.">Open folder</button>
+    <form method="post" action="/settings/data/backup">
+      <button class="btn primary" type="submit">Back up now</button>
+    </form>
+  </div>
+</div>
+
+{% if error %}
+<div class="note bad" style="margin-bottom:16px">
+  <span class="i">⛔</span>
+  <div><b>{% if busy %}Already running.{% else %}Backup failed.{% endif %}</b> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if backed_up_item %}
+<div class="note ok" style="margin-bottom:16px">
+  <span class="i">✓</span>
+  <div><b>Backed up.</b> <code>{{ backed_up_item.name }}</code> — {{ backed_up_item.size }}{% if backed_up_seconds %}
+    in {{ backed_up_seconds }}{% endif %}. It is in <code>{{ backup_path }}</code>.</div>
+</div>
+{% endif %}
+
+<div class="grid g4" style="margin-bottom:8px">
+  {{ stat("Database", database, collection_count ~ " collections · " ~ index_count ~ " indexes", "teal") }}
+  {{ stat("Last backup", last_backup, last_detail) }}
+  {{ stat("Kept", kept, "the last " ~ keep ~ " — older ones go") }}
+  {{ stat("On disk", on_disk, kept ~ " archive" ~ ("s" if kept != 1 else "") ~ ", gzipped", "good") }}
+</div>
+
+{% if database_error %}
+<div class="note warn" style="margin:14px 0 0">
+  <span class="i">ℹ</span>
+  <div>{{ database_error }}</div>
+</div>
+{% endif %}
+
+<div class="split" style="margin-top:14px">
+  <div class="pane">
+    <div class="pane-h"><h2>Backups</h2><div class="grow"></div>
+      <span class="hint">manual · gzip · keep {{ keep }}</span></div>
+    <div class="tablewrap standalone" style="border:0;border-radius:0">
+      {% if backups %}
+      <table class="data">
+        <thead><tr><th>When</th><th class="num">Size</th><th class="num">Took</th>
+          <th>Status</th><th>Where</th></tr></thead>
+        <tbody>
+        {% for item in backups %}
+        <tr>
+          <td class="mono">{{ item.when }}</td>
+          <td class="num">{{ item.size }}</td>
+          <td class="num">{{ item.took }}</td>
+          <td>{{ chip("ok", "green") }}</td>
+          <td class="mono dim" title="{{ item.path }}">…/{{ item.name }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">No backups yet. Press <b>Back up now</b> — the first archive lands in
+        <code>{{ backup_path }}</code>.</div>
+      {% endif %}
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.5px;color:var(--faint)">
+        <code>mongodump --gzip --db sgc</code> · {{ on_disk }} on disk
+      </span>
+      <button class="btn sm" type="button" disabled title="{{ backup_path }}">Open folder</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><h2>How it runs</h2></div>
+      <div class="card-b">
+        <div class="bind">
+          <div class="bi">▶</div>
+          <div class="bt"><div class="lbl">Trigger</div><b>You press the button</b>
+            <span>No timer, no cron, nothing running in the background</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">⌂</div>
+          <div class="bt"><div class="lbl">Destination</div><b>{{ backup_path }}</b>
+            <span>Different physical disk from the live database — a backup on the same disk is not a backup</span></div>
+        </div>
+        <div class="bind">
+          <div class="bi">◇</div>
+          <div class="bt"><div class="lbl">Retention</div><b>The last {{ keep }}, then the older one goes</b>
+            <span>Each push deletes the fourth archive — <code>keep {{ keep }}</code> in
+            <code>sgc/backup.py</code></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Scope</h2><div class="grow"></div><span class="hint">backup only</span></div>
+      <div class="card-b">
+        <p style="font-size:12.6px;color:var(--ink-2);line-height:1.65">This screen makes copies and keeps them.
+          It never writes back to the live database — no import button, no scratch database and no swap step,
+          because putting data back is not something you should be doing from a web page at 2am.</p>
+        <p style="font-size:12.6px;color:var(--muted);line-height:1.65;margin-top:9px">The files are ordinary
+          <code>mongodump</code> archives. If one is ever needed, it is a command in a terminal, with both hands on
+          the keyboard and the live database stopped.</p>
+        <div class="note ok" style="margin-top:12px">
+          <span class="i">✓</span>
+          <div>Keeping the console out of putting data back is the guardrail: nothing on this screen can
+          overwrite live data.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="card-h"><h2>What is in it</h2><div class="grow"></div><span class="hint">{{ collection_count }} collections</span></div>
+  {{ collection_inventory(inventory) }}
+  <div class="card-f">Counts are real when MongoDB is reachable; a dash means it is not, not that the
+    collection is empty. The sizes above are the files on disk.</div>
+</div>
+
+<h2 style="font-size:15px;font-weight:800;margin:26px 0 4px;letter-spacing:-.01em">Asking it questions</h2>
+<p style="font-size:12.7px;color:var(--muted);line-height:1.65;max-width:78ch;margin-bottom:14px">
+  Two ways in through the same read-only door, and both are read-only for the same reason: a write-capable
+  connection to the kernel plus a confident language model is one hallucinated <code>deleteMany</code> away
+  from an incident. The app keeps its own write connection; everything else asks questions through a door that
+  opens one way.
+</p>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-h"><h2>1 · An MCP server</h2><div class="grow"></div>
+      <span class="chip st-teal"><span class="d"></span>read-only</span></div>
+    <div class="pane-b">
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:11px">
+        <code>sgc-mongo</code> exposes the database as tools any MCP client can call — this console, an agent,
+        Claude Desktop, whatever comes next. The server lives in this repo; the client config points at it.</p>
+      <div class="tablewrap standalone" style="border:1px solid var(--line);border-radius:7px">
+        <table class="data">
+          <thead><tr><th>Tool</th><th>Does</th><th>Limit</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">list_collections</td><td>Names, counts, one sample document</td><td>—</td></tr>
+            <tr><td class="mono">describe</td><td>Fields and indexes for a collection</td><td>—</td></tr>
+            <tr><td class="mono">find</td><td>Filter, projection, sort</td><td>500 docs</td></tr>
+            <tr><td class="mono">aggregate</td><td>Pipeline — <b>no <code>$out</code>, no <code>$merge</code></b></td><td>10 s</td></tr>
+            <tr><td class="mono">count</td><td>Filtered count without fetching</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note info" style="margin-top:12px">
+        <span class="i">ℹ</span>
+        <div>The connection string uses a <code>sgc_ro</code> user that only exists to read. Even a malicious
+        query physically cannot delete anything.</div>
+      </div>
+      <pre id="mcp-config" style="background:#12172a;border:1px solid #2a3052;border-radius:7px;padding:10px 12px;font-family:var(--mono);font-size:11px;line-height:1.65;overflow-x:auto;color:#c9d0ea;margin-top:12px">{
+  "mcpServers": {
+    "sgc-mongo": {
+      "command": "{{ mcp_python }}",
+      "args": ["{{ mcp_server }}"],
+      "env": {
+        "SGC_RO_URI": "mongodb://sgc_ro:&lt;password&gt;@127.0.0.1:27017/sgc?authSource=sgc"
+      }
+    }
+  }
+}</pre>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.3px;color:var(--faint);font-family:var(--mono)">python mcp/sgc-mongo/server.py --list-tools</span>
+      <a class="btn sm" href="#mcp-config">View config</a>
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-h"><h2>2 · A skill</h2><div class="grow"></div>
+      <span class="chip st-blue"><span class="d"></span>plain language</span></div>
+    <div class="pane-b">
+      {% for example in mcp_examples %}
+      <div style="font-size:12.6px;color:var(--ink-2);line-height:1.6;{% if not loop.first %}margin-top:14px{% endif %}">
+        <b>You:</b> {{ example.question }}
+      </div>
+      <pre style="background:#12172a;border:1px solid #2a3052;border-radius:7px;padding:10px 12px;font-family:var(--mono);font-size:11px;line-height:1.65;overflow-x:auto;color:#c9d0ea;margin-top:6px">{{ example.pipeline }}</pre>
+      {% endfor %}
+      <div class="note ok" style="margin-top:12px">
+        <span class="i">✓</span>
+        <div>The skill always shows the query it ran. If the number looks wrong, the reason is on the screen
+        rather than buried in a model's confidence.</div>
+      </div>
+      <div class="note info" style="margin-top:10px">
+        <span class="i">ℹ</span>
+        <div>These are example questions and the read-only pipeline each one runs — not live answers, so no
+        number here can be stale.</div>
+      </div>
+    </div>
+    <div class="pane-f">
+      <span style="flex:1;font-size:11.3px;color:var(--faint)">uses the MCP server above — no separate access path</span>
+      <button class="btn sm" type="button" disabled title="The skill lives in StackShak; this repo ships only the server it calls.">Open skill</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid g3" style="margin-top:20px">
+  <div class="card">
+    <div class="card-h"><h2>Read-only, enforced</h2></div>
+    <div class="card-b"><p style="font-size:12.4px;color:var(--muted);line-height:1.6">A <code>sgc_ro</code> Mongo
+      user with <code>read</code> on <code>sgc</code> and nothing else. The restriction is in the database, not in
+      the prompt.</p></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Bounded by default</h2></div>
+    <div class="card-b"><p style="font-size:12.4px;color:var(--muted);line-height:1.6"><code>find</code> stops at
+      500 documents, <code>aggregate</code> stops at 10 seconds, and neither can use <code>$out</code> or
+      <code>$merge</code>. A question that would scan every organization comes back as a count, not a wall of
+      JSON.</p></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Every query logged</h2></div>
+    <div class="card-b"><p style="font-size:12.4px;color:var(--muted);line-height:1.6">Each call is recorded with
+      its shape and duration in <code>~/.local/state/sgc-mcp/queries.log</code>, so “where did this number come
+      from” has an answer three weeks later.</p></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <b>The backup is the part that has to exist.</b> Everything else here is convenience on top of a local MongoDB
+  that currently has no copy at all — {{ collection_count }} collections, {{ index_count }} indexes{% if inventory_total is not none %},
+  {{ inventory_total }} documents{% endif %} and the only record of who was contacted, sitting on one disk.
+</div>
+{% endblock %}

@@ -82,7 +82,12 @@ NAV_GROUPS: list[dict[str, Any]] = [
                 "key": "settings.integrations",
                 "href": "/settings/integrations",
             },
-            {"label": "Data & backups", "icon": "▣"},
+            {
+                "label": "Data & backups",
+                "icon": "▣",
+                "key": "settings.data",
+                "href": "/settings/data",
+            },
         ],
     },
 ]

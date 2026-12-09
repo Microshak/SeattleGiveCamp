@@ -95,18 +95,19 @@ def test_sidebar_items_match_the_design_order(client):
 def test_unbuilt_items_are_spans_not_links(client):
     nav = nav_html(client.get("/volunteers").text)
     anchors = re.findall(r'<a class="nav-item[^"]*"[^>]*>(.*?)</a>', nav, re.S)
-    assert len(anchors) == 3
+    assert len(anchors) == 4
     assert "Roster" in anchors[0]
     assert "Facts" in anchors[1]
     assert "Integrations" in anchors[2]
-    assert nav.count('<span class="nav-item soon">') == 12
+    assert "Data &amp; backups" in anchors[3]
+    assert nav.count('<span class="nav-item soon">') == 11
     assert '<a class="nav-item soon"' not in nav
     soon_labels = re.findall(
         r'<span class="nav-item soon"><span class="ico">[^<]*</span>([^<]+)</span>',
         nav,
     )
-    assert len(soon_labels) == 12
-    # Only the built Roster, Facts and Integrations screens are links.
+    assert len(soon_labels) == 11
+    # Only the four built screens are links.
     assert [html.unescape(label) for label in soon_labels] == [
         "Campaigns",
         "Websites & listings",
@@ -119,7 +120,6 @@ def test_unbuilt_items_are_spans_not_links(client):
         "Sponsors",
         "Grants",
         "Venues",
-        "Data & backups",
     ]
 
 
@@ -235,7 +235,7 @@ def test_template_globals_expose_nav_chip_and_stat():
         for item in group["items"]
         if not item.get("href")
     ]
-    assert len(soon) == 12
+    assert len(soon) == 11
     assert len([item for group in groups for item in group["items"]]) == 15
 
     chip = str(templates.env.globals["chip"]("Registered", "blue"))
