@@ -7,7 +7,7 @@
 
 Seven spreadsheets, sixteen tabs and ~13,000 rows currently act as our database. This directory is the
 analysis, the target design, and the execution plan to replace them with MongoDB. The executable work is
-specified as PRDs **24–30** in [`docs/prds/`](../prds/README.md).
+specified as PRDs **24–30** in [`docs/prds/`](../../archive/prds-2025-mongo/README.md).
 
 | Doc | What it answers |
 |---|---|
@@ -21,13 +21,13 @@ specified as PRDs **24–30** in [`docs/prds/`](../prds/README.md).
 
 | # | Track | Effort |
 |---|---|---|
-| [24](../prds/24-mongo-foundation.md) | Package + config + schema + CLI + tests — the contract everything else builds on | 2–3 d |
-| [25](../prds/25-mongo-etl-import.md) | One-time, repeatable import of all 24 tabs with reconciliation | 3–4 d |
-| [26](../prds/26-mailer-and-outreach-ledger.md) | GMailer + `email_monitor` on `outreach` / `suppressions` — kills double-sends | 2–3 d |
-| [27](../prds/27-volunteer-campaign-mongo.md) | Channel registry, copy, send queue, reporting | 2–3 d |
-| [28](../prds/28-consulting-sponsors-forms-mongo.md) | Consulting firms, sponsor prospects, application forms | 2 d |
-| [29](../prds/29-venues-mongo.md) | Venue pipeline + call list (program closed, low risk) | 1–1.5 d |
-| [30](../prds/30-cutover-and-sheets-retirement.md) | Delta import, flip default, read-only Sheet export, archive, docs | 1.5–2 d |
+| [24](../../archive/prds-2025-mongo/24-mongo-foundation.md) | Package + config + schema + CLI + tests — the contract everything else builds on | 2–3 d |
+| [25](../../archive/prds-2025-mongo/25-mongo-etl-import.md) | One-time, repeatable import of all 24 tabs with reconciliation | 3–4 d |
+| [26](../../archive/prds-2025-mongo/26-mailer-and-outreach-ledger.md) | GMailer + `email_monitor` on `outreach` / `suppressions` — kills double-sends | 2–3 d |
+| [27](../../archive/prds-2025-mongo/27-volunteer-campaign-mongo.md) | Channel registry, copy, send queue, reporting | 2–3 d |
+| [28](../../archive/prds-2025-mongo/28-consulting-sponsors-forms-mongo.md) | Consulting firms, sponsor prospects, application forms | 2 d |
+| [29](../../archive/prds-2025-mongo/29-venues-mongo.md) | Venue pipeline + call list (program closed, low risk) | 1–1.5 d |
+| [30](../../archive/prds-2025-mongo/30-cutover-and-sheets-retirement.md) | Delta import, flip default, read-only Sheet export, archive, docs | 1.5–2 d |
 
 ## Ground rules for whoever executes these
 

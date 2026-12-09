@@ -13,7 +13,7 @@ Author: Mike (Volunteer & Fundraising Lead)
 | Ready      | 1.0         | 2026-12-05       | Internal           |
 
 > **Depends on:** PRDs 24–29 complete and verified. **Closes** the program in
-> [`docs/mongo-migration/`](../mongo-migration/README.md).
+> [`docs/mongo-migration/`](../../docs/mongo-migration/README.md).
 > This is the only PRD allowed to remove Sheets code, files or configuration.
 
 # 1. Executive Summary
@@ -128,7 +128,7 @@ python tools/export_sheet_view.py --spreadsheet-id <id> --only channels,venues
 ## Database: Google Sheets → MongoDB (2026-12)
 
 > Replaces the 7 spreadsheets / 24 tabs that were acting as our database. Analysis, schema and plan:
-> [`docs/mongo-migration/`](../mongo-migration/README.md). Sheets are retired to a read-only mirror.
+> [`docs/mongo-migration/`](../../docs/mongo-migration/README.md). Sheets are retired to a read-only mirror.
 
 | # | File | Status | What it covers |
 |---|------|--------|----------------|

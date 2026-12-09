@@ -248,7 +248,7 @@ Absorbs the two `logs/*_state.json` rate-limit files (`last_send`) via
 ## 4. Sheet → collection mapping
 
 > Summary only. The authoritative, per-tab loading manifest (including the four dead tabs and every
-> special case) is [PRD 25 §7](../prds/25-mongo-etl-import.md).
+> special case) is [PRD 25 §7](../../archive/prds-2025-mongo/25-mongo-etl-import.md).
 
 | Spreadsheet | Tab | Target | Transform notes |
 |---|---|---|---|

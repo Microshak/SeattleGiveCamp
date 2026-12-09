@@ -12,7 +12,7 @@ Author: Mike (Volunteer & Fundraising Lead)
 | ---------- | ----------- | ---------------- | ------------------ |
 | Ready      | 1.0         | 2026-12-05       | Internal           |
 
-> **Parent:** [`docs/mongo-migration/`](../mongo-migration/README.md) — read `02-target-schema.md` before starting.
+> **Parent:** [`docs/mongo-migration/`](../../docs/mongo-migration/README.md) — read `02-target-schema.md` before starting.
 > **Blocks:** PRDs 25–30. No other PRD may create a Mongo client, collection, index or field.
 > **This PRD ships no data migration and touches no existing script.**
 
@@ -31,7 +31,7 @@ broken: **the Atlas credentials in `.env` do not authenticate**.
 
 - 18 scripts touch Google Sheets today; each opens its own `gspread` client, resolves its own
   `SERVICE_ACCOUNT_FILE`, and duplicates constants (`HEADERS` lists are copy-pasted five times).
-- The target schema ([`02-target-schema.md`](../mongo-migration/02-target-schema.md)) defines 9 collections,
+- The target schema ([`02-target-schema.md`](../../docs/mongo-migration/02-target-schema.md)) defines 9 collections,
   ~30 indexes, 7 status enums and 7 normalization rules. If those live in nine scripts, they drift immediately.
 - Verified 2026-12-05: `mongodb+srv://microshak:…@seattlegivecamp.5ojqca1.mongodb.net/` resolves, TLS
   connects, and the server rejects the credentials with
@@ -142,7 +142,7 @@ from sgc.db import get_db                      # noqa: E402
 ## 6.5 `sgc/schema.py`
 
 - `COLLECTIONS: dict[str, CollectionSpec]` for the **9 collections** in
-  [`02-target-schema.md §3`](../mongo-migration/02-target-schema.md): `campaigns`, `organizations`, `people`,
+  [`02-target-schema.md §3`](../../docs/mongo-migration/02-target-schema.md): `campaigns`, `organizations`, `people`,
   `outreach`, `suppressions`, `channels`, `forms`, `runs`, `settings`.
 - Each spec: `name`, `validator` (`$jsonSchema`), `indexes: list[IndexSpec]`, `enums: dict[str, list[str]]`.
 - `IndexSpec`: `keys`, `unique`, `name`, `sparse`, `partial`. Index names are stable strings
@@ -184,7 +184,7 @@ are derived from the field tables in `02-target-schema.md §3.2–3.9`.
 
 ## 6.6 `sgc/normalize.py`
 
-Implement exactly the rules in [`02-target-schema.md §5`](../mongo-migration/02-target-schema.md) — every
+Implement exactly the rules in [`02-target-schema.md §5`](../../docs/mongo-migration/02-target-schema.md) — every
 function pure, no I/O, type-hinted, with docstring examples:
 
 ```python

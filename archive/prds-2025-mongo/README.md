@@ -1,3 +1,9 @@
+> **Archived 2026-12-08.** These PRDs built `sgc/` and moved the Google Sheets into MongoDB. The migration
+> shipped, so they are history rather than a plan. Live code still cites them by number in comments —
+> `sgc/enums.py` ("PRD 24", "PRD 27"), `sgc/normalize.py` ("PRD 28"), `sgc/repo/people.py` ("PRD 25"),
+> `sgc/repo/outreach.py` ("PRD 26") and `sgc/cli.py` — read those references as pointing **here**, and as
+> describing a contract that is now enforced by code and tests rather than by a document.
+
 # Seattle GiveCamp — PRD Index
 
 Numbered files in this directory are the plan for the 2026 volunteer-recruitment push. Convention: `N-name.md` (numeric prefix = ordering). Completed PRDs are moved to `completed/`.
@@ -44,7 +50,7 @@ Numbered files in this directory are the plan for the 2026 volunteer-recruitment
 ## Database: Google Sheets → MongoDB (2026-12)
 
 > Replaces the 7 spreadsheets / 24 tabs that were acting as our database. Analysis, schema and plan:
-> [`docs/mongo-migration/`](../mongo-migration/README.md). Sheets are retired to a read-only mirror.
+> [`docs/mongo-migration/`](../../docs/mongo-migration/README.md). Sheets are retired to a read-only mirror.
 
 | # | File | Status | What it covers |
 |---|------|--------|----------------|

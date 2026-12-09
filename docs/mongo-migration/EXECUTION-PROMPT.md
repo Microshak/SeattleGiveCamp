@@ -17,7 +17,7 @@ it, and keep moving.
 2. `docs/mongo-migration/01-current-state.md` — measured inventory of all 7 spreadsheets / 24 tabs
 3. `docs/mongo-migration/02-target-schema.md` — the 9 collections, fields, indexes, sheet→collection mapping
 4. `docs/mongo-migration/03-migration-plan.md` — phasing, safety model, verification gates
-5. `docs/prds/24-mongo-foundation.md` … `docs/prds/30-cutover-and-sheets-retirement.md`
+5. `archive/prds-2025-mongo/24-mongo-foundation.md` … `archive/prds-2025-mongo/30-cutover-and-sheets-retirement.md`
 
 Read every PRD's acceptance criteria before starting its code. If two docs conflict: **PRD 24 wins for code
 shape** (`sgc/` package, config, repo API), **PRD 25 wins for data mapping** (the per-tab manifest), and

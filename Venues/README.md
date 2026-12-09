@@ -1,7 +1,6 @@
 # `Venues/` — venue contact discovery
 
-Tools for [PRD #22](../docs/prds/22-venue-contact-discovery.md): turn the venue
-shortlist in [`brainstorm-venues.md`](../brainstorm-venues.md) into a **call/email
+Tools that turn the venue shortlist in [`brainstorm-venues.md`](../brainstorm-venues.md) into a **call/email
 list** for finding a replacement host venue (we lost Microsoft Building 122).
 Data lives in MongoDB (`organizations[kind=venue]`); the CSVs are exports.
 

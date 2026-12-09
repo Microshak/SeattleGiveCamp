@@ -13,8 +13,8 @@ Author: Mike (Volunteer & Fundraising Lead)
 | Ready      | 1.0         | 2026-12-05       | Internal           |
 
 > **Depends on:** PRD 24 (`sgc/` package, schema, repo). **Enables:** PRDs 26–30.
-> **Read first:** [`02-target-schema.md`](../mongo-migration/02-target-schema.md) §3–§5 and
-> [`01-current-state.md`](../mongo-migration/01-current-state.md) §1–§4.
+> **Read first:** [`02-target-schema.md`](../../docs/mongo-migration/02-target-schema.md) §3–§5 and
+> [`01-current-state.md`](../../docs/mongo-migration/01-current-state.md) §1–§4.
 > **This PRD never writes to Google Sheets.** It reads, snapshots, and loads.
 
 # 1. Executive Summary
