@@ -1,0 +1,44 @@
+{# PRD 54: the floating assistant, on every screen.
+   The markup and the class names are the mockup's (`redesign/assistant.html`),
+   ported: `.drawer` / `.dh` / `.db` / `.df`, the `.msg` bubbles, the `.plan`
+   card and the `.fab`.  The popover starts `hidden`; console.js opens it and
+   talks to /assistant/ask, /apply and /undo.  Nothing here sends. #}
+<div class="assistant" id="assistant" data-route="{{ request.url.path }}">
+  <div class="drawer" id="assistant-drawer" hidden role="dialog" aria-label="Assistant">
+    <div class="dh">
+      <div class="ai" aria-hidden="true">✦</div>
+      <div>
+        <b>Assistant</b>
+        <span class="ctx">{{ crumbs|default(["Console"], true)|join(" → ") }} · knows the current screen</span>
+      </div>
+      <button class="x" type="button" id="assistant-close" aria-label="Close the assistant" title="Close the chat">×</button>
+    </div>
+
+    <div class="db" id="assistant-log" aria-live="polite">
+      <div class="msg">
+        <span class="who">Assistant</span>
+        <div class="bub">Ask me to build or change something here. I show the plan before I touch
+          anything — and I never send.</div>
+      </div>
+      <div class="suggs">
+        <button class="sugg" type="button" data-assistant-say="New campaign, copy a list and template">New campaign from a copy</button>
+        <button class="sugg" type="button" data-assistant-say="Rename this campaign">Rename this campaign</button>
+        <button class="sugg" type="button" data-assistant-say="Who has not been asked yet?">Who has not been asked yet?</button>
+        <button class="sugg" type="button" data-assistant-say="What can I do here?">What can I do here?</button>
+      </div>
+    </div>
+
+    <div class="df">
+      <form class="inp" id="assistant-form" autocomplete="off">
+        <input type="text" name="message" id="assistant-message" aria-label="Ask the assistant"
+               placeholder="Ask, or tell it what to change…">
+        <button class="send" type="submit" aria-label="Ask" title="Send (Enter)">↵</button>
+      </form>
+    </div>
+  </div>
+
+  <button class="fab" type="button" id="assistant-fab" aria-expanded="false"
+          aria-controls="assistant-drawer" title="Ask the assistant">
+    <span class="sp" aria-hidden="true">✦</span><span class="lb">Ask</span>
+  </button>
+</div>

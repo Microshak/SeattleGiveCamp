@@ -1205,3 +1205,27 @@ a.mini.selected{border-color:#2dd4bf;box-shadow:inset 2px 0 0 #2dd4bf}
 .benefit-check .lbl{flex:1 1 180px}
 .benefit-check form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .benefit-check .benefit-form .input{width:148px;padding:3px 7px;font-size:11.5px}
+
+/* 24 · assistant (PRD 54) -------------------------------------------------- */
+/* The mockup's `.drawer` is always open; here it is the popover the Ask button
+   opens, so the closed state is the attribute and not a second class. */
+.assistant .drawer[hidden]{display:none}
+/* A real `<button>` wearing the mockup's `.fab` and `.x` classes: reset the
+   browser's button chrome and keep the design's type. */
+.assistant .fab{border:0;font-family:inherit;cursor:pointer}
+.assistant .dh .x{border:0;background:transparent;font-family:inherit;cursor:pointer;padding:0}
+/* A real `<input>` inside the mockup's `.inp` row, and the ↵ as its submit. */
+.assistant .df form.inp{margin:0}
+.assistant .df .inp input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+  font:inherit;font-size:12.4px;padding:1px 0}
+.assistant .df .inp input:focus{outline:0}
+.assistant .df .inp input::placeholder{color:var(--faint)}
+.assistant .df .inp .send{border:0;background:transparent;cursor:pointer;font-family:inherit;
+  padding:0 1px;line-height:1;color:#63e0ae}
+.assistant .df .inp .send:disabled{color:var(--faint);cursor:default}
+/* The suggestion chips are buttons here, so a click can ask the question. */
+.assistant .sugg{font-family:inherit;cursor:pointer}
+.assistant .sugg:hover{border-color:#2c4563;color:var(--ink)}
+/* The result card's Open is a link; it keeps the button's type, not the link's. */
+.assistant a.btn{text-decoration:none}
+.assistant .plan .pf .btn:disabled{opacity:.55;cursor:default}

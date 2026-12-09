@@ -1,0 +1,62 @@
+{
+  "_note": "PRD 54 demo data. This is fixture/demo data for a disposable local sgc_test database only (verification of the assistant screen and its curl example); it is not production data and no test asserts these numbers. Seed it with the script in docs/prds/54-assistant.md §Execution notes.",
+  "people": [
+    {
+      "id": "64b000000000000000000001",
+      "name": "Demo Person One",
+      "email": "demo.person1@example.org"
+    },
+    {
+      "id": "64b000000000000000000002",
+      "name": "Demo Person Two",
+      "email": "demo.person2@example.org"
+    },
+    {
+      "id": "64b000000000000000000003",
+      "name": "Demo Person Three",
+      "email": "demo.person3@example.org"
+    }
+  ],
+  "campaigns": [
+    {
+      "slug": "volunteers-2026",
+      "name": "2026 volunteers",
+      "kind": "volunteer_recruitment",
+      "status": "draft",
+      "year": 2026,
+      "list_id": "list-volunteers-2026",
+      "list_name": "2026 volunteers",
+      "template_id": "2026-volunteer-info",
+      "template_name": "Volunteer info & schedule",
+      "delivery": {
+        "interval_seconds": 600,
+        "window_start": "08:00",
+        "window_end": "20:00"
+      },
+      "member_ids": [
+        "64b000000000000000000001",
+        "64b000000000000000000002",
+        "64b000000000000000000003"
+      ]
+    },
+    {
+      "slug": "student-groups",
+      "name": "Student groups",
+      "kind": "volunteer_recruitment",
+      "status": "draft",
+      "year": 2026,
+      "list_id": "list-student-clubs",
+      "list_name": "Student clubs",
+      "template_id": "student-groups",
+      "template_name": "Student groups",
+      "people": 7
+    }
+  ],
+  "sends": {
+    "student-groups": 7
+  },
+  "templates": {
+    "2026-volunteer-info": "<html><body><p>Hello {{first_name}}</p></body></html>",
+    "student-groups": "<html><body><p>Student groups</p></body></html>"
+  }
+}

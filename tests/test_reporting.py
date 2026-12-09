@@ -547,8 +547,11 @@ def test_four_tabs_switch_with_css_only_and_use_the_house_idiom(client):
     assert '<nav class="tabs">' in body
     for label in ("Overview", "Email", "Signups", "Volunteer types"):
         assert label in body
-    # CSS-only: no JavaScript on the page at all, and the sidebar link is live.
-    assert "<script" not in body.lower()
+    # CSS-only: the tabs are radios and labels, and the page itself adds no
+    # inline script. PRD 54 puts the one shared console.js tag on every screen
+    # (for the Ask button); nothing on the report calls into it.
+    assert body.lower().count("<script") == 1
+    assert '<script src="/static/console.js" defer></script>' in body
     assert '<a class="nav-item active" href="/volunteers/report">' in body
     assert client.post(REPORT_PATH).status_code == 405  # GET renders; POST does not
 
@@ -638,7 +641,10 @@ def test_the_daily_chart_is_inline_svg_and_the_page_makes_no_external_request(cl
     body = client.get(REPORT_PATH).text
     assert "<svg" in body
     assert body.count("<svg") >= 2  # sends per day and cumulative signups
-    assert "<script" not in body.lower()
+    # One same-origin script for the assistant (PRD 54); no inline script and
+    # no external request anywhere on the page.
+    assert body.lower().count("<script") == 1
+    assert '<script src="/static/console.js" defer></script>' in body
     assert "http://" not in body
     assert "https://" not in body
     assert "<link rel=\"stylesheet\" href=\"/static/console.css\">" in body

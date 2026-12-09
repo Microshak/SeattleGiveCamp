@@ -17,6 +17,7 @@
     </main>
   </div>
 </div>
-{% block scripts %}{% endblock %}
+{% include "partials/assistant.html" %}
+{% block scripts %}<script src="/static/console.js" defer></script>{% endblock %}
 </body>
 </html>

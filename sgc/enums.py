@@ -144,6 +144,10 @@ RUN_KINDS = (
     # PRD 51: one audit row per sponsor stage move and per benefit tick/undo.
     "sponsor.stage",
     "sponsor.benefit",
+    # PRD 54: one row per applied assistant plan and one per undo, carrying the
+    # plan id and the ops it ran.  There is no op for sending.
+    "assistant.apply",
+    "assistant.undo",
 )
 
 RUN_STATUS = ("running", "ok", "failed", "partial")

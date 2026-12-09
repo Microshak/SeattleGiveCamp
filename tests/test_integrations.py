@@ -428,7 +428,10 @@ def test_test_all_records_one_run_row(monkeypatch):
 def test_one_tile_action_is_a_post_and_unknown_keys_404(client, monkeypatch):
     monkeypatch.setattr(integrations, "REGISTRY", make_registry(DESIGN_STATES))
     body = client.get("/settings/integrations").text
-    blocks = re.split(r'(?=<div class="ltile itile)', body)[1:]
+    # The assistant popover (PRD 54) is global chrome below </main>; keep these
+    # block assertions about the page's own tiles only.
+    page = body.split("</main>", 1)[0]
+    blocks = re.split(r'(?=<div class="ltile itile)', page)[1:]
     assert len(blocks) == 16
     for block in blocks:
         key_match = re.search(r'data-integration="([^"]+)"', block)

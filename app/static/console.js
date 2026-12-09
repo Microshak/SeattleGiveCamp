@@ -1,11 +1,14 @@
-/* The console's only JavaScript. Five progressive enhancements, one module:
+/* The console's only JavaScript. Six progressive enhancements, one module:
    - save one roster or audience cell without a page reload (PRD 42);
    - add or remove campaign-audience rows and refresh the panel (PRD 44);
    - redraw the campaign template preview 250ms after typing stops (PRD 45);
    - start a listing or grant run and stream its steps every 1.5s (PRD 47/50);
-   - copy a community's draft to the clipboard (PRD 48).
+   - copy a community's draft to the clipboard (PRD 48);
+   - open the assistant's popover and run plan -> apply -> undo (PRD 54).
    Without this file every form still POSTs and redirects; the copy button
-   falls back to selecting the text so a person can copy it by hand. */
+   falls back to selecting the text so a person can copy it by hand. The
+   assistant's button is the one thing that is inert without it, because a
+   plan cannot be shown without asking the server for one. */
 (function () {
   "use strict";
 
@@ -430,6 +433,302 @@
     pollRun(tile, panel.getAttribute("data-run-status-base"), log.dataset.runId);
   }
 
+  /* PRD 54: the assistant. The Ask button and the popover are in base.html so
+     every screen has them; this handler is the only thing that talks to
+     /assistant/ask, /assistant/apply and /assistant/undo. The plan card is the
+     mockup's (steps, note, Apply / Change) and the result card adds Open /
+     Undo. Nothing here sends: there is no op for it on the server either. */
+  var ASSISTANT_GAP = 23;
+
+  function bindAssistant() {
+    var root = document.getElementById("assistant");
+    if (!root) return;
+    var drawer = document.getElementById("assistant-drawer");
+    var fab = document.getElementById("assistant-fab");
+    var log = document.getElementById("assistant-log");
+    var form = document.getElementById("assistant-form");
+    var input = document.getElementById("assistant-message");
+    var closer = document.getElementById("assistant-close");
+    if (!drawer || !fab || !log || !form || !input) return;
+
+    var route = root.getAttribute("data-route") || window.location.pathname;
+    var opener = null;
+    var busy = false;
+
+    function mk(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    }
+
+    function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+    function addBubble(who, text, me) {
+      if (!text) return;
+      var msg = mk("div", me ? "msg me" : "msg");
+      msg.appendChild(mk("span", "who", who));
+      msg.appendChild(mk("div", "bub", text));
+      log.appendChild(msg);
+      scrollDown();
+    }
+
+    function contextIds() {
+      /* The campaign page names the campaign it shows; every other screen
+         names none, and the server falls back to matching the sentence. */
+      var match = /^\/volunteers\/campaigns\/([^\/?#]+)/.exec(route || "");
+      return match ? [decodeURIComponent(match[1])] : [];
+    }
+
+    function post(url, body) {
+      return fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify(body),
+        credentials: "same-origin"
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: response.ok, status: response.status, data: data || {} };
+        });
+      });
+    }
+
+    function addPlan(data) {
+      var card = mk("div", "plan");
+      var head = mk("div", "ph");
+      var count = (data.plan || []).length;
+      head.appendChild(document.createTextNode(
+        "Plan · " + count + (count === 1 ? " change " : " changes ")
+      ));
+      head.appendChild(mk("span", "n", "nothing sent"));
+      card.appendChild(head);
+      (data.plan || []).forEach(function (step) {
+        var row = mk("div", "pi");
+        row.appendChild(mk("span", "ic", step.ic || "+"));
+        var body = mk("div");
+        body.appendChild(mk("b", null, step.summary || step.op));
+        if (step.detail) body.appendChild(mk("span", null, step.detail));
+        row.appendChild(body);
+        card.appendChild(row);
+      });
+      if (data.note) card.appendChild(mk("div", "note2", data.note));
+      var foot = mk("div", "pf");
+      var apply = mk("button", "btn sm " + (data.confirm ? "danger" : "primary"),
+        data.apply_label || "Apply");
+      apply.type = "button";
+      apply.addEventListener("click", function () {
+        applyPlan(data.plan_id, !!data.confirm, apply);
+      });
+      var change = mk("button", "btn sm", "Change");
+      change.type = "button";
+      change.addEventListener("click", function () {
+        input.placeholder = "Tell me what to change, then press Enter";
+        input.focus();
+      });
+      foot.appendChild(apply);
+      foot.appendChild(change);
+      card.appendChild(foot);
+      log.appendChild(card);
+      scrollDown();
+    }
+
+    function addResult(data) {
+      var results = data.results || [];
+      var card = mk("div", "plan");
+      var head = mk("div", "ph");
+      head.appendChild(document.createTextNode(
+        "Done · " + results.length + (results.length === 1 ? " change " : " changes ")
+      ));
+      head.appendChild(mk("span", "n", (data.card && data.card.badge) || "done"));
+      card.appendChild(head);
+      var row = mk("div", "pi");
+      row.appendChild(mk("span", "ic", "✓"));
+      var body = mk("div");
+      body.appendChild(mk("b", null, (data.card && data.card.title) || "Done"));
+      if (data.card && data.card.detail) {
+        body.appendChild(mk("span", null, data.card.detail));
+      }
+      row.appendChild(body);
+      card.appendChild(row);
+      results.forEach(function (result) {
+        if (result.ok) return;
+        card.appendChild(mk("div", "note2",
+          result.message || (result.op + " could not run")));
+      });
+      var campaign = data.campaign || (data.card && data.card.campaign) || null;
+      if (!data.undo && data.note) card.appendChild(mk("div", "note2", data.note));
+      var foot = mk("div", "pf");
+      if (campaign && campaign.url) {
+        var open = mk("a", "btn go sm", "Open campaign");
+        open.href = campaign.url;
+        foot.appendChild(open);
+      }
+      if (data.undo) {
+        var undo = mk("button", "btn sm", "Undo");
+        undo.type = "button";
+        undo.addEventListener("click", function () {
+          undoPlan(data.plan_id, undo, card);
+        });
+        foot.appendChild(undo);
+      }
+      card.appendChild(foot);
+      log.appendChild(card);
+      scrollDown();
+    }
+
+    function applyPlan(planId, confirm, button) {
+      if (busy) return;
+      busy = true;
+      var label = button.textContent;
+      button.disabled = true;
+      button.textContent = "Applying…";
+      post("/assistant/apply", { plan_id: planId, confirm: !!confirm })
+        .then(function (result) {
+          var data = result.data || {};
+          if (!result.ok) {
+            button.disabled = false;
+            button.textContent = label;
+            addBubble("Assistant", data.reply || data.error ||
+              "That plan could not be applied.");
+            return;
+          }
+          addBubble("Assistant", data.message || "Done.");
+          addResult(data);
+        })
+        .catch(function () {
+          button.disabled = false;
+          button.textContent = label;
+          addBubble("Assistant", "The console did not answer. Nothing was changed.");
+        })
+        .finally(function () { busy = false; });
+    }
+
+    function undoPlan(planId, button, card) {
+      if (busy) return;
+      busy = true;
+      button.disabled = true;
+      button.textContent = "Undoing…";
+      post("/assistant/undo", { plan_id: planId })
+        .then(function (result) {
+          var data = result.data || {};
+          if (!result.ok) {
+            button.disabled = false;
+            button.textContent = "Undo";
+            addBubble("Assistant", data.reply || data.error ||
+              "That plan could not be undone.");
+            return;
+          }
+          addBubble("Assistant", data.message || "Undone.");
+          var badge = card.querySelector(".ph .n");
+          if (badge) badge.textContent = "undone";
+          var foot = card.querySelector(".pf");
+          if (foot) {
+            foot.replaceChildren();
+            foot.appendChild(mk("span", "hint", "Undone."));
+          }
+        })
+        .catch(function () {
+          button.disabled = false;
+          button.textContent = "Undo";
+          addBubble("Assistant", "The console did not answer. Nothing was changed.");
+        })
+        .finally(function () { busy = false; });
+    }
+
+    function send(text) {
+      var message = (text || "").trim();
+      if (!message || busy) return;
+      busy = true;
+      input.value = "";
+      input.placeholder = "Ask, or tell it what to change…";
+      addBubble("You", message, true);
+      post("/assistant/ask", {
+        message: message,
+        route: route,
+        context_ids: contextIds()
+      })
+        .then(function (result) {
+          var data = result.data || {};
+          if (!result.ok) {
+            addBubble("Assistant", data.reply || data.error ||
+              "The assistant did not answer.");
+            return;
+          }
+          addBubble("Assistant", data.reply || "");
+          if (data.plan && data.plan.length) addPlan(data);
+        })
+        .catch(function () {
+          addBubble("Assistant", "The console did not answer. Nothing was changed.");
+        })
+        .finally(function () {
+          busy = false;
+          input.focus();
+        });
+    }
+
+    function position() {
+      /* The popover sits ASSISTANT_GAP px above the button, measured from the
+         button's real height rather than the mockup's fixed 86px. */
+      var rect = fab.getBoundingClientRect();
+      drawer.style.bottom = (window.innerHeight - rect.top + ASSISTANT_GAP) + "px";
+    }
+
+    function returnFocus() {
+      var target = opener;
+      if (!target || target === fab || !document.contains(target)) {
+        target = document.querySelector("main.page") || document.querySelector("main");
+        if (target) target.setAttribute("tabindex", "-1");
+      }
+      if (!target || !target.focus) return;
+      try { target.focus({ preventScroll: true }); }
+      catch (error) { target.focus(); }
+    }
+
+    function open() {
+      if (!drawer.hidden) return;
+      opener = document.activeElement;
+      drawer.hidden = false;
+      fab.classList.add("is-open");
+      fab.setAttribute("aria-expanded", "true");
+      fab.title = "Close the chat";
+      fab.querySelector(".sp").textContent = "×";
+      fab.querySelector(".lb").textContent = "Close";
+      position();
+      input.focus();
+    }
+
+    function close() {
+      if (drawer.hidden) return;
+      drawer.hidden = true;
+      fab.classList.remove("is-open");
+      fab.setAttribute("aria-expanded", "false");
+      fab.title = "Ask the assistant";
+      fab.querySelector(".sp").textContent = "✦";
+      fab.querySelector(".lb").textContent = "Ask";
+      returnFocus();
+    }
+
+    fab.addEventListener("click", function () {
+      if (drawer.hidden) open(); else close();
+    });
+    if (closer) closer.addEventListener("click", close);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !drawer.hidden) close();
+    });
+    window.addEventListener("resize", function () {
+      if (!drawer.hidden) position();
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      send(input.value);
+    });
+    root.querySelectorAll("[data-assistant-say]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        send(chip.getAttribute("data-assistant-say"));
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindCells(document);
     bindAudience(document);
@@ -437,5 +736,6 @@
     bindEstimate(document);
     bindCopy(document);
     bindRuns();
+    bindAssistant();
   });
 })();

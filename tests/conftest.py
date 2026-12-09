@@ -19,6 +19,7 @@ import pytest
 from app.campaign_stores import (
     SENT_STATUSES,
     STATE_TONES,
+    AudienceError,
     first_recipient,
     interval_label,
     window_label,
@@ -685,6 +686,7 @@ class FakeCampaignStore:
         card["email_defaults"] = row.get("email_defaults") or {}
         card["goal_amount"] = row.get("goal_amount")
         card["sender"] = row.get("sender") or {}
+        card["members"] = row.get("members") or []
         card["state"] = pipeline.current_state(row)
         card["state_label"] = pipeline.STATE_LABELS.get(card["state"], card["state"])
         card["state_tone"] = pipeline.STATE_TONES.get(card["state"], "new")
@@ -756,6 +758,59 @@ class FakeCampaignStore:
             "preview": None,
             "import_counts": None,
         }
+
+    # -- audience writes (PRD 54's executor calls the same routes) ---------
+
+    def audience_add(
+        self,
+        slug: str,
+        *,
+        kind: str = "person",
+        member_id: str = "",
+        name: str = "",
+        email: str = "",
+        org_kind: str = "",
+    ) -> dict[str, Any]:
+        """Add one existing roster reference, as the real store does."""
+        row = self._row(slug)
+        clean_kind = "org" if str(kind).lower().startswith("org") else "person"
+        identifier = str(member_id or "").strip()
+        if not identifier:
+            raise AudienceError("invalid_member", "No roster row has that id.")
+        members = [
+            dict(item) for item in row.get("members") or [] if isinstance(item, dict)
+        ]
+        if any(
+            str(item.get("kind")) == clean_kind
+            and str(item.get("id")) == identifier
+            for item in members
+        ):
+            raise AudienceError(
+                "already_member", "That roster row is already on this list."
+            )
+        members.append({"kind": clean_kind, "id": identifier})
+        row["members"] = members
+        self.writes.append("audience_add")
+        return self.audience(slug)
+
+    def audience_remove(self, slug: str, ids: Any) -> dict[str, Any]:
+        """Remove membership only; the roster is not this fake's business."""
+        row = self._row(slug)
+        wanted = {str(value) for value in ids if str(value)}
+        kept = [
+            dict(item)
+            for item in row.get("members") or []
+            if isinstance(item, dict)
+            and str(item.get("id")) not in wanted
+            and f"{item.get('kind')}:{item.get('id')}" not in wanted
+        ]
+        if len(kept) == len(row.get("members") or []):
+            raise AudienceError(
+                "not_found", "None of those rows are on this campaign's list."
+            )
+        row["members"] = kept
+        self.writes.append("audience_remove")
+        return self.audience(slug)
 
     # -- template tab (PRD 45) -------------------------------------------
 
