@@ -26,22 +26,22 @@ have been moved to [`completed/`](completed/), or may still be here with a close
 | # | PRD | Delivers | Size |
 |---|---|---|---|
 | 40 | [Console foundation](completed/40-console-foundation.md) | FastAPI + Jinja app, shell, dark CSS, nav, empty roster | 1 d |
-| 41 | [Facts](41-facts.md) | `facts.yaml`, renderers, Facts screen, `dist/facts.json` | ½ d |
-| 42 | [Rosters](42-rosters.md) | Editable volunteers (268) and nonprofits (6,417), CSV import | 2 d |
-| 43 | [Campaigns](43-campaigns.md) | The object + create / rename / duplicate / delete | 1½ d |
-| 44 | [Campaign audience](44-campaign-audience.md) | Tab 1: lists, membership, the skip breakdown | 1½ d |
-| 45 | [Campaign template](45-campaign-template.md) | Tab 2: editable HTML, live preview, checks | 1 d |
-| 46 | [Campaign pipeline](46-campaign-pipeline.md) | Tabs 3–4: pace, estimate, approval, send worker | 2 d |
-| 47 | [Websites & listings](47-listings.md) | Channel tiles that drive real Chrome and stop before submit | 2 d |
-| 48 | [Communities](48-communities.md) | 17 room tiles: post where possible, honest steps where not | 1½ d |
-| 49 | [Volunteer report](49-volunteer-report.md) | Four tabs + inline-SVG chart, every number a link | 1 d |
-| 50 | [Grants](50-grants.md) | Tiles by due month + the form that fills itself | 2 d |
-| 51 | [Sponsors](51-sponsors.md) | Pipeline + the benefits-owed checklist | 1 d |
-| 52 | [Integrations](52-integrations.md) | 16 external systems and whether they answer | 1 d |
-| 53 | [Data & backups](53-data-backups.md) | Manual Mongo dumps (keep 3) + read-only MCP server | 1 d |
-| 54 | [Assistant](54-assistant.md) | Corner chat: plan → apply → undo, never sends | 3 d |
-| 55 | [Archive & agents](55-archive-and-agents.md) | Dead modules to `archive/`, root `AGENTS.md`, secrets | ½ d |
-| 56 | [Run it](56-runbook.md) | systemd user units, `doctor`, heartbeat | ½ d |
+| 41 | [Facts](completed/41-facts.md) | `facts.yaml`, renderers, Facts screen, `dist/facts.json` | ½ d |
+| 42 | [Rosters](completed/42-rosters.md) | Editable volunteers (268) and nonprofits (6,417), CSV import | 2 d |
+| 43 | [Campaigns](completed/43-campaigns.md) | The object + create / rename / duplicate / delete | 1½ d |
+| 44 | [Campaign audience](completed/44-campaign-audience.md) | Tab 1: lists, membership, the skip breakdown | 1½ d |
+| 45 | [Campaign template](completed/45-campaign-template.md) | Tab 2: editable HTML, live preview, checks | 1 d |
+| 46 | [Campaign pipeline](completed/46-campaign-pipeline.md) | Tabs 3–4: pace, estimate, approval, send worker | 2 d |
+| 47 | [Websites & listings](completed/47-listings.md) | Channel tiles that drive real Chrome and stop before submit | 2 d |
+| 48 | [Communities](completed/48-communities.md) | 17 room tiles: post where possible, honest steps where not | 1½ d |
+| 49 | [Volunteer report](completed/49-volunteer-report.md) | Four tabs + inline-SVG chart, every number a link | 1 d |
+| 50 | [Grants](completed/50-grants.md) | Tiles by due month + the form that fills itself | 2 d |
+| 51 | [Sponsors](completed/51-sponsors.md) | Pipeline + the benefits-owed checklist | 1 d |
+| 52 | [Integrations](completed/52-integrations.md) | 16 external systems and whether they answer | 1 d |
+| 53 | [Data & backups](completed/53-data-backups.md) | Manual Mongo dumps (keep 3) + read-only MCP server | 1 d |
+| 54 | [Assistant](completed/54-assistant.md) | Corner chat: plan → apply → undo, never sends | 3 d |
+| 55 | [Archive & agents](completed/55-archive-and-agents.md) | Dead modules to `archive/`, root `AGENTS.md`, secrets | ½ d |
+| 56 | [Run it](completed/56-runbook.md) | systemd user units, `doctor`, heartbeat | ½ d |
 
 **Total:** ~22 days of focused work. Nothing here needs a server, a cloud account, or a second person;
 everything runs on the laptop.
