@@ -341,10 +341,21 @@ def test_doctor_warn_only_still_exits_zero(monkeypatch, capsys):
     assert capsys.readouterr().out.count("warn") == 6
 
 
-def test_doctor_web_url_follows_the_app_settings_variables(monkeypatch):
+def test_doctor_web_url_follows_the_app_settings_variables(monkeypatch, tmp_path):
+    # No deploy env file and no variables: the historical default.
+    monkeypatch.setattr(cli, "DEPLOY_ENV_PATH", tmp_path / "absent.env")
     monkeypatch.delenv("SGC_HOST", raising=False)
     monkeypatch.delenv("SGC_PORT", raising=False)
     assert cli._doctor_web_url() == "http://127.0.0.1:8100/"
+
+    # deploy/service.conf names the port behind the TLS edge; doctor follows it, so a
+    # service on 8101 is not reported as a dead app on 8100.
+    env_file = tmp_path / "sgc.env"
+    env_file.write_text("# comment\nSGC_PORT=8101\nSGC_TLS_BIND=0.0.0.0\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "DEPLOY_ENV_PATH", env_file)
+    assert cli._doctor_web_url() == "http://127.0.0.1:8101/"
+
+    # A real environment variable always wins over the file.
     monkeypatch.setenv("SGC_HOST", "localhost")
     monkeypatch.setenv("SGC_PORT", "8200")
     assert cli._doctor_web_url() == "http://localhost:8200/"
@@ -434,7 +445,7 @@ def test_unit_has_no_secret(name):
 
 
 def test_env_file_has_no_secret():
-    text = _settings_lines((DEPLOY / "sgc.env").read_text(encoding="utf-8"))
+    text = _settings_lines((DEPLOY / "service.conf").read_text(encoding="utf-8"))
     assert not SECRET_PATTERNS.findall(text)
 
 
@@ -450,7 +461,7 @@ def test_unit_absolute_paths_stay_inside_the_repo_or_home(name):
 def test_unit_wiring(name):
     text = (DEPLOY / name).read_text(encoding="utf-8")
     assert "WorkingDirectory=/home/microshak/Source/SeattleGiveCamp" in text
-    assert "EnvironmentFile=-/home/microshak/Source/SeattleGiveCamp/deploy/sgc.env" in text
+    assert "EnvironmentFile=-/home/microshak/Source/SeattleGiveCamp/deploy/service.conf" in text
     assert "Restart=on-failure" in text
     assert "RestartSec=2" in text
     assert "ExecStart=/home/microshak/Source/SeattleGiveCamp/.venv/bin/python" in text
@@ -534,6 +545,7 @@ def test_install_sh_twice_ends_in_the_same_state(tmp_path):
     assert set(before) == {
         ".config/systemd/user/sgc-web.service",
         ".config/systemd/user/sgc-worker.service",
+        ".config/systemd/user/sgc-tls.service",
     }
 
     second = _run_install(shim, home, log)
@@ -541,10 +553,12 @@ def test_install_sh_twice_ends_in_the_same_state(tmp_path):
     after = _snapshot(home)
 
     assert before == after
-    assert len(after) == 2  # two units, never a duplicate
+    assert len(after) == 3  # three units, never a duplicate
     calls = log.read_text(encoding="utf-8").splitlines()
     assert calls.count("--user daemon-reload") == 2
-    assert calls.count("--user enable --now sgc-web.service sgc-worker.service") == 2
+    assert calls.count(
+        "--user enable --now sgc-web.service sgc-worker.service sgc-tls.service"
+    ) == 2
 
 
 @needs_bash

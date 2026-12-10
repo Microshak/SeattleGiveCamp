@@ -198,6 +198,22 @@ def test_unknown_path_renders_a_styled_404(client):
     assert "nav-item active" not in body
 
 
+def test_extra_hosts_widen_the_guard_only_when_asked(monkeypatch):
+    """SGC_EXTRA_HOSTS lets the TLS edge serve micros.local; unset changes nothing."""
+    from app.middleware import allowed_hosts
+
+    monkeypatch.delenv("SGC_EXTRA_HOSTS", raising=False)
+    assert allowed_hosts() == frozenset({"127.0.0.1", "localhost", "[::1]"})
+
+    monkeypatch.setenv("SGC_EXTRA_HOSTS", "micros.local")
+    assert "micros.local" in allowed_hosts()
+    assert "evil.example" not in allowed_hosts()
+
+    # Ports, case and stray spaces are tolerated; anything else is still not.
+    monkeypatch.setenv("SGC_EXTRA_HOSTS", " Micros.Local:8100 , other.local ")
+    assert {"micros.local", "other.local"} <= allowed_hosts()
+
+
 def test_evil_host_is_rejected(client):
     for host in ("evil.example", "evil.example:8100"):
         response = client.get("/volunteers", headers={"host": host})

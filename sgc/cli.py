@@ -557,10 +557,41 @@ def _doctor_schema(mongo_ok: bool) -> DoctorLine:
     )
 
 
+#: The file systemd loads for the units; ``doctor`` reads its port from here so a
+#: service on a custom port is not reported as a dead app.  Overridable in tests.
+DEPLOY_ENV_PATH = Path(__file__).resolve().parent.parent / "deploy" / "service.conf"
+
+
+def _deploy_env(name: str) -> str:
+    """A value from ``deploy/service.conf``, the file systemd loads for the units.
+
+    The console listens on a port the TLS edge does not: the edge owns 8100 and
+    forwards to the loopback port in this file.  Reading it here means ``doctor``
+    probes the same port the service does instead of reporting the TLS listener
+    as a dead app.  Real environment variables always win.
+    """
+    try:
+        lines = DEPLOY_ENV_PATH.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return ""
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        if key.strip() == name:
+            return value.strip()
+    return ""
+
+
 def _doctor_web_url() -> str:
     """The console's own root URL: the same ``SGC_HOST``/``SGC_PORT`` it reads."""
     host = os.environ.get("SGC_HOST", "").strip() or "127.0.0.1"
-    port = os.environ.get("SGC_PORT", "").strip() or "8100"
+    port = (
+        os.environ.get("SGC_PORT", "").strip()
+        or _deploy_env("SGC_PORT")
+        or "8100"
+    )
     return f"http://{host}:{port}/"
 
 

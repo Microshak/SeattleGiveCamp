@@ -5,7 +5,7 @@ Documentation=file:///home/microshak/Source/SeattleGiveCamp/deploy/README.md
 [Service]
 Type=simple
 WorkingDirectory=/home/microshak/Source/SeattleGiveCamp
-EnvironmentFile=-/home/microshak/Source/SeattleGiveCamp/deploy/sgc.env
+EnvironmentFile=-/home/microshak/Source/SeattleGiveCamp/deploy/service.conf
 # This build has no sender: the worker proves it is alive with one
 # `runs` row a minute (kind=worker.heartbeat) and never claims or sends.
 # A deliberate future change drops --heartbeat and passes a real sender.

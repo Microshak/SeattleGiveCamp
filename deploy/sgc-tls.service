@@ -1,0 +1,22 @@
+[Unit]
+Description=Seattle GiveCamp console — TLS edge for https://micros.local:8100
+Documentation=file:///home/microshak/Source/SeattleGiveCamp/deploy/README.md
+# The console itself stays loopback-only on 127.0.0.1:8100 (BRIEF rule 1).
+# This unit is the only thing that listens on the LAN: it terminates TLS with a
+# leaf from the Caddy local authority the other micros.local apps already use,
+# and forwards plaintext to the loopback port.  Host headers survive untouched,
+# so app/middleware.py must allow micros.local — SGC_EXTRA_HOSTS in service.conf does.
+After=network-online.target sgc-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/home/microshak/Source/SeattleGiveCamp/deploy/service.conf
+ExecStart=/usr/bin/socat OPENSSL-LISTEN:8100,bind=${SGC_TLS_BIND},reuseaddr,fork,verify=0,cert=/home/microshak/Source/SeattleGiveCamp/deploy/certs/micros.local.crt,key=/home/microshak/Source/SeattleGiveCamp/deploy/certs/micros.local.key TCP:127.0.0.1:8101
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

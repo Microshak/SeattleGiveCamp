@@ -1,14 +1,53 @@
-# Run it — the console as two systemd user services
+# Run it — the console as three systemd user services
 
-Two services, one laptop, no containers:
+Three services, one laptop, no containers:
 
 | Unit | What it runs | Port |
 |---|---|---|
-| `sgc-web.service` | `uvicorn app.main:app --host 127.0.0.1 --port 8100` — the console | 8100, loopback only |
+| `sgc-web.service` | `uvicorn app.main:app --host 127.0.0.1 --port 8101` — the console | 8101, loopback only |
 | `sgc-worker.service` | `python -m app.worker --heartbeat` — the sender's liveness loop | none |
+| `sgc-tls.service` | `socat` TLS edge → `127.0.0.1:8101` | 8100, every IPv4 address |
 
-Both are **systemd user** units: they run as you, install nothing system-wide, and log to the journal.
-Neither needs root. The console binds `127.0.0.1` only and has no authentication, by design.
+All three are **systemd user** units: they run as you, install nothing system-wide, and log to the
+journal. None needs root. The console itself binds `127.0.0.1` only and has no authentication, by
+design; the TLS edge is the only listener on the LAN.
+
+## The two URLs
+
+| URL | Serves | Who can reach it |
+|---|---|---|
+| `https://micros.local:8100` | the TLS edge (the URL registered in StackShak) | the LAN |
+| `http://127.0.0.1:8101` | the console directly, plaintext | this machine only |
+
+`sgc-tls` terminates TLS with `deploy/certs/micros.local.crt`, a leaf issued from the **Caddy local
+authority** the other `micros.local` apps already use, so a device that trusts that root gets a
+padlock with nothing else installed. It forwards plaintext to the loopback port and leaves the `Host`
+header alone, so `app/middleware.py` must allow the name: `SGC_EXTRA_HOSTS=micros.local` in
+`deploy/service.conf` does exactly that. With the variable unset the guard is the loopback set only, which
+is what the tests assert.
+
+Why the edge owns `8100` on `0.0.0.0` rather than one address: mDNS on this machine advertises the
+LAN address *and* a docker bridge address in rotation, so pinning a single IP makes the URL work or
+fail depending on which answer wins. The console moved to 8101 to leave 8100 free.
+
+> **This URL has no login.** Anyone on your network can open the console and every destructive
+> button in it — campaign delete, CSV apply, mark posted, sponsor stage moves. The console was built
+> loopback-only; `sgc-tls` is what puts it on the LAN, on purpose, for the registered URL. To take it
+> back off the LAN: `systemctl --user disable --now sgc-tls` (the console keeps working on
+> `127.0.0.1:8101`), or bind `${SGC_TLS_BIND}` to `127.0.0.1` in `deploy/service.conf` and restart it.
+
+## Certificates
+
+```bash
+deploy/tls-cert.sh                                  # issue / re-issue, 397 days
+systemctl --user restart sgc-tls                    # pick the new leaf up
+```
+
+The script copies the root out of the running `homerepair-tls` container into a private temp dir,
+signs a leaf for `micros.local` with SANs for the LAN IP, `127.0.0.1` and `::1`, and writes
+`deploy/certs/` (gitignored — the key must never be committed). Re-run it after a DHCP change, or the
+URL will fail certificate validation. Because it is a *leaf*, clients verify it against the Caddy
+root; if that root is replaced, every leaf must be re-issued.
 
 > **The worker never sends in this build.** There is no mailer in the console. The worker writes one
 > `runs` row a minute (`kind=worker.heartbeat`) so "is it alive?" is a query, and it never claims,
@@ -27,10 +66,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 bash deploy/install.sh
 ```
 
-`install.sh` copies `deploy/sgc-web.service` and `deploy/sgc-worker.service` into
+`install.sh` issues `deploy/certs/micros.local.crt` if it is missing, copies the three unit files into
 `~/.config/systemd/user/`, runs `systemctl --user daemon-reload`, then
-`systemctl --user enable --now sgc-web.service sgc-worker.service`, and prints the log and health
-commands. It is safe to run twice: the same two files are overwritten and no unit is duplicated.
+`systemctl --user enable --now sgc-web.service sgc-worker.service sgc-tls.service`, and prints the log
+and health commands. It is safe to run twice: the same three files are overwritten and no unit is
+duplicated.
 
 It refuses, before writing anything, when:
 

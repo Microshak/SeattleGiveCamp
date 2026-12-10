@@ -14,12 +14,18 @@
 # installed units in "$HOME/.config/systemd/user/" where they can be diffed.
 set -euo pipefail
 
-readonly UNITS=(sgc-web.service sgc-worker.service)
+readonly UNITS=(sgc-web.service sgc-worker.service sgc-tls.service)
+
 
 # The directory the units are written for (deploy/*.service name it absolutely).
 readonly UNIT_REPO_DIR="/home/microshak/Source/SeattleGiveCamp"
 
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+
+# The TLS edge needs a leaf before it can listen.  Issued from the Caddy local
+# authority the other micros.local apps use, so a device that already trusts
+# that root trusts https://micros.local:8100 too.
+CERT_FILE="$REPO_DIR/deploy/certs/micros.local.crt"
 UNIT_DIR="${XDG_CONFIG_HOME:-${HOME:?HOME is not set}/.config}/systemd/user"
 
 log() { printf 'install: %s\n' "$*"; }
@@ -58,6 +64,13 @@ fi
 
 mkdir -p "$UNIT_DIR"
 
+if [ ! -f "$CERT_FILE" ]; then
+    log "no certificate yet; issuing one from the Caddy local authority"
+    if ! "$REPO_DIR/deploy/tls-cert.sh"; then
+        die "could not issue deploy/certs/micros.local.crt.  The TLS edge cannot listen without it, so nothing was installed.  Start the HomeRepair TLS proxy (docker container homerepair-tls), then re-run this script."
+    fi
+fi
+
 for unit in "${UNITS[@]}"; do
     install -m 0644 "$REPO_DIR/deploy/$unit" "$UNIT_DIR/$unit"
     log "installed $UNIT_DIR/$unit"
@@ -67,6 +80,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now "${UNITS[@]}"
 
 log "enabled and started: ${UNITS[*]}"
+log "console:         https://micros.local:8100  (loopback: http://127.0.0.1:8100)"
 log "tail the app:    journalctl --user -u sgc-web -f"
 log "tail the worker: journalctl --user -u sgc-worker -f"
 log "health:          .venv/bin/python -m sgc.cli doctor"

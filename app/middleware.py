@@ -18,6 +18,12 @@ ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
 TEST_HOSTS = frozenset({"testserver"})
 TEST_ENV = "test"
 
+#: Extra hostnames allowed on top of the loopback set, comma separated, from
+#: ``SGC_EXTRA_HOSTS``.  The deployment uses this to serve the console behind a
+#: local TLS edge at ``https://micros.local:8100`` without widening the default:
+#: with the variable unset the guard is exactly the loopback set above.
+EXTRA_HOSTS_ENV = "SGC_EXTRA_HOSTS"
+
 
 def hostname(host_header: str) -> str:
     """Return the host part of a Host header, dropping any port.
@@ -35,11 +41,19 @@ def hostname(host_header: str) -> str:
     return host
 
 
+def extra_hosts() -> frozenset[str]:
+    """Hostnames added by ``SGC_EXTRA_HOSTS``; empty when it is unset."""
+    raw = os.environ.get(EXTRA_HOSTS_ENV, "")
+    return frozenset(
+        hostname(part) for part in raw.split(",") if part.strip()
+    )
+
+
 def allowed_hosts() -> frozenset[str]:
     """Loopback hosts, plus ``testserver`` only under ``SGC_ENV=test``."""
     if os.environ.get("SGC_ENV", "").strip().lower() == TEST_ENV:
-        return ALLOWED_HOSTS | TEST_HOSTS
-    return ALLOWED_HOSTS
+        return ALLOWED_HOSTS | TEST_HOSTS | extra_hosts()
+    return ALLOWED_HOSTS | extra_hosts()
 
 
 class HostGuardMiddleware:
